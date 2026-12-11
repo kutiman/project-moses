@@ -3,12 +3,14 @@ extends Node
 ##
 ## Play:                      godot --path game
 ## Test the route, no screen: godot --headless --path game -- --route-test
+## Test the scripture lines:  godot --headless --path game -- --canon-test
 ## Save pictures and quit:    godot --path game -- --shots=/some/folder
 ##
 ## For now the game is one chapter, so it is loaded straight away.
 
 const Chapter := preload("res://chapters/burning_bush/chapter.gd")
 const RouteTest := preload("res://tests/route_test.gd")
+const CanonTest := preload("res://tests/canon_test.gd")
 
 var chapter: Node3D
 var shot_dir := ""
@@ -21,6 +23,12 @@ func _ready() -> void:
 			shot_dir = a.substr(8)
 		elif a == "--route-test":
 			route_test = true
+		elif a == "--canon-test":
+			# Reads the chapters' source and plays nothing.
+			var c := CanonTest.new()
+			add_child(c)
+			c.start()
+			return
 
 	chapter = Chapter.new()
 	chapter.name = "BurningBush"
