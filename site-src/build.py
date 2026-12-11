@@ -68,6 +68,7 @@ NAV = [
     ("game/", "The game"),
     ("subjects/", "Subjects"),
     ("work/", "Work"),
+    ("assets/", "Assets"),
     ("community/", "Community"),
     ("talk/", "Talk"),
     ("jobs/", "Jobs"),
@@ -2960,6 +2961,123 @@ def build_subjects(items, people):
              {"title": x["title"], "mark": x["mark"], "was": x.get("was"), "parts": x["parts"], "filed_here": [public(i) for i in mine]}, active="subjects/", kind="subject")
 
 
+# ------------------------------------------------------------------ the assets room
+
+WHEN = {"A": "For the picture", "B": "For the walk", "C": "Can wait"}
+WHEN_LONG = {"A": "needed for the view from the rock", "B": "needed for the walk to the pyramid", "C": "makes the place richer, can wait"}
+
+
+def read_assets(jobs, work):
+    """What the world is made of. Made: every folder game/assets/<group>/<name>/ with a README.md, shown
+    by the first picture under art/ that its README names. Wanted: every row of each place's kit list,
+    world/<place>/kit-list.md, with the job that would make it and how far that job has gone."""
+    made = []
+    for rd in sorted((ROOT / "game" / "assets").glob("*/*/README.md")):
+        folder, text = rd.parent, rd.read_text()
+        h1 = re.search(r"(?m)^# (.+)$", text)
+        pic = next((m for m in re.findall(r"art/[\w./-]+?\.jpg", text) if (ROOT / m).is_file()), None)
+        paras = [b.strip() for b in re.split(r"\n\s*\n", text) if b.strip() and not b.lstrip().startswith(("#", "|", "!", "-", ">"))]
+        jm = re.search(r"jobs/0*(\d+)-", text)
+        made.append({"name": h1.group(1).strip() if h1 else folder.name.replace("-", " ").capitalize(),
+                     "group": folder.parent.name, "path": str(folder.relative_to(ROOT)), "picture": pic,
+                     "summary": plain(paras[0]).split(". ")[0].rstrip(".") + "." if paras else "",
+                     "models": sorted(f.name for f in folder.iterdir() if f.suffix in (".glb", ".gltf")),
+                     "job": int(jm.group(1)) if jm else None})
+    places = []
+    for kl in sorted((ROOT / "world").glob("*/kit-list.md")):
+        text = kl.read_text()
+        h1 = re.search(r"(?m)^# (.+)$", text)
+        groups = []
+        for sec in re.split(r"(?m)^### ", text.split("\n## The list", 1)[-1])[1:]:
+            rows = []
+            for n, thing, kind, near, when, notes in re.findall(r"(?m)^\| (\d+) \| (.+?) \| (.+?) \| (.+?) \| (.+?) \|[ ]*(.*?)[ ]*\|$", sec):
+                nums = [int(j) for j in re.findall(r"jobs/0*(\d+)-", notes)]
+                job = next((j for j in jobs if j["number"] in nums), None)
+                pull = next((x for x in work["pulls"] if job and x["job"] == job["number"] and x["state"] == "Waiting"), None)
+                if job and job["status"] == "Done":
+                    state, cls = "Made", "done"
+                elif pull:
+                    state, cls = "Sent, waiting", "proposed"
+                elif job and job["status"] == "Claimed":
+                    state, cls = "Being made", "proposed"
+                elif job and job["status"] == "Open":
+                    state, cls = "Job open", "open"
+                else:
+                    state, cls = "No job yet", "closed"
+                name, _, more = thing.partition(": ")
+                rows.append({"n": int(n), "name": plain(name), "more": plain(more), "kind": kind.strip(), "near": near.strip(),
+                             "when": when.strip(), "state": state, "cls": cls, "notes": plain(notes),
+                             "job": {k: job[k] for k in ("number", "id", "title", "status")} if job else None,
+                             "pull": pull["number"] if pull else None})
+            groups.append({"title": sec.split("\n", 1)[0].strip(), "rows": rows})
+        places.append({"slug": kl.parent.name, "title": h1.group(1).strip() if h1 else kl.parent.name,
+                       "list": str(kl.relative_to(ROOT)), "groups": groups})
+    return {"made": made, "places": places}
+
+
+def build_assets(assets):
+    r = "../"
+    made, places = assets["made"], assets["places"]
+    rows = [x for p in places for g in p["groups"] for x in g["rows"]]
+    wanted = [x for x in rows if x["state"] != "Made"]
+    takeable = [x for x in rows if x["state"] == "Job open"]
+    nojob = [x for x in rows if x["state"] == "No job yet"]
+
+    def tile(a):
+        img = '<img src="%s%s" alt="" loading="lazy">' % (r, a["picture"]) if a["picture"] else ""
+        what = ("In the game: " + ", ".join(a["models"])) if a["models"] else "Not in the game yet"
+        return '<a class="post%s" href="%s/tree/main/%s">%s<div><div class="when">%s</div><h3>%s</h3><p>%s</p></div></a>' % (
+            "" if img else " plain", REPO_URL, a["path"], img, E(a["group"].capitalize() + " · " + what), E(a["name"]), E(a["summary"]))
+
+    def need(x):
+        job = ""
+        if x["pull"]:
+            job = '<a href="%s/pull/%d">Sent as change %d</a>' % (REPO_URL, x["pull"], x["pull"])
+        elif x["job"]:
+            job = '<a href="%sjobs/%s/">Job %d</a>' % (r, x["job"]["id"], x["job"]["number"])
+        else:
+            job = '<a href="%sproposals/">Propose a job for it</a>' % r
+        return ('<li class="need %s"><span class="n">%d</span><div><b>%s</b>%s<div class="meta">%s · %s · <span title="%s">%s</span></div>'
+                '<div class="do">%s %s</div></div></li>') % (
+            x["cls"], x["n"], E(x["name"]), (' <span class="more">%s</span>' % E(x["more"])) if x["more"] else "",
+            E(x["kind"]), E(x["near"]), E(WHEN_LONG.get(x["when"], "")), E(WHEN.get(x["when"], x["when"])), mark(x["state"], x["cls"]), job)
+
+    lists = ""
+    for p in places:
+        groups = "".join('<div class="needs-group"><h3>%s</h3><ol class="needs">%s</ol></div>' % (E(g["title"]), "".join(need(x) for x in g["rows"]))
+                         for g in p["groups"] if g["rows"])
+        lists += """
+<section id="{slug}">
+  <h2>{title}</h2>
+  <p class="narrow">Everything the place needs, from near to far, read from {link}. <b>For the picture</b>: seen from the rock. <b>For the walk</b>: on or near the way to the pyramid. <b>Can wait</b>: life and detail.</p>
+  {groups}
+</section>""".format(slug=E(p["slug"]), title=E(p["title"]), link=repo_link(p["list"], "its kit list"), groups=groups)
+
+    lead = "The models, surfaces and skies the world is made of: what is made, and what each place still needs."
+    body = head_block(r, "Assets", "Assets", lead, [("made", "Made")] + [(p["slug"], p["title"]) for p in places])
+    body += """
+<main class="wrap">
+<div class="pulse-strip">
+  <span><b>{n_made}</b> made</span><span><b>{n_wanted}</b> wanted</span><span><b>{n_take}</b> with a job to take now</span><span><b>{n_nojob}</b> waiting for a job</span>
+  <a class="btn primary" href="{r}jobs/">Take a job</a>
+</div>
+<section id="made">
+  <h2>Made</h2>
+  <p class="narrow">Each model in the game's files, with its pictures and notes. The files live in {assets}.</p>
+  {made}
+</section>
+{lists}
+</main>""".format(r=r, n_made=len(made), n_wanted=len(wanted), n_take=len(takeable), n_nojob=len(nojob),
+                  assets=repo_link("game/assets", "game/assets"),
+                  made=('<div class="posts">%s</div>' % "".join(tile(a) for a in made)) if made else
+                       '<p class="narrow">%s %s</p>' % (mark("None yet", "closed"), inline(
+                             "No model is in the game yet. The first, the shepherd, is being made: see [the figure](#%s) below. When a model is accepted into game/assets, it is shown here with its pictures." % (
+                                 places[0]["slug"] if places else "made"))),
+                  lists=lists)
+    page("assets/", "Assets", "The models, surfaces and skies of Project Moses: %d made, %d wanted, %d with a job to take now." % (len(made), len(wanted), len(takeable)),
+         body, {"made": made, "places": places, "counts": {"made": len(made), "wanted": len(wanted), "job_open": len(takeable), "no_job": len(nojob)}})
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -3010,6 +3128,7 @@ def main():
     build_decisions(records, questions)
     build_engine_room()
     build_work(work, people, jobs, pieces, threads_read)
+    build_assets(read_assets(jobs, work))
     build_community(ranks, people, work, laws)
     build_laws(laws, people)
     build_changes(changes, people)
