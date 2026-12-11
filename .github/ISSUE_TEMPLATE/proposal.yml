@@ -53,9 +53,3 @@ body:
     id: why
     attributes:
       label: Why?
-  - type: checkboxes
-    attributes:
-      label: Reverence
-      options:
-        - label: This keeps the rules of reverence, as they stand on the Hub.
-          required: true

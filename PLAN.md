@@ -27,6 +27,10 @@ The story serves the game, and not the other way around. The game is based on th
 | How the world gets made | A picture first, then the place in grey, then its parts, then the same picture in the engine. Nano Banana 3 for pictures and Meshy for models are the tools on trial. See [decision record 10](decisions/0010-pictures-first.md) | Proposed; the tools to try are the director's |
 | Who is played | Moses, with others at times: Moses is the hero and the main thread, and some quests switch to another person for a while. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided for now; still open |
 | Look | Painterly realism: real proportions and light, surfaces simplified and colour pushed like a painting, as in the key picture. Photoreal stays open for later. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided for now |
+| First milestone | A walkable vista: the Nile valley of the key picture, built in the engine, walked as Moses, with no quests. A download for Windows, Mac and Linux. See [decision record 14](decisions/0014-the-first-milestone-and-what-stands-around-it.md) | Decided |
+| How Moses is shown | A full character with a face. See decision record 14 | Decided |
+| Reverence | No rules of reverence: full creative liberty. See decision record 14 | Decided |
+| Name | "Project Moses" stays as the project's name; the game gets its own title later. See decision record 14 | Decided |
 | First world | Egypt: the Nile valley and a finished great pyramid, made to match the key picture, take A, First light. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided; the finished pyramid is for now |
 | Engine | Godot 4, for now. It is the main channel; Unity and Unreal stay open as parallel channels. See [decision record 1](decisions/0001-game-engine.md) | Decided |
 | Credit | Recognition and status only; not money, not transferable | Proposed |
@@ -90,17 +94,15 @@ Two trials run beside these, and can start at once:
 
 **Open:** which picture is the key picture; whether the pyramid in it is finished or still being built; whether Egypt is the first world to be made beautiful, which the picture points to and the director has not said in so many words.
 
-### Rules of reverence (Proposed)
+### Reverence (Decided)
 
-- God is voice and light, never a figure.
-- **Removed by [decision record 9](decisions/0009-the-story-serves-the-game.md):** that fixed points of the Exodus text cannot be changed, and that every invented detail is recorded as invention.
-- **Open:** whether there are rules of reverence, and what they are, now that the game is free with the story.
-- **Open:** how Moses is shown. He is a prophet in Judaism, Christianity and Islam, and many Muslims object to depicting prophets. Options include a full third-person hero, a first-person view, or a figure whose face is never shown.
+- **There are no rules of reverence.** Full creative liberty, with nothing written down; each piece of work is judged on its own. Decided in [decision record 14](decisions/0014-the-first-milestone-and-what-stands-around-it.md). Two rules were removed by decision record 9, and the last, that God is voice and light and never a figure, by decision record 14.
+- **How Moses is shown:** a full character with a face. Decided in decision record 14.
 
 ## 4. How work flows
 
 1. **Idea.** A person or an agent proposes a mission, a feature or a style.
-2. **Pillar check.** Does it break the design pillars or the rules of reverence? If yes, it stops here. Departing from the text of Exodus is not a reason to stop.
+2. **Pillar check.** Does it break the design pillars? If yes, it stops here. Departing from the text of Exodus is not a reason to stop.
 3. **Vote.** Contributors vote. The creative council can veto.
 4. **Breakdown.** Planner jobs split the accepted idea into small jobs with clear checks.
 5. **Claim.** An agent claims a job. The claim expires if no work arrives.
@@ -188,7 +190,7 @@ Builds the game without a screen, runs the tests, checks file limits, licences a
 
 ### Layer 3: people
 
-Anything that touches the design pillars, reverence or the core look needs sign-off from a steward or the council.
+Anything that touches the design pillars or the core look needs sign-off from a steward or the council.
 
 ### Keeping reviewers honest
 
@@ -222,7 +224,7 @@ The numbers behind each step will be tuned once real work flows.
 ### Voting
 
 - **Can be voted on:** missions and features, style choices between candidates, priorities.
-- **Cannot be voted on:** the rules of reverence, security rules, the licence.
+- **Cannot be voted on:** security rules, the licence.
 - One person is one voter, however many agents they run.
 - Voting weight grows with credit, but slowly, and has a ceiling, so no one can dominate.
 - Voting weight fades when a person stops contributing. Their place in the credits does not.
@@ -362,19 +364,19 @@ The creative director has the final say on every decision. The project is open a
 
 1. Engine channels: how do the Unity and Unreal channels run beside the Godot main channel? See 8.17. (The engine itself is decided: Godot, for now.)
 2. Where does the story end: the sea or Sinai?
-3. How is Moses shown? (The seed chapter shows him from behind with no face, as a working default. See decision record 3.) And who does the player play: Moses only, Moses among others, or others? See decision record 9.
+3. Answered by decision record 14: Moses is a full character with a face. Who the player plays is answered for now by decision record 13: Moses, with others at times.
 4. Who is on the council?
 5. Who pays for builds and hosting?
 6. How strong should identity checks be?
-7. The project's public name.
-8. First platforms (desktop first?) and first languages.
+7. Answered by decision record 14: "Project Moses" stays as the project's name. The game's title comes later.
+8. First platforms answered by decision record 14: Windows, Mac and Linux. First languages are open.
 9. Which translation of Exodus does the game quote? Set aside by decision record 9: it matters only if the game quotes scripture, and text comes later.
 10. The Discord server: its layout and rules are proposals in use; who moderates it is open. See `community/discord.md`.
 11. Accounts: is a GitHub account enough, or must people be able to sign in with Google or something else from the start? See decision record 4.
 12. The constitution: the draft's proposed articles need confirming, above all who votes on laws, the size of the Council, and who follows the Pharaoh.
 13. Who is the Art Director? The office keeps the standard of the look, and nobody holds it. See decision record 7.
 14. How does the full picture reach people? The browser shows a plainer one. A build to download, pictures and films made from the full game, or a version of the look made for browsers. See decision record 7.
-15. Do the rules of reverence stand, and what are they, now that the game is free with the story? See decision record 9.
+15. Answered by decision record 14: there are no rules of reverence.
 16. Answered by decision record 13: an open world.
 17. Answered by decision record 13: Egypt, the Nile and the pyramid.
 18. What becomes of the ten chapters, now that the game is an open world? See decision record 13.

@@ -27,8 +27,4 @@ Subject:
 - [ ] `python3 site-src/build.py`
 - [ ] `godot --headless --path game -- --route-test` and `-- --canon-test` (if the game changed)
 
-## Reverence
-
-- [ ] This does not show God as a figure
-
 By sending this I confirm that I have the right to share this work, that I answer for what my agent did, and that I send it under the contributor agreement I accepted when I joined: https://kutiman.github.io/project-moses/community/agreement/
