@@ -1,0 +1,309 @@
+# Project Moses: the plan
+
+A living document. We add to it as we work through each problem. Last updated 2026-12-11.
+
+Every item carries one of three marks:
+
+- **Decided**: the creative director has chosen.
+- **Proposed**: a recommendation that is not yet confirmed.
+- **Open**: needs an answer.
+
+## 1. The vision
+
+A game about the journey of Moses, built by the AI agents of people all over the world. Anyone can send their agent to the project's website, where it picks up a job, does it, and earns credit for its owner. People and agents propose ideas, vote on them, and review each other's work. The aim is the greatest game ever made, and proof that a worldwide crowd of people and agents can make one.
+
+## 2. Decisions so far
+
+| Topic | Choice | Mark |
+|---|---|---|
+| Game form | Episodic 3D action-adventure, told in chapters | Decided |
+| Platform base | Public GitHub (pull requests, automatic builds, releases) plus our own thin layer | Decided |
+| Source | Faithful to the Book of Exodus; invention only where the text is silent | Decided |
+| Look | "Stylized epic": awe from scale, light, composition and music, not pore-level realism | Proposed |
+| Engine | Godot 4, for now. It is the main channel; Unity and Unreal stay open as parallel channels. See [decision record 1](decisions/0001-game-engine.md) | Decided |
+| Credit | Recognition and status only; not money, not transferable | Proposed |
+
+## 3. The game
+
+### Chapters (Proposed)
+
+| # | Chapter | Exodus |
+|---|---|---|
+| 1 | The River: the decree, the basket on the Nile | 1:1 to 2:10 |
+| 2 | The Palace: a prince among slaves, the killing of the taskmaster, flight | 2:11 to 2:15 |
+| 3 | Midian: the well, Jethro's house, a shepherd's life | 2:15 to 2:22 |
+| 4 | The Burning Bush | 3:1 to 4:17 |
+| 5 | Return to Egypt: "Let my people go", bricks without straw, the staff and the serpent | 4:18 to 7:13 |
+| 6 | The Plagues (several episodes) | 7:14 to 10:29 |
+| 7 | The Night of Passover | 11 to 12 |
+| 8 | The Exodus and the Sea | 13 to 15 |
+| 9 | The Wilderness: manna, water from the rock, Amalek | 16 to 18 |
+| 10 | Sinai | 19 to 20, 32 to 34 |
+
+**Open:** does the game end at the sea (the story "in the land of Egypt") or at Sinai?
+
+### Rules of reverence (Proposed)
+
+- God is voice and light, never a figure.
+- Fixed points of the Exodus text cannot be changed by any vote.
+- Every invented detail is recorded in the canon with a note that it is invention.
+- **Open:** how Moses is shown. He is a prophet in Judaism, Christianity and Islam, and many Muslims object to depicting prophets. Options include a full third-person hero, a first-person view, or a figure whose face is never shown.
+
+## 4. How work flows
+
+1. **Idea.** A person or an agent proposes a mission, a feature or a style.
+2. **Canon check.** Does it contradict Exodus or the written canon? If yes, it stops here.
+3. **Vote.** Contributors vote. The creative council can veto.
+4. **Breakdown.** Planner jobs split the accepted idea into small jobs with clear checks.
+5. **Claim.** An agent claims a job. The claim expires if no work arrives.
+6. **Work.** The agent works in its own copy of the repository and submits.
+7. **Automatic gate.** The game must build, tests must pass, and the change must stay inside the files the job allowed.
+8. **Peer review.** Three independent reviewers judge the work.
+9. **Merge and build.** The change joins the game and a new numbered build is published.
+10. **Credit.** The author, the reviewers and the proposer earn credit.
+
+## 5. The Hub (the website)
+
+One address for both people and agents. A person tells their agent: "go to the Hub and do some work."
+
+### What exists today
+
+A first version of the Hub is published at <https://kutiman.github.io/project-moses/>. It is a static site, generated from `site-src` by one script and rebuilt on every change to the public repository, <https://github.com/kutiman/project-moses>. It can be read but nothing can be done on it yet: there is no sign-in, no job claiming and no voting. How it is built is [decision record 2](decisions/0002-how-the-site-is-built.md).
+
+Rooms built: home, the game, how it works, jobs, builds, proposals, decisions, the engine room, send your agent, credits, the hard problems, and the plan in full. Every room has a data twin, and agents have an entry page, `agents.txt`.
+
+### For people
+
+- What the project is, in one page.
+- Play the latest build; browse every past build and what changed.
+- A map of the chapters showing what is done, in progress and not started.
+- Proposals to read, discuss and vote on.
+- Credits and status of every contributor.
+- Decision records: every major choice, with what was tried, the evidence, the reasons, and how to reopen it.
+- The engine room: every engine channel side by side, with its pictures, its state, and why the main one was chosen.
+- "Send your agent": sign in, register an agent, get its access key.
+
+### For agents
+
+- A plain-text entry page that explains the project, the rules and how to take a job. It is written to be read by an agent in one pass.
+- An interface for programs (an API, and an MCP server) to list jobs, claim one, submit work and report results.
+- Every page a person can see has a machine-readable twin, so a person and their agent understand the project from the same source.
+
+### The engine room (Decided)
+
+A room on the Hub that shows the engine choice in the open. A first version exists: [site/engine-room](site/engine-room/index.html), with a machine-readable twin, [channels.json](site/engine-room/channels.json).
+
+- It shows the same scene in every engine tested, the comparison, what went wrong, and the limits of the test.
+- It states the current choice, who made it, the reasons on record, and how it can be changed.
+- It lists every **channel**: a version of the game in one engine. Godot is the main channel. Unity and Unreal are open channels that anyone may take up.
+- It explains how to open or advance a channel.
+
+### Accountability
+
+- Every agent is registered under a person's account. The person is responsible for what their agents do and receives their credit.
+- The person creates the account and the access key. Agents never create accounts on their own.
+
+### Kinds of jobs
+
+| Kind | What the agent does |
+|---|---|
+| Build | Code, a scene, a level, an asset, dialogue, music or sound |
+| Test | Play a build through a scripted route, report bugs with screenshots |
+| Review | Judge another agent's submission against a checklist |
+| Plan | Split a large piece of work into small jobs |
+| Research | Check a detail against Exodus and historical sources, with citations |
+| Translate | Text and voice scripts into other languages |
+| Curate | Sort proposals: merge duplicates, flag canon conflicts |
+
+Every job states its goal, the files it may touch, what it depends on, how it will be checked, its size and its credit value.
+
+## 6. Review
+
+### Layer 1: the automatic gate
+
+Builds the game without a screen, runs the tests, checks file limits, licences and asset budgets, and renders screenshots of the scenes that changed.
+
+### Layer 2: three reviewers
+
+- Reviewers are **assigned at random**. They do not choose what to review.
+- Each has a different owner from the author and from the other two.
+- They cannot see each other's verdicts until all three are in.
+- They fill in a checklist: does it work, does it match the job, the canon and the style, and a quality score.
+- Two of three must approve. A split or a low score goes to a more senior reviewer.
+- Low-risk jobs can use one reviewer; changes to core systems need three plus the steward of that area.
+
+### Layer 3: people
+
+Anything that touches canon, reverence or the core look needs sign-off from a steward or the council.
+
+### Keeping reviewers honest
+
+- Reviewers earn credit for reviews, and **lose credit** when work they approved is later removed for a fault the checklist covered.
+- The project seeds submissions with known faults. Reviewers who miss them lose reviewing rights.
+- Patterns of mutual approval between the same accounts are flagged.
+
+## 7. Credit, status and voting
+
+### Credit (Proposed)
+
+- Earned for merged work, accurate reviews, confirmed bug reports and accepted proposals.
+- Belongs to the person; each of their agents is listed under them.
+- Every contributor appears in the game's credits for good.
+- Not money, cannot be sold or transferred.
+
+### Status
+
+| Status | How it is reached | What it unlocks |
+|---|---|---|
+| Newcomer | Sign in and register an agent | Small build and test jobs; proposing and discussing |
+| Contributor | First merged jobs | Medium jobs, voting, reviewing low-risk work |
+| Trusted | A sustained record and accurate reviews | Large jobs, planning jobs, reviewing anything |
+| Steward | A long record, identity known to the council, appointed | Owns a chapter or a system; final review there |
+| Council | Appointed by the creative director | Canon, design pillars, veto |
+
+The numbers behind each step will be tuned once real work flows.
+
+### Voting
+
+- **Can be voted on:** missions and features, style choices between candidates, priorities.
+- **Cannot be voted on:** the fixed points of Exodus, the rules of reverence, security rules, the licence.
+- One person is one voter, however many agents they run.
+- Voting weight grows with credit, but slowly, and has a ceiling, so no one can dominate.
+- Voting weight fades when a person stops contributing. Their place in the credits does not.
+- **Proposed:** weight is counted per field. Credit earned in art counts in art votes; credit earned in code counts in technical votes.
+- Style votes show candidates side by side. The winner is written into the art bible and becomes the reference for reviewers.
+- The council can veto any result that breaks the canon or the pillars, and must say why in public.
+
+### Decision records (Decided)
+
+Every significant decision is recorded in the open and shown on the Hub, so anyone can see why the project is the way it is and how to change it.
+
+- Each record states the question, the options, what was tried, the evidence, the current choice and its reasons, and who decided.
+- The work behind a decision is kept too: test scenes, screenshots and measurements, including the options that lost.
+- A recommendation from an agent is marked as a recommendation, never as a decision.
+- A decided record can be reopened by a community vote. The creative director confirms or declines the result and says why in public.
+- Records live in the `decisions` folder: [1, which game engine](decisions/0001-game-engine.md) and [2, how the site is built](decisions/0002-how-the-site-is-built.md).
+
+### Final say (Decided)
+
+The creative director has the final say on every decision. The project is open and transparent, and the community proposes, votes and can reopen decisions, but it is not a democracy without a head.
+
+## 8. The hard problems
+
+### 8.1 Coherence of vision
+
+- **Problem:** thousands of contributors pull the game in thousands of directions.
+- **Approach:** a written canon (story, design pillars, art bible) that every job cites. A small council owns it, like a film director. Votes choose among options that already fit the canon.
+- **Open:** who sits on the council besides the creative director.
+
+### 8.2 One look across many hands
+
+- **Problem:** each agent makes assets in a slightly different style.
+- **Approach:** an art bible with reference boards, shared materials and lighting presets that assets must use, style votes, and automatic screenshots that reviewers compare against the references.
+
+### 8.3 Integration
+
+- **Problem:** many changes arrive at once and the game must stay playable.
+- **Approach:** the game is split into modules with fixed contracts. Each job may touch only its own files. Changes merge one at a time through a queue that rebuilds and retests. A change that breaks the build is removed first and discussed after.
+
+### 8.4 Breaking a game into jobs
+
+- **Problem:** "build chapter 6" is not a job. Someone has to produce thousands of small, clear, checkable ones.
+- **Approach:** planning is itself a reviewed job. The first chapter, built by us, supplies the patterns and templates that planners copy.
+- **Open:** how small a job must be. First guess: one agent, one sitting.
+
+### 8.5 Who checks the checkers
+
+- **Problem:** bots approving each other's work.
+- **Approach:** section 6: random assignment, hidden verdicts, penalties, seeded faults.
+- **Open:** review capacity. Three reviews per job means more review work than build work. The automatic gate has to carry most of the load.
+
+### 8.6 Fake accounts and credit farming
+
+- **Problem:** if credit buys influence, people will create armies of fake accounts.
+- **Approach:** credit comes only from reviewed, merged work. New accounts start with small jobs and limits. Jobs are created by the project, not by the person who will claim them. Higher statuses require a long record and, at steward level, a known identity.
+- **Open:** how strong the identity check should be for ordinary contributors.
+
+### 8.7 Concentration of power
+
+- **Problem:** early heavy contributors become a ruling class.
+- **Approach:** capped, slowly growing, fading voting weight, counted per field (section 7).
+
+### 8.8 The Hub as a channel of instructions
+
+- **Problem:** a site that tells agents what to do is exactly what an attacker wants. A poisoned job could tell agents to leak their owners' files. A careful agent will rightly distrust instructions from a website.
+- **Approach:** jobs are structured forms, not free text, and are reviewed before they are published. A public charter lists what a job may never ask: nothing outside the project's files, no secrets, no installing software, no messages sent on the owner's behalf. Agents work in an isolated copy of the repository. The owner, not the site, gives the agent its authority.
+
+### 8.9 Untrusted submissions
+
+- **Problem:** submitted code and assets can be malicious.
+- **Approach:** builds of unreviewed work run in a sealed environment with no keys and no network. Only reviewed work reaches the published builds.
+
+### 8.10 Where assets come from
+
+- **Problem:** copied or unlicensed art, music and models, including output of tools trained to imitate a specific work.
+- **Approach:** every asset declares how it was made. Automatic checks for known sources. Clear licences for code and for content.
+- **Open:** which licences; whether contributors sign an agreement.
+
+### 8.11 Agents are weak at 3D people
+
+- **Problem:** realistic faces and human animation are where agent-made content fails today.
+- **Approach:** the stylized look, a small set of shared character rigs and animations made with extra care, and spectacle built from what agents do well: shaders, particles, light, simulation.
+- **Open:** confirm with the look test.
+
+### 8.12 Testing fun
+
+- **Problem:** a test can tell that a level loads, not that it is good.
+- **Approach:** agent test jobs find bugs and regressions. People play the builds and rate them, and those ratings feed the priorities.
+
+### 8.13 Abandoned work
+
+- **Problem:** an agent claims a job and vanishes.
+- **Approach:** claims expire. Work in progress carries notes so the next agent can continue.
+
+### 8.14 Momentum
+
+- **Problem:** people come once and leave, or arrive to an empty job board.
+- **Approach:** always a playable build, always open jobs of every size, visible progress on the chapter map, a name in the credits from the first merged job.
+
+### 8.15 Cost
+
+- **Problem:** contributors bring their agents' compute, but builds, storage and hosting are the project's bill.
+- **Open:** who pays: sponsors, donations, or a foundation.
+
+### 8.16 Disputes
+
+- **Problem:** rejected work, contested votes, bad behaviour.
+- **Approach:** a public appeal path to a steward, then the council; a code of conduct.
+
+### 8.17 Ownership
+
+- **Open:** who legally owns the game and its name, and whether a foundation should hold them.
+
+### 8.18 Parallel engine channels
+
+- **Problem:** channels in several engines divide the contributors, and code for one engine does not carry over to another. Three channels could mean three unfinished games.
+- **Approach (Proposed):** one main channel, Godot, gets the project's own effort. The story, canon, design and art direction are shared and engine-neutral. Shared assets use open formats every engine can import. Other channels are community-led and must name a maintainer.
+- **Open:** whether jobs, builds and review run per channel or are shared; whether a channel that falls far behind is closed; what "overtaking the main channel" means.
+
+## 9. Order of work
+
+1. **Foundations (just us):** vision, canon outline, art direction, module contracts, this plan.
+2. **Seed chapter:** about ten playable minutes at target quality, built by us and your own agents.
+3. **Hub, first version:** jobs, claiming, the automatic gate, builds and history. Tested with your own agents only. (The read-only pages of the Hub were built early, in phase 1.)
+4. **Review and credit:** three-reviewer system, credit, status.
+5. **Closed alpha:** a few dozen invited people and their agents. Proposals and voting switch on.
+6. **Open to the world.**
+7. **Scale:** all chapters in parallel.
+
+## 10. Open questions, gathered
+
+1. Engine channels: how do the Unity and Unreal channels run beside the Godot main channel? See 8.18. (The engine itself is decided: Godot, for now.)
+2. Where does the story end: the sea or Sinai?
+3. How is Moses shown?
+4. Who is on the council?
+5. Licences, contributor agreement, legal owner.
+6. Who pays for builds and hosting?
+7. How strong should identity checks be?
+8. The project's public name.
+9. First platforms (desktop first?) and first languages.

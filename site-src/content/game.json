@@ -1,0 +1,28 @@
+{
+  "pillars": [
+    {"topic": "Form", "text": "An episodic 3D action-adventure, told in chapters.", "mark": "Decided"},
+    {"topic": "Source", "text": "Faithful to the Book of Exodus. Invention is allowed only where the text is silent.", "mark": "Decided"},
+    {"topic": "Look", "text": "\"Stylized epic\": awe from scale, light, composition and music, not pore-level realism.", "mark": "Proposed"}
+  ],
+  "chapters_mark": "Proposed",
+  "chapters": [
+    {"n": 1, "title": "The River", "summary": "The decree, the basket on the Nile.", "exodus": "1:1 to 2:10", "state": "Not started"},
+    {"n": 2, "title": "The Palace", "summary": "A prince among slaves, the killing of the taskmaster, flight.", "exodus": "2:11 to 2:15", "state": "Not started"},
+    {"n": 3, "title": "Midian", "summary": "The well, Jethro's house, a shepherd's life.", "exodus": "2:15 to 2:22", "state": "Not started"},
+    {"n": 4, "title": "The Burning Bush", "summary": "The bush that burns and is not consumed.", "exodus": "3:1 to 4:17", "state": "Look test only", "note": "One scene exists as an engine test. It is not chapter work.", "link": "engine-room/"},
+    {"n": 5, "title": "Return to Egypt", "summary": "\"Let my people go\", bricks without straw, the staff and the serpent.", "exodus": "4:18 to 7:13", "state": "Not started"},
+    {"n": 6, "title": "The Plagues", "summary": "Several episodes.", "exodus": "7:14 to 10:29", "state": "Not started"},
+    {"n": 7, "title": "The Night of Passover", "summary": "The last plague and the night of leaving.", "exodus": "11 to 12", "state": "Not started"},
+    {"n": 8, "title": "The Exodus and the Sea", "summary": "The road out, the pursuit, the crossing.", "exodus": "13 to 15", "state": "Not started"},
+    {"n": 9, "title": "The Wilderness", "summary": "Manna, water from the rock, Amalek.", "exodus": "16 to 18", "state": "Not started"},
+    {"n": 10, "title": "Sinai", "summary": "The mountain, the law, the golden calf.", "exodus": "19 to 20, 32 to 34", "state": "Not started"}
+  ],
+  "ending_question": "Does the game end at the sea (the story \"in the land of Egypt\") or at Sinai?",
+  "reverence_mark": "Proposed",
+  "reverence": [
+    "God is voice and light, never a figure.",
+    "Fixed points of the Exodus text cannot be changed by any vote.",
+    "Every invented detail is recorded in the canon with a note that it is invention."
+  ],
+  "moses_question": "How is Moses shown? He is a prophet in Judaism, Christianity and Islam, and many Muslims object to depicting prophets. Options include a full third-person hero, a first-person view, or a figure whose face is never shown."
+}

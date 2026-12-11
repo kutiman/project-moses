@@ -1,0 +1,12 @@
+{
+  "builds": [],
+  "note": "There is no playable build yet. The first will come with the seed chapter, phase 2 of 7.",
+  "when_live": [
+    "Play the latest build.",
+    "Browse every past build and what changed in it.",
+    "Every merged change produces a new numbered build."
+  ],
+  "exists_today": [
+    {"what": "Look test: the burning bush", "detail": "One scene, built in Godot, Unity and Unreal to choose an engine. Three still views per engine. Not playable.", "link": "engine-room/"}
+  ]
+}

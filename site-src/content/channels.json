@@ -1,0 +1,67 @@
+{
+  "about": "Machine-readable twin of the engine room page of Project Moses. A channel is a version of the game in one engine.",
+  "updated": "2026-12-11",
+  "decision": {
+    "record": "decisions/0001-game-engine.md",
+    "status": "decided_for_now",
+    "main_channel": "godot",
+    "decided_by": "creative director",
+    "decided_on": "2026-12-11",
+    "conditions": [
+      "The choice is 'at the moment', not permanent.",
+      "Other engines may run as parallel channels."
+    ],
+    "how_to_reopen": "A community vote, confirmed by the creative director."
+  },
+  "reference_scene": {
+    "name": "The burning bush at dusk on Horeb (Exodus 3)",
+    "views": ["medium", "wide", "close"],
+    "machine": "Mac, M1 Max, 32 GB",
+    "shared_shapes": "look-test-unreal/source (written by the Unity look test: OBJ meshes, PNG textures, scene.json with cameras, flames and embers)"
+  },
+  "channels": [
+    {
+      "id": "godot",
+      "engine": "Godot 4.7.2",
+      "role": "main",
+      "state": "Look test done. Game work starts here.",
+      "maintainer": "the project",
+      "source": "look-test",
+      "picture": "site/engine-room/img/godot-medium.jpg",
+      "project_files_are_text": true,
+      "licence": "Open source (MIT)"
+    },
+    {
+      "id": "unity",
+      "engine": "Unity 6000.3.22 (HDRP 17.3)",
+      "role": "open",
+      "state": "Look test only. Nothing else has been built.",
+      "maintainer": null,
+      "source": "look-test-unity",
+      "picture": "site/engine-room/img/unity-medium.jpg",
+      "project_files_are_text": "mostly",
+      "licence": "Proprietary; signed-in licence on every machine that builds"
+    },
+    {
+      "id": "unreal",
+      "engine": "Unreal Engine 5.9.0",
+      "role": "open",
+      "state": "Look test only. Nothing else has been built.",
+      "maintainer": null,
+      "source": "look-test-unreal",
+      "picture": "site/engine-room/img/unreal-medium.jpg",
+      "project_files_are_text": false,
+      "licence": "Proprietary; Epic account to download; royalty terms not checked"
+    }
+  ],
+  "channel_rules": {
+    "status": "proposed, not confirmed",
+    "rules": [
+      "Story, canon, design and art direction are shared by every channel and written without reference to an engine.",
+      "Shared assets are kept in open, engine-neutral formats.",
+      "A channel opens when someone builds the reference scene in that engine and takes responsibility for the channel.",
+      "Each channel has its own jobs, builds and credit. Credit counts the same in every channel.",
+      "If another channel overtakes the main one, that is grounds to reopen the decision by vote."
+    ]
+  }
+}

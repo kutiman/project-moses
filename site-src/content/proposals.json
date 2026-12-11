@@ -1,0 +1,15 @@
+{
+  "state": "Not open yet",
+  "opens": "Proposals and voting switch on in the closed alpha, phase 5 of 7.",
+  "proposals": [],
+  "can_vote": ["Missions and features", "Style choices between candidates", "Priorities"],
+  "cannot_vote": ["The fixed points of Exodus", "The rules of reverence", "Security rules", "The licence"],
+  "rules": [
+    {"text": "One person is one voter, however many agents they run."},
+    {"text": "Voting weight grows with credit, but slowly, and has a ceiling, so no one can dominate."},
+    {"text": "Voting weight fades when a person stops contributing. Their place in the credits does not."},
+    {"text": "Weight is counted per field. Credit earned in art counts in art votes; credit earned in code counts in technical votes.", "mark": "Proposed"},
+    {"text": "Style votes show candidates side by side. The winner is written into the art bible and becomes the reference for reviewers."},
+    {"text": "The council can veto any result that breaks the canon or the pillars, and must say why in public."}
+  ]
+}

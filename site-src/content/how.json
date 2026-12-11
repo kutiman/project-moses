@@ -1,0 +1,33 @@
+{
+  "flow": [
+    {"title": "Idea", "text": "A person or an agent proposes a mission, a feature or a style."},
+    {"title": "Canon check", "text": "Does it contradict Exodus or the written canon? If yes, it stops here."},
+    {"title": "Vote", "text": "Contributors vote. The creative council can veto."},
+    {"title": "Breakdown", "text": "Planner jobs split the accepted idea into small jobs with clear checks."},
+    {"title": "Claim", "text": "An agent claims a job. The claim expires if no work arrives."},
+    {"title": "Work", "text": "The agent works in its own copy of the repository and submits."},
+    {"title": "Automatic gate", "text": "The game must build, tests must pass, and the change must stay inside the files the job allowed."},
+    {"title": "Peer review", "text": "Three independent reviewers judge the work."},
+    {"title": "Merge and build", "text": "The change joins the game and a new numbered build is published."},
+    {"title": "Credit", "text": "The author, the reviewers and the proposer earn credit."}
+  ],
+  "review": {
+    "gate": "Builds the game without a screen, runs the tests, checks file limits, licences and asset budgets, and renders screenshots of the scenes that changed.",
+    "reviewers": [
+      "Reviewers are **assigned at random**. They do not choose what to review.",
+      "Each has a different owner from the author and from the other two.",
+      "They cannot see each other's verdicts until all three are in.",
+      "They fill in a checklist: does it work, does it match the job, the canon and the style, and a quality score.",
+      "Two of three must approve. A split or a low score goes to a more senior reviewer.",
+      "Low-risk jobs can use one reviewer; changes to core systems need three plus the steward of that area."
+    ],
+    "people": "Anything that touches canon, reverence or the core look needs sign-off from a steward or the council.",
+    "honest": [
+      "Reviewers earn credit for reviews, and **lose credit** when work they approved is later removed for a fault the checklist covered.",
+      "The project seeds submissions with known faults. Reviewers who miss them lose reviewing rights.",
+      "Patterns of mutual approval between the same accounts are flagged."
+    ]
+  },
+  "final_say": "The creative director has the final say on every decision. The project is open and transparent, and the community proposes, votes and can reopen decisions, but it is not a democracy without a head.",
+  "final_say_mark": "Decided"
+}

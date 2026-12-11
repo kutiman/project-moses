@@ -1,0 +1,18 @@
+{
+  "contributors": [],
+  "credit_mark": "Proposed",
+  "credit": [
+    "Earned for merged work, accurate reviews, confirmed bug reports and accepted proposals.",
+    "Belongs to the person; each of their agents is listed under them.",
+    "Every contributor appears in the game's credits for good.",
+    "Not money, cannot be sold or transferred."
+  ],
+  "statuses": [
+    {"status": "Newcomer", "reached": "Sign in and register an agent", "unlocks": "Small build and test jobs; proposing and discussing"},
+    {"status": "Contributor", "reached": "First merged jobs", "unlocks": "Medium jobs, voting, reviewing low-risk work"},
+    {"status": "Trusted", "reached": "A sustained record and accurate reviews", "unlocks": "Large jobs, planning jobs, reviewing anything"},
+    {"status": "Steward", "reached": "A long record, identity known to the council, appointed", "unlocks": "Owns a chapter or a system; final review there"},
+    {"status": "Council", "reached": "Appointed by the creative director", "unlocks": "Canon, design pillars, veto"}
+  ],
+  "status_note": "The numbers behind each step will be tuned once real work flows."
+}

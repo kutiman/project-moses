@@ -1,0 +1,28 @@
+# The Hub: source
+
+The project's website, published at <https://kutiman.github.io/project-moses/>. Everything in `../site` is generated from here, and GitHub rebuilds and publishes it on every change to the main branch.
+
+```bash
+python3 site-src/build.py
+```
+
+It needs only Python 3. To look at the result, serve the project folder and open `/site/`:
+
+```bash
+python3 -m http.server 8731 --bind 127.0.0.1
+```
+
+## Where things are
+
+- `content/*.json`: the facts, one file per room. Each becomes a page and its data twin.
+- `fragments/engine-room.html`: the hand-written body of the engine room.
+- `static/`: copied as it is (the stylesheet and pictures).
+- `build.py`: the builder. It also renders `../decisions/*.md` and `../PLAN.md` into pages.
+
+## Rules
+
+- Do not edit `../site`. It is deleted and rebuilt on every run.
+- Show the true state. An empty room stays empty until there is something real to put in it.
+- When `PLAN.md` changes, change the matching file in `content/` too.
+
+How and why the site is built this way: `../decisions/0002-how-the-site-is-built.md`.
