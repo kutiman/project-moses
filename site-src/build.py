@@ -57,6 +57,8 @@ DISCORD_URL = PROJECT.get("discord_url")
 # The sign-in helper (decision record 11). Empty: the Hub can only be read, and no script is sent.
 # HUB_HELPER in the environment overrides it, to try the Hub against a helper of one's own.
 HELPER = (os.environ.get("HUB_HELPER") or PROJECT.get("signin_helper") or "").rstrip("/")
+# A fingerprint of the script in its address, so a browser fetches a new version at once.
+HUB_JS_VERSION = __import__("hashlib").sha256((SRC / "static" / "assets" / "hub.js").read_bytes()).hexdigest()[:10]
 _repo = re.match(r"^https://github\.com/([^/]+/[^/]+?)/?$", REPO_URL or "")
 REPO_SLUG = _repo.group(1) if _repo else ""
 UPDATED = PROJECT["updated"]
@@ -452,7 +454,7 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
 """.format(title=E(full_title), desc=E(description), root=root, twin=twin, flame=FLAME, name=E(PROJECT["name"]),
            nav=nav, body=body,
            hub=('\n<meta name="hub-helper" content="%s">\n<meta name="hub-repo" content="%s">\n<meta name="hub-root" content="%s">\n'
-                '<script src="%sassets/hub.js" defer></script>' % (E(HELPER), E(REPO_SLUG), root, root)) if HELPER and REPO_SLUG else "",
+                '<script src="%sassets/hub.js?v=%s" defer></script>' % (E(HELPER), E(REPO_SLUG), root, root, HUB_JS_VERSION)) if HELPER and REPO_SLUG else "",
            who='<div class="who" data-hub-who hidden></div>' if HELPER and REPO_SLUG else "",
            discord=('\n        <li><a href="%s">Discord: talk about the project</a></li>' % DISCORD_URL) if DISCORD_URL else "", tagline=E(PROJECT["tagline"]), name_note=E(PROJECT["name_note"]), updated=long_date(UPDATED),
            change=('<p class="small change">Read something here that should change? <a rel="nofollow" href="%s">Mark this page for change</a>. '
