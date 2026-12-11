@@ -73,7 +73,8 @@ const SKY_ENERGY := 0.55
 
 # The matte (painted far, built near): take A laid onto the land from the
 # picture's eye, beyond PAINT_FROM metres. See shaders/matte.gdshader.
-const PLATE := "res://assets/matte/take-a-clean.jpg"   # take A with Moses painted out by Nano Banana 3
+const PLATE := "res://assets/matte/take-a-wide.jpg"   # take A without Moses, widened at the sides; both by Nano Banana 3
+const PLATE_SIZE := Vector2(3213.0, 1439.0)   # take A sits in its middle at full size, 324 new pixels each side: 72 degrees across
 const PAINT_FROM := 150.0
 const PAINT_FULL := 260.0
 const HEIGHTS_SIZE := 1024
@@ -381,7 +382,7 @@ func surface(base: Color) -> Material:
 	m.set_shader_parameter("eye", eye)
 	m.set_shader_parameter("key_inv", key_basis().inverse())
 	m.set_shader_parameter("focal", FOCAL)
-	m.set_shader_parameter("plate_size", PIC)
+	m.set_shader_parameter("plate_size", PLATE_SIZE)
 	m.set_shader_parameter("paint_from", PAINT_FROM)
 	m.set_shader_parameter("paint_full", PAINT_FULL)
 	m.set_shader_parameter("base_color", base)
@@ -689,7 +690,7 @@ func _build_environment() -> void:
 		sky_mat.set_shader_parameter("plate_on", 1.0)
 		sky_mat.set_shader_parameter("key_inv", key_basis().inverse())
 		sky_mat.set_shader_parameter("focal", FOCAL)
-		sky_mat.set_shader_parameter("plate_size", PIC)
+		sky_mat.set_shader_parameter("plate_size", PLATE_SIZE)
 		sky_mat.set_shader_parameter("plate_exposure", EXPOSURE)
 		sky_mat.set_shader_parameter("plate_white", 6.0)
 	var sky := Sky.new()

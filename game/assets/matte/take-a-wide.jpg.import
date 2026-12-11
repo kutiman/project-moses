@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b78tok1f5014g"
-path="res://.godot/imported/take-a-clean.jpg-25ecc1444c604472c59cf466b21fff78.ctex"
+path="res://.godot/imported/take-a-wide.jpg-ae6ceb32a4064be21c969b93963c6aca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/matte/take-a-clean.jpg"
-dest_files=["res://.godot/imported/take-a-clean.jpg-25ecc1444c604472c59cf466b21fff78.ctex"]
+source_file="res://assets/matte/take-a-wide.jpg"
+dest_files=["res://.godot/imported/take-a-wide.jpg-ae6ceb32a4064be21c969b93963c6aca.ctex"]
 
 [params]
 
