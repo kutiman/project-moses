@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Decided in direction. The creative director asked for the work of the community to be done on the Hub itself, posted to GitHub or wherever the project is kept, and approved building the first step. The shape below, GitHub as the record with a sign-in helper and a script on the Hub, is Claude's proposal. It is built, not switched on, and not confirmed |
+| **Status** | Decided in direction. The creative director asked for the work of the community to be done on the Hub itself, posted to GitHub or wherever the project is kept, and approved building the first step. The shape below, GitHub as the record with a sign-in helper and a script on the Hub, is Claude's proposal. It is built and switched on, and not confirmed |
 | **Subject** | Community and Governance / The Hub; Infrastructure / Site build and hosting |
 | **Who decides** | The creative director |
 | **Opened** | 2026-12-11 |
@@ -78,7 +78,7 @@ Checked on 2026-12-11:
 
 Not checked:
 
-- **The real GitHub and the real helper.** Neither exists until the steps in [`hub-helper/README.md`](../hub-helper/README.md) are done. The first real sign-in is the real test.
+- **The real GitHub and the real helper,** before they were switched on. They now exist; the first real sign-in is the real test.
 - **Whether GitHub lets a person who does not write to the repository add a thumbs-up through the app.** GitHub's documents say the app's rights and the person's rights are both needed, and anyone may react on a public project. It has not been tried.
 - **Any browser but one, any real phone, and a screen reader.**
 
@@ -101,3 +101,4 @@ Not checked:
 ## History
 
 - 2026-12-11: opened. The director asked for the work to be done on the Hub and approved the first step. The helper, the script, a page for each proposal and the labelling job were built and tested against stand-ins. Switching it on waits for the director's Cloudflare account and GitHub App.
+- 2026-12-11: switched on. The helper runs at `https://project-moses-hub.hub-helper.workers.dev`, on the director's Cloudflare account, signed in with only the rights to read the account and manage Workers. The GitHub App "Project Moses Hub" may only read and write issues, and is installed on this project alone. GitHub asked for a private key before the app could be installed; it was installed without one, so none exists.
