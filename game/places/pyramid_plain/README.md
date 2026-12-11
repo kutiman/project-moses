@@ -92,3 +92,25 @@ Shadows and dust cost the most, and all of it is cheap on this machine. A slower
 ![Six views](../../../art/pyramid-plain-grey/behind-moses-230.jpg)
 
 More views are in [`art/pyramid-plain-grey/`](../../../art/pyramid-plain-grey/): the painting's view at each of the three sizes, at the ford, at the foot of the pyramid, and looking back to the rock.
+
+## The painted far land
+
+Light alone did not make the place look like take A. So the game now lays the painting itself onto its land, as a projector would, from the exact spot it was painted from: 2.1 metres above the rock, looking 3.6 degrees down, 60 degrees across.
+
+- **The matte** (`shaders/matte.gdshader`). Beyond 150 metres from the eye, fully from 260, the land, the river and the pyramid show the painting instead of their own colour. A surface the eye could not see in the painting (the back of a dune, the far side of the pyramid) keeps its own colour: a march through a height map of the land finds those, and the pyramid is tested as a shape.
+- **Colours that arrive unchanged** (`shaders/painted.gdshaderinc`). The engine's tone-mapping would change the painting's colours, so the shader undoes it first, exactly to within one step in 255.
+- **The pyramid fitted to the painting.** Its position, base, size and turn were solved from the painting's tip and three corners: 230 m high, 331 m a side, turned 51 degrees, 1,257 m from the rock, 5 pixels off.
+- **The sky** shows the painting within its frame, by direction, so it holds from anywhere on the plain.
+- **The plate** is `assets/matte/take-a-wide.jpg`: take A with Moses painted out, widened to 72 degrees across. Both by Nano Banana 3; the words are in [`art/key-pictures/`](../../../art/key-pictures/README.md).
+
+`--no-matte` gives the place without the painting.
+
+![Take A's clean plate, and the game's view from the rock](../../../art/pyramid-plain-matte/clean-plate-beside-the-game.jpg)
+
+From the rock the view differs from the painting by 0.025 in mean brightness, against 0.11 with light alone. More views are in [`art/pyramid-plain-matte/`](../../../art/pyramid-plain-matte/).
+
+What it cannot do:
+
+- **It holds only from the rock.** One step back and you see past the painting's edges; it hangs in the air like a picture in a frame. Down on the plain the painting smears across the land at the ford and at the pyramid's foot.
+- **The near half is still grey.** Nothing within 150 metres is painted. Jobs 13 and 14 make the surfaces and the figure.
+- **More painting is wanted**, from someone with a strong picture tool: take A wider on every side ([job 19](../../../jobs/0019-take-a-wider-on-every-side.md)) and the sky all round ([job 20](../../../jobs/0020-the-sky-all-round-from-take-a.md)). A 360-degree sky made from words alone was tried and set aside: its warm clouds climbed where take A is night blue, and the join showed.
