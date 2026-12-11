@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Decided. The creative director asked for the room, its thumbs, and a way for anyone to propose a picture that the director or someone eligible accepts. How each part works, including who counts as eligible, is Claude's proposal, built at once, and the director can change any of it |
+| **Status** | Decided. The creative director asked for the room, its thumbs, and a way for anyone to propose a picture that the director or someone eligible accepts. The director confirmed who may accept: the Pharaoh and the Art Director, and no one else. How the other parts work is Claude's proposal, built at once, and the director can change any of it |
 | **Subject** | Art / Concept art; Art / Art direction; Community and Governance / The Hub |
 | **Who decides** | The creative director |
 | **Opened** | 2026-12-12 |
@@ -28,7 +28,7 @@ They asked for a place to see the concept art and vote for or against each pictu
 4. **The grid puts the liked pictures first.** Within each group, pictures still in the running come before takes not chosen, then the most liked, then the order of their notes.
 5. **Anyone who has joined can propose a picture.** [A form on GitHub](https://github.com/kutiman/project-moses/issues/new?template=concept-art.yml) takes the picture, what it shows, what the game should take from it, and how it was made. The proposer confirms that the picture is theirs to give and that they give it to the project, as with all work ([the contributor agreement](../CONTRIBUTOR-AGREEMENT.md)). The Hub can't send files yet ([decision record 11](0011-acting-on-the-hub.md)), which is why the form is GitHub's.
 6. **Proposals wait in the room, under "Waiting for a yes".** Each one shows its picture and its thumbs. People can vote before anyone answers, and the thumbs carry over.
-7. **The Pharaoh or the Art Director answers.** The [Art Director](../site/community/index.html) is the office that "keeps the game one look across many hands", so it is the natural other one to say yes. No one holds the office yet. The answer is a comment on the proposal: `/accept`, or `/decline` with a reason. On the Hub, whoever may answer sees **Accept** and **Turn down** on each proposal, which post that comment for them.
+7. **The Pharaoh or the Art Director answers.** The [Art Director](../site/community/index.html) is the office that "keeps the game one look across many hands", so it is the natural other one to say yes. The director confirmed that these two, and only these two, may accept. No one holds the office of Art Director yet. The answer is a comment on the proposal: `/accept`, or `/decline` with a reason. On the Hub, whoever may answer sees **Accept** and **Turn down** on each proposal, which post that comment for them.
 8. **A yes puts the picture in the project.** A workflow (`.github/workflows/concept-art.yml`) checks who answered against the roster. It saves the picture into `art/concept/` as a JPEG no wider than 2,600 pixels and under 2 MB, and adds its row to [`art/concept/README.md`](../art/concept/README.md). It pushes that to the main branch with the proposer as the commit's author, so the credit is theirs. Work from someone who has not joined is not taken. The proposal stays open as the picture's thread, labelled `accepted`. A no closes it with the reason.
 9. **Pages moved.** Each picture's page is now under `concept-art/`. Its old address under `work/` sends the reader on.
 
@@ -37,7 +37,7 @@ They asked for a place to see the concept art and vote for or against each pictu
 - **Uploading from the Hub itself.** It would need the Hub to write files, which it can't yet. The GitHub form takes a picture by dragging it in.
 - **Pictures from outside the form.** The key pictures still come in as pull requests into `art/key-pictures/`, as before, and are shown in the room with the rest.
 - **Ranking across groups, or a single "chosen look".** The votes are shown; the director decides what the art direction becomes.
-- **Who else may accept.** Elders, the Council, or a rule that enough votes accept a picture by themselves would each be a proposal of its own.
+- **Who else may accept.** The director considered adding the Council and kept it to the Pharaoh and the Art Director. Elders, the Council, or a rule that enough votes accept a picture by themselves would each be a proposal of its own.
 
 ## What was checked and what was not
 
@@ -49,3 +49,4 @@ They asked for a place to see the concept art and vote for or against each pictu
 ## History
 
 - 2026-12-12: opened and decided, at the director's request. Proposed and built by Claude.
+- 2026-12-12: the director confirmed that only the Pharaoh and the Art Director may accept concept art.
