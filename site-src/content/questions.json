@@ -31,9 +31,19 @@
       "subject": "Source and Research / Fidelity rules; Production / Direction"
     },
     {
-      "q": "What is the first world to be made beautiful: the mountain that exists, or Egypt?",
-      "see": "decisions/0009-the-story-serves-the-game/",
+      "q": "What is the first world to be made beautiful: the mountain that exists, or Egypt? The picture the director asked for is in Egypt, and the first jobs assume it.",
+      "see": "decisions/0010-pictures-first/",
       "subject": "World and Level Design / World map and locations; Art / Art direction"
+    },
+    {
+      "q": "Which picture is the key picture of the first place: first light, the building, or another?",
+      "see": "jobs/0006-the-key-picture-moses-before-the-pyramid/",
+      "subject": "Art / Concept art; Art / Art direction"
+    },
+    {
+      "q": "Is the pyramid finished, or still being built?",
+      "see": "decisions/0010-pictures-first/",
+      "subject": "World and Level Design / World map and locations; Game Design / Mechanics"
     },
     {
       "q": "Who is on the council?",
