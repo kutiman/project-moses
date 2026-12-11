@@ -117,6 +117,25 @@ img { max-width: 100%; }
 .site nav a.cta::after { display: none; }
 .site nav a.cta:hover { color: var(--coal); filter: brightness(1.08); box-shadow: 0 0 0 1px rgba(255, 220, 160, .6), 0 8px 30px -4px rgba(255, 140, 50, .9); }
 
+/* the rooms, grouped: a heading leads to its first room, and opens its list on hover or focus */
+.site nav .group { position: relative; }
+.site nav .head-link { padding-right: 15px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b9ab9c' stroke-width='1.4'/%3E%3C/svg%3E") right 52% / 9px no-repeat; }
+.site nav .head-link[aria-current="true"] { color: var(--sand); }
+.site nav .head-link[aria-current="true"]::after { transform: scaleX(1); }
+.site nav .menu {
+  position: absolute; top: calc(100% + 6px); left: -14px; z-index: 30; min-width: 190px; padding: 6px; display: flex; flex-direction: column;
+  background: #120d1a; border: 1px solid var(--line-strong); border-radius: 4px; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .8);
+  opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .18s, transform .18s, visibility .18s;
+}
+.site nav .menu::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+.site nav .group:hover .menu, .site nav .group:focus-within .menu { opacity: 1; visibility: visible; transform: none; }
+.site nav .menu a { padding: 8px 12px; border-radius: 3px; color: var(--dim); }
+.site nav .menu a::after { display: none; }
+.site nav .menu a:hover { background: rgba(255, 170, 90, .08); color: var(--sand); }
+.site nav .menu a[aria-current="page"] { color: var(--gold); }
+/* when a room's strip says when it was last rebuilt */
+.pulse-strip .when { font-size: 12px; color: var(--dim); opacity: .8; }
+
 /* ---------- buttons ---------- */
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn {
@@ -591,7 +610,11 @@ footer.foot .small + .small { margin-top: 6px; }
 
 /* ---------- small windows ---------- */
 /* the bar: when the rooms do not fit, they slide sideways under a fixed call to action */
-@media (max-width: 1160px) {
+@media (max-width: 760px) {
+  /* on a phone the groups open out into one row of rooms */
+  .site nav .head-link { display: none; }
+  .site nav .group, .site nav .menu { display: contents; opacity: 1; visibility: visible; transform: none; }
+  .site nav .menu a { padding: 8px 0; border-radius: 0; }
   .site nav { overflow-x: auto; scrollbar-width: none; gap: 0 20px; padding: 14px 0; }
   .site nav::-webkit-scrollbar { display: none; }
   .site nav a.cta { position: sticky; right: 0; margin-left: auto; box-shadow: -16px 0 16px 4px rgba(8, 6, 12, .94), 0 0 0 1px rgba(255, 200, 130, .35); }
