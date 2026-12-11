@@ -1,5 +1,6 @@
 // The Hub's one script (decision record 11): sign in with GitHub, join, propose,
-// vote, comment and mark a passage for change without leaving the Hub.
+// vote, comment and mark a passage for change without leaving the Hub. Votes and
+// comments on a piece of work came with decision record 18.
 //
 // Everything a person does here is written to GitHub under their own name, by
 // their own browser, exactly as if they had used GitHub's forms. GitHub stays the
@@ -227,12 +228,14 @@
     });
   }
 
-  // ------------------------------------------------------------ one proposal: votes and comments
+  // ------------------------------------------------------------ one proposal, or one piece of work: votes and comments
 
+  // The same for a piece of work in the Work room: its thread is an issue too.
   async function proposalPage() {
-    const main = $("[data-hub-proposal]");
+    const main = $("[data-hub-proposal]") || $("[data-hub-work]");
     if (!main) return;
-    const n = Number(main.dataset.hubProposal), open = main.dataset.hubState === "Open";
+    const n = Number(main.dataset.hubProposal || main.dataset.hubWork), open = main.dataset.hubState === "Open";
+    const closed = main.dataset.hubWork ? "The thread of this piece of work is closed" : "This proposal is closed";
     const voteEl = $("[data-hub-vote]", main), replyEl = $("[data-hub-reply]", main);
     if (!session) { signInPrompt(voteEl, "vote"); signInPrompt(replyEl, "comment"); return; }
     const citizen = !!rank(session.login);
@@ -265,7 +268,7 @@
     }
 
     function drawVote(msg = "") {
-      if (!open) { voteEl.innerHTML = `<p class="hub-note dim">This proposal is closed. Its votes are kept as they were.</p>`; return; }
+      if (!open) { voteEl.innerHTML = `<p class="hub-note dim">${closed}. Its votes are kept as they were.</p>`; return; }
       if (!citizen) { voteEl.innerHTML = ""; joinPrompt(voteEl, "vote"); return; }
       const c = current();
       const counts = VOTER_RANKS.includes(rank(session.login));

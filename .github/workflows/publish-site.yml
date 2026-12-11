@@ -1,7 +1,8 @@
 # Builds the Hub from site-src and publishes it with GitHub Pages:
 # every time the main branch changes, each time the gate finishes on a pull
 # request, whenever an issue (a proposal) is opened or closed, whenever a
-# discussion thread is started or answered, and once an hour.
+# discussion thread is started or answered, and once an hour. It also opens
+# the thread of each new piece of work (decision record 18).
 #
 # It always builds from the main branch. It never runs code from a pull request,
 # and it reads nothing the gate produced: the gate finishing is only the signal.
@@ -29,7 +30,8 @@ permissions:
   contents: read
   checks: read
   discussions: read
-  issues: read
+  # To open the thread of each new piece of work, where people vote and comment.
+  issues: write
   pull-requests: read
   pages: write
   id-token: write
@@ -60,6 +62,19 @@ jobs:
       - name: Fetch the large files
         run: git lfs pull
       - name: Build the site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 site-src/build.py
+      # Each piece of work on the Hub gets a thread on GitHub, where people vote
+      # and comment (decision record 18). A new piece gets its thread here, and
+      # the Hub is built again so that its page shows it.
+      - name: Open a thread for each new piece of work
+        id: threads
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/tools/work_threads.py site/work/index.json
+      - name: Build the site again, with the new threads
+        if: steps.threads.outputs.opened != '0'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 site-src/build.py

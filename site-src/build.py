@@ -518,7 +518,7 @@ def plain(md):
 
 # ------------------------------------------------------------------ the rooms
 
-def build_home(records, questions, posts, job_list, people, events, items, places):
+def build_home(records, questions, posts, job_list, people, events, items, places, pieces):
     game, jobs, builds, credits = load("game"), load("jobs"), load("builds"), load("credits")
     open_jobs = sum(1 for x in job_list if x["status"] == "Open")
     p = PROJECT
@@ -536,7 +536,7 @@ def build_home(records, questions, posts, job_list, people, events, items, place
         ("subjects/", "Subjects", "How the making of the game is divided, and everything filed under each subject.", "%d subjects" % len(SUBJECTS)),
         ("how-it-works/", "How it works", "From an idea to a merged change: the gate, three reviewers, credit.", "The working design"),
         ("jobs/", "Jobs", "Work that is wanted, and what a job may never ask of an agent.", "%d open" % open_jobs),
-        ("work/", "Work", "Every change sent to the project, with who sent it and their rank.", "Open: send a pull request"),
+        ("work/", "Work", "The work done so far, to vote on and comment on, and every change sent to the project.", "%d pieces to look at" % len(pieces)),
         ("community/", "Community", "Ranks from Wanderer to Pharaoh, the roster, and the constitution.", "Open: become a citizen"),
         ("talk/", "Talk", "Threads kept on the record, live chat on Discord, and where each kind of talk belongs.", "Open: start a thread"),
         ("proposals/", "Proposals", "Ideas put to the community and voted on, with votes counted by rank.", "Open: make a proposal"),
@@ -585,6 +585,12 @@ def build_home(records, questions, posts, job_list, people, events, items, place
   <p class="narrow">Each place of the game is built towards a key picture like the one above, a stage at a time, and every stage is shown with its pictures and its reasons.</p>
   <div class="posts">{places}</div>
 </section>
+<section id="work">
+  <h2>The latest work</h2>
+  <p class="narrow">What has been made so far. Open a piece to see it whole, vote for it or against it, and say what you think.</p>
+  <div class="posts">{pieces}</div>
+  <p class="dim"><a href="work/#pieces">All the work so far</a>, {npieces} pieces.</p>
+</section>
 <section id="map">
   <h2>How the game is made</h2>
   <p class="narrow">Making a game is many kinds of work. The project divides it into {nsub} subjects, and everything here, every job, decision, question and piece of work, is filed under one of them.</p>
@@ -627,6 +633,7 @@ def build_home(records, questions, posts, job_list, people, events, items, place
             x["slug"], E(x["title"]), E(subject_counts(x, items, short=True))) for x in SUBJECTS),
         posts="".join(post_card(x, "") for x in list(reversed(posts))[:3]),
         places="".join(place_card(x, "") for x in places),
+        pieces="".join(piece_card(x, "") for x in pieces[:3]), npieces=len(pieces),
         stats="".join('<a class="stat" href="%s"><div class="n">%d</div><div class="l">%s</div></a>' % (h, n, E(l)) for n, l, h in stats),
         n=p["current_phase"], total=len(p["phases"]), ptitle=E(phase["title"]), ptext=inline(phase["text"]),
         rooms="".join('<a class="card" href="%s"><h3>%s</h3><p>%s</p><div class="foot">%s</div></a>' % (h, E(t), E(d), E(f)) for h, t, d, f in rooms),
@@ -720,6 +727,7 @@ def stage_line(st, people, root):
         bits.append("by " + person_tag(st["by"], people, root))
     if st["date"]:
         bits.append(long_date(st["date"]))
+    bits.append('<a href="%swork/%s/">Vote and comment</a>' % (root, st["folder"].split("/")[-1]))
     return " · ".join(bits)
 
 
@@ -791,6 +799,173 @@ def build_places(places, jobs, people):
             "markdown": x["text"], "stages": [{k: v for k, v in st.items() if k not in ("place_title",)} for st in x["stages"]]}
         page("game/places/%s/" % x["slug"], x["title"], "%s, a place of the Moses game: where it stands against its key picture, how it got there, and what would take it further." % x["title"],
              body, data, active="game/", kind="place")
+
+
+# ------------------------------------------------------------------ the work so far: each piece, to look at, vote on and talk about
+
+def added(path):
+    """When a file first came into the project, and the account that sent it, from the local history."""
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "log", "--no-merges", "--diff-filter=A", "--format=%aI%x1f%ae", "--", path],
+                             capture_output=True, text=True, check=True).stdout.strip().split("\n")
+    except Exception:
+        return "", None
+    if not out or "\x1f" not in out[-1]:
+        return "", None
+    at, email = out[-1].split("\x1f")
+    m = re.match(r"^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$", email)
+    return at, (m.group(1) if m else None)  # only a public account name, never an address
+
+
+def read_pieces(places, jobs):
+    """Every piece of work that can be looked at: each stage of a place, and each take of a key picture.
+
+    Nothing new is written for this. A stage is read from its folder's README.md under art/ (see
+    read_places), and a take from the table in art/key-pictures/README.md."""
+    pieces = []
+    for p in places:
+        for st in p["stages"]:
+            at, _ = added(st["folder"] + "/README.md")
+            pieces.append({
+                "slug": st["folder"].split("/")[-1], "kind": "A stage of a place", "n": st["stage"],
+                "title": "%s, stage %d: %s" % (p["title"], st["stage"], st["title"]),
+                "of": p["title"], "of_link": "game/places/%s/#stage-%d" % (p["slug"], st["stage"]),
+                "date": st["date"] or at[:10], "at": at or st["date"], "by": st["by"], "made": "",
+                "job": st["job"], "job_id": st["job_id"], "job_title": st["job_title"],
+                "change": st["change"], "change_on_hub": st["change_on_hub"],
+                "summary": st["summary"], "text": st["text"], "base": st["folder"], "notes": st["folder"] + "/README.md",
+                "lead": st["lead"], "shots": [s for s in st["shots"] if s is not st["lead"]]})
+    kp = ROOT / "art" / "key-pictures" / "README.md"
+    if kp.is_file():
+        for sec in re.split(r"(?m)^## ", kp.read_text())[1:]:
+            name = sec.split("\n", 1)[0].strip()
+            jm = re.search(r"jobs/0*(\d+)-", sec)
+            job = next((j for j in jobs if jm and j["number"] == int(jm.group(1))), None)
+            for label, file, who, made, state in re.findall(r"(?m)^\| (.+?) \| `([^`]+\.jpg)` \| (.+?) \| (.+?) \| (.+?) \|$", sec):
+                path = "art/key-pictures/" + file
+                if not (ROOT / path).exists():
+                    FILING_ERRORS.append("art/key-pictures/README.md: it names %s, which is not there" % file)
+                    continue
+                at, by = added(path)
+                letter, _, rest = label.partition(". ")
+                take = ("take %s: %s" % (letter, rest)) if rest else "take " + label
+                made = re.sub(r",? from the words below", "", made)
+                pieces.append({
+                    "slug": file[:-4], "kind": "A take of a key picture", "n": 0, "title": "%s, %s" % (name, take),
+                    "of": name, "of_link": "game/", "date": at[:10], "at": at, "by": by, "made": "%s, with %s" % (who, made),
+                    "job": job["number"] if job else None, "job_id": job["id"] if job else None, "job_title": job["title"] if job else None,
+                    "change": None, "change_on_hub": False,
+                    "summary": plain(state).split(". ")[0].rstrip(".") + ".", "text": state + "\n",
+                    "base": "art/key-pictures", "notes": "art/key-pictures/README.md",
+                    "lead": {"src": path, "caption": "%s, %s" % (name, take)}, "shots": []})
+    seen = set()
+    for x in pieces:
+        if x["slug"] in seen or x["slug"].isdigit():
+            FILING_ERRORS.append("art/: two pieces of work would have the page work/%s/" % x["slug"])
+        seen.add(x["slug"])
+    return sorted(pieces, key=lambda x: (x["date"] or "", x["at"] or "", x["n"]), reverse=True)
+
+
+WORK_THREAD = re.compile(r"<!-- hub-work: ([a-z0-9-]+) -->")
+THREAD_OPENER = "github-actions[bot]"  # threads are opened by the publishing workflow, .github/tools/work_threads.py
+
+
+def read_threads(pieces, people):
+    """Each piece of work has a thread on GitHub: an issue labelled 'work', opened by the publishing
+    workflow, that names the piece. Its thumbs are the votes, and its comments are the talk."""
+    items = github("/issues?labels=work&state=all&per_page=100")
+    rank_of = {x["github"].lower(): x["rank"] for x in people}
+    found = {}
+    for x in reversed(items or []):  # oldest first: if a piece somehow has two threads, the first is its own
+        m = WORK_THREAD.search(x.get("body") or "")
+        if m and "pull_request" not in x and (x.get("user") or {}).get("login") == THREAD_OPENER:
+            found.setdefault(m.group(1), x)
+    for p in pieces:
+        x = found.get(p["slug"])
+        t, comments, unshown = votes_and_comments(x, rank_of) if x else (tally([], [], rank_of), [], 0)
+        p.update({"thread": {"number": x["number"], "link": x["html_url"], "open": x["state"] == "open"} if x else None,
+                  "voters": t, "votes": {k: len(v) for k, v in t["votes"].items()},
+                  "citizens": {k: len(v) for k, v in t["citizens"].items()},
+                  "comments": comments, "comments_not_shown": unshown})
+    return items is not None
+
+
+def piece_voice(x):
+    """What people have said about a piece of work, in a line."""
+    up = x["votes"]["for"] + x["citizens"]["for"]
+    down = x["votes"]["against"] + x["citizens"]["against"]
+    n = len(x["comments"])
+    return "%d for · %d against · %d comment%s" % (up, down, n, "" if n == 1 else "s")
+
+
+def piece_card(x, root):
+    img = '<img src="%s%s" alt="" loading="lazy">' % (root, x["lead"]["src"]) if x["lead"] else ""
+    return '<a class="post%s" href="%swork/%s/">%s<div><div class="when">%s · %s</div><h3>%s</h3><p>%s</p><p class="voice">%s</p></div></a>' % (
+        "" if img else " plain", root, x["slug"], img, E(x["kind"]), E(long_date(x["date"])) if x["date"] else "",
+        E(x["title"]), inline(x["summary"]), E(piece_voice(x)))
+
+
+def build_piece(x, people):
+    """One piece of work: its pictures and words, where it came from, and what people think of it."""
+    r = "../../"
+    facts = [("What it is", E(x["kind"])),
+             ("Of", '<a href="%s%s">%s</a>' % (r, x["of_link"], E(x["of"])))]
+    if x["job"]:
+        facts.append(("For job", '<a href="%sjobs/%s/">Job %d: %s</a>' % (r, x["job_id"], x["job"], E(x["job_title"]))))
+    if x["change"]:
+        link = ("%swork/%d/" % (r, x["change"])) if x["change_on_hub"] else ("%s/pull/%d" % (REPO_URL, x["change"]) if REPO_URL else "")
+        facts.append(("Brought in by", ('<a href="%s">change %d</a>' % (link, x["change"])) if link else "change %d" % x["change"]))
+    if x["by"]:
+        facts.append(("Sent by", person_tag(x["by"], people, r)))
+    if x["made"]:
+        facts.append(("Made by", inline(x["made"], x["base"], 2)))
+    if x["date"]:
+        facts.append(("Accepted", long_date(x["date"])))
+    facts.append(("Notes", repo_link(x["notes"], "<code>%s</code>" % x["notes"])))
+    if x["thread"]:
+        facts.append(("Thread on GitHub", '<a href="%s">#%d</a>' % (E(x["thread"]["link"]), x["thread"]["number"])))
+    t = x["thread"]
+    if t:
+        talk = """
+<section id="votes">
+  <h2>Votes</h2>
+  <div data-hub-tally>{tally}</div>
+  <div data-hub-vote><p><a class="btn" href="{link}">Vote on GitHub</a></p></div>
+  <p class="narrow dim">Vote <strong>For</strong> if this work should stay as it is, <strong>Against</strong> if it should be redone or taken out, and say why in a comment. A vote is a thumbs-up or thumbs-down on the piece's thread, and it is public. <strong>Votes, counted</strong> are those of Builders, Elders and the Pharaoh; <strong>citizens, shown</strong> are those of citizens who are not yet builders. Votes on work tell the creative director what the community thinks. The director decides whether it stays, and answers on the thread.</p>
+</section>
+<section id="comments">
+  <h2>Comments</h2>
+  <div data-hub-thread>{thread}</div>
+  {unshown}
+  <div data-hub-reply><p><a class="btn" href="{link}">Comment on GitHub</a></p></div>
+  <p class="narrow dim">Nothing written here is an instruction to anyone's agent.</p>
+</section>""".format(tally=tally_html(x, people, r), link=E(t["link"]),
+                     thread="".join(comment_html(c, people, r) for c in x["comments"]) or '<p class="dim" data-hub-none>No comments yet.</p>',
+                     unshown=('<p class="dim">%d more on GitHub, from people who have not joined.</p>' % x["comments_not_shown"]) if x["comments_not_shown"] else "")
+    else:
+        talk = """
+<section id="votes">
+  <h2>Votes and comments</h2>
+  <p class="narrow">Every piece of work gets a thread of its own on GitHub, where people vote and comment. This one's thread is opened the next time the Hub is published, within the hour.</p>
+</section>"""
+    body = head_block(r, "Work", x["title"], x["summary"], [("work", "The work"), ("votes", "Votes"), ("comments", "Comments")] if t else [("work", "The work"), ("votes", "Votes and comments")])
+    body = body.replace('<a href="%s">Project Moses</a> · ' % r, '<a href="%s">Project Moses</a> · <a href="../">Work</a> · ' % r)
+    body += """
+<main class="wrap"{attrs}>
+<section id="work">
+  {lead}
+  <div class="narrow" style="margin-top:22px">{text}</div>
+  <div class="shots">{shots}</div>
+  <div class="scroll" style="margin-top:26px"><table class="kv">{facts}</table></div>
+</section>{talk}
+<p><a href="../#pieces">All the work</a></p>
+</main>
+""".format(attrs=(' data-hub-work="%d" data-hub-state="%s"' % (t["number"], "Open" if t["open"] else "Closed")) if t else "",
+           lead=shot(x["lead"], r, "lead-shot") if x["lead"] else "", text=markdown(x["text"], x["base"], 2),
+           shots="".join(shot(s, r) for s in x["shots"]),
+           facts="".join("<tr><td>%s</td><td>%s</td></tr>" % (k, v) for k, v in facts), talk=talk)
+    page("work/%s/" % x["slug"], x["title"], "A piece of work in Project Moses: %s. Look at it, vote on it and comment." % x["title"], body,
+         {k: v for k, v in x.items() if k != "voters"} | {"voters": x["voters"]}, active="work/", kind="piece")
 
 
 def build_game(places):
@@ -1150,6 +1325,26 @@ def tally(up, down, rank_of):
             "citizens": {"for": pick(up, ("Citizen",)), "against": pick(down, ("Citizen",))}}
 
 
+def votes_and_comments(issue, rank_of):
+    """The thumbs on an issue, counted as votes, and its comments from citizens."""
+    up, down = [], []
+    for r in github("/issues/%d/reactions?per_page=100" % issue["number"]) or []:
+        who = (r.get("user") or {}).get("login") or ""
+        if r.get("content") == "+1":
+            up.append(who)
+        elif r.get("content") == "-1":
+            down.append(who)
+    comments, unshown = [], 0
+    if issue.get("comments"):
+        for c in github("/issues/%d/comments?per_page=100" % issue["number"]) or []:
+            who = (c.get("user") or {}).get("login") or ""
+            if who.lower() in rank_of:
+                comments.append({"by": who, "when": c["created_at"][:10], "text": c.get("body") or "", "link": c.get("html_url")})
+            else:
+                unshown += 1  # a comment is shown once its author is a citizen
+    return tally(up, down, rank_of), comments, unshown
+
+
 def read_proposals(people):
     """Proposals are issues on GitHub with the 'proposal' label. Votes are thumbs up and down."""
     items = github("/issues?labels=proposal&state=all&per_page=50")
@@ -1159,24 +1354,9 @@ def read_proposals(people):
         by = (x.get("user") or {}).get("login") or ""
         if "pull_request" in x or by.lower() not in rank_of:
             continue  # a proposal is shown once its author is a citizen
-        up, down = [], []
-        for r in github("/issues/%d/reactions?per_page=100" % x["number"]) or []:
-            who = (r.get("user") or {}).get("login") or ""
-            if r.get("content") == "+1":
-                up.append(who)
-            elif r.get("content") == "-1":
-                down.append(who)
-        t = tally(up, down, rank_of)
+        t, comments, unshown = votes_and_comments(x, rank_of)
         form = form_sections(x.get("body"))
         kind, subject = form.get("Kind", ""), form.get("Subject", "")
-        comments, unshown = [], 0
-        if x.get("comments"):
-            for c in github("/issues/%d/comments?per_page=100" % x["number"]) or []:
-                who = (c.get("user") or {}).get("login") or ""
-                if who.lower() in rank_of:
-                    comments.append({"by": who, "when": c["created_at"][:10], "text": c.get("body") or "", "link": c.get("html_url")})
-                else:
-                    unshown += 1  # like a proposal, a comment is shown once its author is a citizen
         labels = {l["name"] for l in x.get("labels", [])}
         out["proposals"].append({
             "number": x["number"], "title": re.sub(r"^\s*Proposal:\s*", "", x["title"]), "by": by,
@@ -1698,15 +1878,20 @@ def work_rows(work, people, root, only=None):
     return pulls, commits
 
 
-def build_work(work, people, jobs):
+def build_work(work, people, jobs, pieces, threads_read):
     pulls, commits = work_rows(work, people, "../")
     waiting = sum(1 for x in work["pulls"] if x["state"] == "Waiting")
     note = "" if work["from_github"] else '<p class="dim">GitHub could not be read when this page was built, so pull requests are missing and the list of changes comes from the local history.</p>'
-    body = head_block("../", "Work", "Work", "Every change sent to the project, accepted or not, with who sent it and their rank.",
-                      [("waiting", "Submitted work"), ("history", "Accepted changes"), ("send", "Send work")])
+    body = head_block("../", "Work", "Work", "The work done so far, to look at, vote on and talk about. And every change sent to the project, accepted or not, with who sent it.",
+                      [("pieces", "The work so far"), ("waiting", "Submitted work"), ("history", "Accepted changes"), ("send", "Send work")])
     body += """
 <main class="wrap">
 {note}
+<section id="pieces">
+  <h2>The work so far</h2>
+  <p class="narrow">Every piece of work that has been accepted, newest first: each stage of a place of the game, and each take of a key picture. Open one to see it at full size, read how it was made, and say what you think. Vote for it or against it, and comment.{threads_note}</p>
+  <div class="posts">{pieces}</div>
+</section>
 <section id="waiting">
   <h2>Submitted work</h2>
   <p class="narrow">A piece of work is sent as a pull request from a person's own account. Each has its own conversation on GitHub; follow the number to read it or join in.</p>
@@ -1730,11 +1915,19 @@ def build_work(work, people, jobs):
 </section>
 </main>
 """.format(note=note,
+           pieces="".join(piece_card(x, "../") for x in pieces) or empty("None yet", "No work to look at yet", "The first accepted piece of work will be shown here, with its pictures."),
+           threads_note="" if threads_read else " GitHub could not be read when this page was built, so the votes and comments are missing.",
            pulls=pulls or empty("None yet", "No work has been submitted yet", "The first pull request will be listed here, with its author and their rank."),
            commits=commits or empty("None", "No changes could be read", "The history could not be read when this page was built."),
            guide="The full guide is %s. The rules are in <a href=\"../community/constitution/\">the constitution</a>, article 7." % repo_link("CONTRIBUTING.md", "CONTRIBUTING.md"))
-    page("work/", "Work", "Every change sent to Project Moses, with its author, their rank and its state. %d waiting." % waiting, body,
-         {"read_from_github": work["from_github"], "waiting": waiting, "pull_requests": work["pulls"], "commits": work["commits"]})
+    page("work/", "Work", "The work done on Project Moses so far, to look at, vote on and comment on, and every change sent to it. %d waiting." % waiting, body,
+         {"read_from_github": work["from_github"], "waiting": waiting,
+          "pieces": [{k: x[k] for k in ("slug", "kind", "title", "of", "date", "by", "job", "change", "summary", "votes", "citizens")}
+                     | {"lead": x["lead"]["src"] if x["lead"] else None, "page": "/work/%s/" % x["slug"], "comments": len(x["comments"]),
+                        "thread": x["thread"]["number"] if x["thread"] else None} for x in pieces],
+          "pull_requests": work["pulls"], "commits": work["commits"]})
+    for x in pieces:
+        build_piece(x, people)
 
     for x in work["pulls"]:
         job = next((j for j in jobs if j["number"] == x["job"]), None)
@@ -2011,7 +2204,7 @@ def build_agents_txt(records, questions, job_list):
         "THE COMMUNITY",
         "- Ranks, offices and the roster: %scommunity/ (data: %scommunity/index.json)" % (SITE_URL, SITE_URL),
         "- The constitution, a draft: %scommunity/constitution/" % SITE_URL,
-        "- Every submitted change, with its author and rank: %swork/ (data: %swork/index.json)" % (SITE_URL, SITE_URL),
+        "- The work so far, each piece with its pictures, votes and comments, and every submitted change with its author and rank: %swork/ (data: %swork/index.json, under \"pieces\" and \"pull_requests\")" % (SITE_URL, SITE_URL),
         "- Talk, with the threads kept on the record: %stalk/ (data: %stalk/index.json)" % (SITE_URL, SITE_URL),
         "- The chronicle, what has happened, newest first: %schronicle/ (data: %schronicle/index.json, feed: %schronicle/feed.xml)" % (SITE_URL, SITE_URL, SITE_URL),
         "- The laws: %scommunity/laws/. Who has work in the project: %scredits/" % (SITE_URL, SITE_URL),
@@ -2587,6 +2780,8 @@ def main():
     jobs = read_jobs(work)
     file_work(work, jobs)
     places = read_places(jobs, work)
+    pieces = read_pieces(places, jobs)
+    threads_read = read_threads(pieces, people)
     props = read_proposals(people)
     talk = read_talk()
     laws = read_laws()
@@ -2599,7 +2794,7 @@ def main():
     events = gather_events(work, people, jobs, props, talk, records, posts, laws, changes)
     items = gather_filed(jobs, records, questions, load("problems")["problems"], posts, work, props, talk, laws, changes)
 
-    build_home(records, questions, posts, jobs, people, events, items, places)
+    build_home(records, questions, posts, jobs, people, events, items, places, pieces)
     build_subjects(items, people)
     build_play()
     build_game(places)
@@ -2610,7 +2805,7 @@ def main():
     build_proposals(props, people)
     build_decisions(records, questions)
     build_engine_room()
-    build_work(work, people, jobs)
+    build_work(work, people, jobs, pieces, threads_read)
     build_community(ranks, people, work, laws)
     build_laws(laws, people)
     build_changes(changes, people)
