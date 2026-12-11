@@ -24,6 +24,7 @@ The story serves the game, and not the other way around. The game is based on th
 | Platform base | Public GitHub (pull requests, automatic builds, releases) plus our own thin layer | Decided |
 | Source | Based on the story of Moses. The story serves the game, and creative liberty is welcome. This replaces "faithful to the Book of Exodus". See [decision record 9](decisions/0009-the-story-serves-the-game.md) | Decided |
 | What comes first | A world that is beautiful to look at. The tone of the game, its text and its script come later | Decided |
+| How the world gets made | A picture first, then the place in grey, then its parts, then the same picture in the engine. Nano Banana 3 for pictures and Meshy for models are the tools on trial. See [decision record 10](decisions/0010-pictures-first.md) | Proposed; the tools to try are the director's |
 | Who is played | Not known. Moses may be the only playable character, or one of several | Open |
 | Look | "Stylized epic": awe from scale, light, composition and music, not pore-level realism | Proposed |
 | Engine | Godot 4, for now. It is the main channel; Unity and Unreal stay open as parallel channels. See [decision record 1](decisions/0001-game-engine.md) | Decided |
@@ -63,6 +64,30 @@ This list was written as the game's chapters, when the game was to follow the te
 | 10 | Sinai | 19 to 20, 32 to 34 |
 
 **Open:** does the game end at the sea (the story "in the land of Egypt") or at Sinai?
+
+### Making the world (Proposed)
+
+The creative director named two tools to try, Nano Banana 3 for pictures and Meshy for 3D models, asked for the making of the world to be broken into jobs, and asked for one picture first: Moses standing and looking at the pyramid, epic. The order below and the jobs are proposed in [decision record 10](decisions/0010-pictures-first.md).
+
+The first place is the one in that picture: a high ledge of red rock, the plain below it, the river, a city and the pyramid. Its working name is the pyramid plain.
+
+| Step | What | Job | Waits for |
+|---|---|---|---|
+| 1 | A key picture of the place. Takes are made; the director chooses one | [6](jobs/0006-the-key-picture-moses-before-the-pyramid.md) | Nothing. Two takes exist |
+| 2 | The look bible: the colours, light and scale of the chosen picture, written down | [8](jobs/0008-the-look-bible-first-pages.md) | A picture chosen |
+| 3 | A list of everything the place holds. Each line becomes a job | [7](jobs/0007-what-the-first-place-holds.md) | A picture chosen |
+| 4 | The place in grey, at its true size in the engine | [11](jobs/0011-the-pyramid-plain-in-grey.md) | A picture chosen |
+| 5 | The sky, the sun and the haze, on the grey place | [12](jobs/0012-the-sky-the-sun-and-the-haze-of-egypt.md) | Step 4 |
+| 6 | The surfaces: sand, red rock, white stone | [13](jobs/0013-sand-rock-and-white-stone.md) | Step 2 |
+| 7 | The figure of Moses, seen from behind | [14](jobs/0014-a-figure-of-moses-seen-from-behind.md) | The two trials below |
+| 8 | The key picture, in the engine, beside the picture it was built towards | [15](jobs/0015-the-picture-in-the-engine.md) | Steps 4 to 7 |
+
+Two trials run beside these, and can start at once:
+
+- **The goat.** One model made in Meshy, brought into the game at a weight the game can carry: [job 9](jobs/0009-the-goat-from-a-picture-to-the-game.md). It becomes the pattern for every later model.
+- **The budget.** How heavy a model may be, and where large files live: [job 10](jobs/0010-how-heavy-may-a-model-be.md).
+
+**Open:** which picture is the key picture; whether the pyramid in it is finished or still being built; whether Egypt is the first world to be made beautiful, which the picture points to and the director has not said in so many words.
 
 ### Rules of reverence (Proposed)
 
@@ -212,7 +237,7 @@ Every significant decision is recorded in the open and shown on the Hub, so anyo
 - The work behind a decision is kept too: test scenes, screenshots and measurements, including the options that lost.
 - A recommendation from an agent is marked as a recommendation, never as a decision.
 - A decided record can be reopened by a community vote. The creative director confirms or declines the result and says why in public.
-- Records live in the `decisions` folder: [1, which game engine](decisions/0001-game-engine.md) and [2, how the site is built](decisions/0002-how-the-site-is-built.md), [3, the seed chapter](decisions/0003-the-seed-chapter.md) [4, accounts, ranks and work](decisions/0004-accounts-ranks-and-work.md), [6, subjects](decisions/0006-subjects.md), [7, beauty first](decisions/0007-beauty-first-and-people-in-the-loop.md), [8, the look of the Hub](decisions/0008-the-look-of-the-hub.md) and [9, the story serves the game](decisions/0009-the-story-serves-the-game.md).
+- Records live in the `decisions` folder: [1, which game engine](decisions/0001-game-engine.md) and [2, how the site is built](decisions/0002-how-the-site-is-built.md), [3, the seed chapter](decisions/0003-the-seed-chapter.md) [4, accounts, ranks and work](decisions/0004-accounts-ranks-and-work.md), [6, subjects](decisions/0006-subjects.md), [7, beauty first](decisions/0007-beauty-first-and-people-in-the-loop.md), [8, the look of the Hub](decisions/0008-the-look-of-the-hub.md), [9, the story serves the game](decisions/0009-the-story-serves-the-game.md) and [10, pictures first](decisions/0010-pictures-first.md).
 
 ### Marking for change (Proposed)
 

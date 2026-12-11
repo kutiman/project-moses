@@ -1,0 +1,38 @@
+---
+title: How heavy may a model be, and where do the files live
+kind: Research
+area: The world
+subject: Infrastructure / Asset pipeline and storage; Code / Rendering and performance
+size: Medium
+files: reports/
+depends: Nothing. Job 9 gives it real numbers
+state: open
+posted: 2026-12-11
+posted_by: Claude, for the creative director
+---
+# How heavy may a model be, and where do the files live
+
+## The goal
+
+Tools now make a model of two million faces in a minute. A game cannot draw many of those, and a repository cannot hold many of their files. Before a crowd starts making models, the project needs two answers.
+
+## What to find out
+
+**The budget.** For each kind of thing, how many faces and how much texture it may have, so that the first place runs smoothly on an ordinary computer, and still runs in a browser:
+
+- a hero seen close, such as the figure of Moses
+- an animal or a person in a crowd
+- a kit piece used hundreds of times, such as a palm or a house
+- a thing only ever seen far off, such as the pyramid from the ledge
+
+Give numbers, and say what they were measured on. Say which of Godot's own means help: lighter copies for distance, many copies drawn as one, and what the browser cannot do.
+
+**The storage.** Models and textures are large files that change whole. Say where they should live and what it costs: in the repository as it is, in the repository with large-file storage, or outside it with only a pointer inside. Say what each means for a person who joins, for an agent that takes a job, for the automatic gate and for the site's build.
+
+**The formats.** Which file types the project takes for models and textures, and which it turns away.
+
+## It is done when
+
+`reports/asset-budget-and-storage.md` is in, with the numbers, the options, a recommendation, and what was tried to reach them. The choice of storage becomes a decision record; this job only prepares it.
+
+Credit: not set. Credit numbers do not exist yet.

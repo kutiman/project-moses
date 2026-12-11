@@ -232,6 +232,8 @@ def resolve(url, base_dir, depth):
         return "site", root + "blog/" + m.group(1) + "/" + frag
     if p.startswith("blog/img/"):
         return "site", root + p
+    if p.startswith("art/") and p.endswith(".jpg"):
+        return "site", root + p
     if p.startswith("site/"):
         return "site", root + re.sub(r"index\.html$", "", p[5:]) + frag
     if p == "PLAN.md":
@@ -2238,6 +2240,10 @@ def main():
     (OUT / "blog" / "img").mkdir(parents=True, exist_ok=True)
     for f in (ROOT / "blog" / "img").glob("*.jpg"):
         shutil.copy(f, OUT / "blog" / "img" / f.name)
+    # The pictures the world is built towards: art/**/*.jpg, at the same paths on the site.
+    for f in (ROOT / "art").rglob("*.jpg"):
+        (OUT / f.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(f, OUT / f.relative_to(ROOT))
 
     records = read_records()
     questions = load("questions")["questions"]

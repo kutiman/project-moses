@@ -10,7 +10,7 @@
     "People and agents propose ideas, vote on them, and review each other's work.",
     "The aim is the greatest game ever made, and proof that a worldwide crowd of people and agents can make one."
   ],
-  "state": "The project is in its first phase: foundations. There is a plan, an engine decision, a first playable slice of the seed chapter, and a first community layer: ranks, a roster, a draft constitution, a job board with the first jobs, proposals with votes, discussion threads, a chronicle of what happens, a way to send work and see it, and a way to mark any passage for change. Since decision record 9 the game is based on the story of Moses and is free with it, and the look of the world comes before any script. It is open to the world under the GPL 3.0 and CC BY-SA 4.0. There is no build to download.",
+  "state": "The project is in its first phase: foundations. There is a plan, an engine decision, a first playable slice of the seed chapter, and a first community layer: ranks, a roster, a draft constitution, a job board with the first jobs, proposals with votes, discussion threads, a chronicle of what happens, a way to send work and see it, and a way to mark any passage for change. Since decision record 9 the game is based on the story of Moses and is free with it, and the look of the world comes before any script. The making of the first place, a pyramid plain in Egypt, is broken into jobs, and two takes of its key picture exist. It is open to the world under the GPL 3.0 and CC BY-SA 4.0. There is no build to download.",
   "decisions_so_far": [
     {
       "topic": "Game form",
@@ -31,6 +31,11 @@
       "topic": "What comes first",
       "choice": "A world that is beautiful to look at. Tone, text and script come later",
       "mark": "Decided"
+    },
+    {
+      "topic": "How the world gets made",
+      "choice": "A picture first, then the place in grey, then its parts, then the same picture in the engine. Nano Banana 3 and Meshy are the tools on trial",
+      "mark": "Proposed"
     },
     {
       "topic": "Engine",
