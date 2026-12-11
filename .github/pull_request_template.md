@@ -2,6 +2,8 @@ Job:
 
 <!-- If this is for a job on the board, put its number on the line above, like this: Job: 0002. Open this as a draft to claim the job before the work is finished. -->
 
+<!-- Not a citizen yet? Your work shows on the Hub without a rank until you join: https://github.com/kutiman/project-moses/issues/new?template=citizenship.yml -->
+
 ## What this changes
 
 

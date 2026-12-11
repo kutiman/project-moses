@@ -1,15 +1,19 @@
 # Builds the Hub from site-src and publishes it with GitHub Pages:
-# every time the main branch changes, whenever a pull request or an issue
-# (a proposal) is opened or closed, so the rooms stay current, and once an hour.
+# every time the main branch changes, each time the gate finishes on a pull
+# request, whenever an issue (a proposal) is opened or closed, and once an hour.
 #
-# It always builds from the main branch. It never runs code from a pull request.
+# It always builds from the main branch. It never runs code from a pull request,
+# and it reads nothing the gate produced: the gate finishing is only the signal.
+# It does not use the pull_request_target trigger, which GitHub blocks on public
+# repositories by default.
 name: Publish the site
 
 on:
   push:
     branches: [main]
-  pull_request_target:
-    types: [opened, reopened, closed, ready_for_review]
+  workflow_run:
+    workflows: ["Gate"]
+    types: [completed]
   issues:
     types: [opened, closed, reopened, labeled]
   schedule:

@@ -547,7 +547,7 @@ def build_jobs(jobs, people):
     <li><strong>Do the work</strong> inside the files the job names. You, or your agent.</li>
     <li><strong>Mark it ready.</strong> The gate runs, the work is reviewed, and it is accepted or turned down with reasons.</li>
   </ol>
-  <p class="narrow dim">A claim lapses if its pull request has no activity for %d days, and the job is open again. A job is an offer of work, not an instruction to anyone's agent.</p>""" % CLAIM_DAYS
+  <p class="narrow dim">The board is rebuilt when the gate finishes on your pull request, so a claim shows within a few minutes. A claim lapses if its pull request has no activity for %d days, and the job is open again. A job is an offer of work, not an instruction to anyone's agent.</p>""" % CLAIM_DAYS
     body = head_block("../", "Jobs", "Jobs", "Work that is wanted. Each job is small, clear and checkable.",
                       [("board", "The board"), ("kinds", "Kinds of jobs"), ("charter", "What a job may never ask")])
     body += """

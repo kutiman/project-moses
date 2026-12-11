@@ -42,7 +42,7 @@ So: what is an account, where do ranks live, and how is a commit tied to a perso
 Added later the same day:
 
 - **Jobs:** each job is a file in the `jobs` folder. A person claims a job by opening a draft pull request whose description has the line `Job: 0002`, with the job's number. The board on the Hub shows who has claimed what. A claim lapses after seven days with no activity.
-- **Builder, automatically:** when a pull request is accepted, an automatic job raises its author from Citizen to Builder on the roster. A person who sends work without having joined is told how to join.
+- **Builder, automatically:** when a pull request is accepted, an automatic job raises its author from Citizen to Builder on the roster. A person who sends work without having joined is pointed to the joining form by the pull request form itself.
 - **The gate and reviews, shown:** the Work room shows, for each pull request, whether the gate passed and who approved it or asked for changes. Each pull request has its own page on the Hub.
 - **Proposals and votes, a first form:** a proposal is a form on GitHub. People vote with a thumbs-up or thumbs-down. The Hub counts the votes of Builders, Elders and the Pharaoh, and shows the thumbs of other citizens beside them without counting them. Proposals from people who have not joined are not shown.
 
@@ -55,7 +55,8 @@ Added later the same day:
 - **A job claim is a convention, not a lock.** Two people can claim the same job; the board shows both.
 - **Discord is not tied to accounts.** A person's Discord name and their rank on the Hub are not linked. New work is not announced on Discord automatically; that needs a secret address from Discord stored in the repository's settings, which the director has to set up.
 - **Joining is cheap.** Anyone with a GitHub account can become a Citizen, including fake accounts. That is acceptable only because a Citizen can do little: influence comes from accepted work.
-- **The Hub is up to an hour behind.** The site is rebuilt on every change, when a pull request or a proposal opens or closes, and once an hour. A new vote or a new review shows at the next rebuild.
+- **The Hub is up to an hour behind.** The site is rebuilt on every change, each time the gate finishes on a pull request, when a proposal opens or closes, and once an hour. A new vote, a new review, or a pull request turned down shows at the next rebuild.
+- **GitHub blocks one kind of automatic job on public repositories by default:** jobs that run with the project's own rights when a stranger's pull request arrives (`pull_request_target`). The first version of the rank job and the site rebuild used it, and both failed to start on the first real pull request. They were rewritten to do without it. The block was left as GitHub set it.
 - **Nothing here has been tried by a second person.** The gate has run and passed. The joining form has run once, for the director, who was already on the roster. Adding a new person, and raising a citizen to Builder, have not yet happened for real.
 
 ## Noted

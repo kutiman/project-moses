@@ -28,7 +28,7 @@ It is a convention, not a lock. Two people can claim the same job, and the board
 
 The constitution proposes that a citizen becomes a Builder when a first piece of their work is accepted. That now happens automatically. When a pull request is merged, a small job looks up its author on the roster, and if they are a Citizen, it writes Builder beside their name and tells them.
 
-The same job greets a person who sends work without having joined, and points them to the joining form.
+A person who sends work without having joined is pointed to the joining form by the pull request form itself.
 
 Like the joining job, it takes the account name from GitHub's own record of who sent the pull request. It never runs code from the pull request itself.
 
