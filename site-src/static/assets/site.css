@@ -496,6 +496,25 @@ a.subj:hover { color: var(--sand); border-color: var(--ember); }
 .pair figcaption { font: 600 11.5px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); padding: 9px 2px 0; }
 .pair p { grid-column: 1 / -1; margin: 0; }
 
+/* ---------- the places of the world: stages of work, with their pictures ---------- */
+.stages { list-style: none; padding: 0; margin: 26px 0 0; }
+.stage { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 22px; padding: 34px 0; border-top: 1px solid var(--line); margin: 0; }
+.stage > .n { font: 400 46px/1 var(--serif); background: var(--fire); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stage h3 { font: 500 30px/1.15 var(--serif); margin: 0 0 6px; }
+.stage .meta { font-size: 13.5px; color: var(--dim); margin: 0 0 16px; }
+.stage .narrow p { margin: 0 0 12px; }
+.lead-shot { margin: 18px 0 0; }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-top: 16px; }
+.shots figure { margin: 0; }
+.lead-shot img, .shots img { display: block; width: 100%; border-radius: 4px; border: 1px solid var(--line); transition: border-color .3s; }
+.lead-shot a:hover img, .shots a:hover img, .pair a:hover img { border-color: var(--ember); }
+.lead-shot figcaption, .shots figcaption { font-size: 13.5px; color: var(--dim); padding: 7px 2px 0; }
+@media (max-width: 720px) {
+  .stage { grid-template-columns: 1fr; padding: 26px 0; }
+  .stage > .n { font-size: 34px; margin-bottom: 6px; }
+  .shots { grid-template-columns: 1fr 1fr; gap: 10px; }
+}
+
 /* ---------- the foot: the fire's light on the ground ---------- */
 footer.foot {
   position: relative; margin-top: clamp(72px, 9vw, 130px); padding: 56px 0 70px; font-size: 15px; color: var(--dim);

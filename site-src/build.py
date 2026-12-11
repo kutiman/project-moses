@@ -306,6 +306,14 @@ def markdown(text, base_dir, depth, flag=None):
                 links = flag_links(flag, anchor, plain(m.group(2)), depth) if flag and level < 4 else ""
                 out.append('<h%d id="%s">%s%s</h%d>' % (level, anchor, fmt(m.group(2)), links, level))
             i += 1
+        elif line.startswith("```"):
+            code = []
+            i += 1
+            while i < len(lines) and not lines[i].startswith("```"):
+                code.append(lines[i])
+                i += 1
+            i += 1
+            out.append('<pre class="plain">%s</pre>' % E("\n".join(code)))
         elif line.startswith("|"):
             rows = []
             while i < len(lines) and lines[i].startswith("|"):
@@ -342,7 +350,7 @@ def markdown(text, base_dir, depth, flag=None):
             out.append("<blockquote>%s</blockquote>" % "".join("<p>%s</p>" % fmt(" ".join(p.split())) for p in paras))
         else:
             para = []
-            while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,4} |\||- |\d+\. |>)", lines[i]):
+            while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,4} |\||- |\d+\. |>|```)", lines[i]):
                 para.append(lines[i])
                 i += 1
             out.append("<p>%s</p>" % fmt(" ".join(para)))
@@ -510,7 +518,7 @@ def plain(md):
 
 # ------------------------------------------------------------------ the rooms
 
-def build_home(records, questions, posts, job_list, people, events, items):
+def build_home(records, questions, posts, job_list, people, events, items, places):
     game, jobs, builds, credits = load("game"), load("jobs"), load("builds"), load("credits")
     open_jobs = sum(1 for x in job_list if x["status"] == "Open")
     p = PROJECT
@@ -572,6 +580,11 @@ def build_home(records, questions, posts, job_list, people, events, items):
   <div class="stats">{stats}</div>
   <p class="dim" style="margin-top:12px">Phase {n} of {total}: <strong style="color:var(--sand)">{ptitle}</strong>. {ptext}</p>
 </section>
+<section id="world">
+  <h2>The world being built</h2>
+  <p class="narrow">Each place of the game is built towards a key picture like the one above, a stage at a time, and every stage is shown with its pictures and its reasons.</p>
+  <div class="posts">{places}</div>
+</section>
 <section id="map">
   <h2>How the game is made</h2>
   <p class="narrow">Making a game is many kinds of work. The project divides it into {nsub} subjects, and everything here, every job, decision, question and piece of work, is filed under one of them.</p>
@@ -613,6 +626,7 @@ def build_home(records, questions, posts, job_list, people, events, items):
         tiles="".join('<a class="tile" href="subjects/%s/"><strong>%s</strong><span>%s</span></a>' % (
             x["slug"], E(x["title"]), E(subject_counts(x, items, short=True))) for x in SUBJECTS),
         posts="".join(post_card(x, "") for x in list(reversed(posts))[:3]),
+        places="".join(place_card(x, "") for x in places),
         stats="".join('<a class="stat" href="%s"><div class="n">%d</div><div class="l">%s</div></a>' % (h, n, E(l)) for n, l, h in stats),
         n=p["current_phase"], total=len(p["phases"]), ptitle=E(phase["title"]), ptext=inline(phase["text"]),
         rooms="".join('<a class="card" href="%s"><h3>%s</h3><p>%s</p><div class="foot">%s</div></a>' % (h, E(t), E(d), E(f)) for h, t, d, f in rooms),
@@ -629,7 +643,157 @@ def build_home(records, questions, posts, job_list, people, events, items):
     page("", p["name"], p["tagline"], body, data, active="-", kind="home")
 
 
-def build_game():
+# ------------------------------------------------------------------ the places of the world
+
+def read_places(jobs, work):
+    """The places of the game being built, and the stages each has been through.
+
+    A place is game/places/<name>/README.md: its header gives the title, the key picture it is
+    built towards (vision), a summary and the jobs that would take it further. A stage is a
+    folder of pictures under art/ whose README.md names the place, with the stage's number,
+    title, job, change and lead picture, a few words, and a line for each picture."""
+    stages = {}
+    for f in sorted((ROOT / "art").glob("*/README.md")):
+        meta, text = front_matter(f.read_text())
+        if not meta.get("place"):
+            continue
+        folder = f.parent.relative_to(ROOT).as_posix()
+        captions = re.findall(r"(?m)^- `([^`]+\.jpg)`: (.+)$", text)
+        named = {n for n, c in captions}
+        for n in named:
+            if not (f.parent / n).exists():
+                FILING_ERRORS.append("%s/README.md: it names %s, which is not there" % (folder, n))
+        shots = [{"src": folder + "/" + n, "caption": c} for n, c in captions if (f.parent / n).exists()]
+        shots += [{"src": folder + "/" + x.name, "caption": x.stem.replace("-", " ").capitalize()}
+                  for x in sorted(f.parent.glob("*.jpg")) if x.name not in named]
+        lead = next((x for x in shots if x["src"].endswith("/" + meta.get("lead", ""))), shots[0] if shots else None)
+        number = int(meta["change"]) if meta.get("change", "").isdigit() else None
+        pr = next((x for x in work["pulls"] if x["number"] == number), None)
+        job = next((j for j in jobs if str(j["number"]) == meta.get("job")), None)
+        if meta.get("job") and not job:
+            FILING_ERRORS.append("%s/README.md: job %s does not exist" % (folder, meta["job"]))
+        stages.setdefault(meta["place"], []).append({
+            "stage": int(meta.get("stage") or 0), "title": meta.get("title", folder), "folder": folder,
+            "date": meta.get("date", ""), "job": job["number"] if job else None, "job_id": job["id"] if job else None,
+            "job_title": job["title"] if job else None, "change": number, "by": pr["by"] if pr else None,
+            "change_on_hub": bool(pr), "text": re.sub(r"(?m)^- `[^`]+\.jpg`: .+\n?", "", text).strip() + "\n",
+            "lead": lead, "shots": shots, "summary": plain(re.sub(r"(?m)^# .*$", "", text).strip().split("\n\n")[0]).split(". ")[0].rstrip(".") + "."})
+    places = []
+    for d in sorted((ROOT / "game" / "places").iterdir()):
+        readme = d / "README.md"
+        if not readme.is_file():
+            continue
+        meta, text = front_matter(readme.read_text())
+        place = {"name": d.name, "slug": d.name.replace("_", "-"), "dir": "game/places/" + d.name,
+                 "title": meta.get("title") or d.name.replace("_", " ").capitalize(), "vision": meta.get("vision", ""),
+                 "summary": meta.get("summary", ""), "text": text,
+                 "jobs": [int(n) for n in re.findall(r"\d+", meta.get("jobs", ""))],
+                 "stages": sorted(stages.pop(d.name, []), key=lambda x: x["stage"])}
+        if place["vision"] and not (ROOT / place["vision"]).exists():
+            FILING_ERRORS.append("%s/README.md: its vision, %s, is not there" % (place["dir"], place["vision"]))
+        for st in place["stages"]:
+            st["place"], st["place_title"], st["place_slug"] = d.name, place["title"], place["slug"]
+            for j in jobs:
+                if j["number"] == st["job"]:
+                    j.setdefault("stages", []).append(st)
+        places.append(place)
+    for name in stages:
+        FILING_ERRORS.append("art/: pictures name the place %s, which is not in game/places/" % name)
+    return places
+
+
+def shot(x, root, cls=""):
+    """A picture of the work, which opens at full size."""
+    return '<figure%s><a href="%s%s"><img src="%s%s" alt="%s" loading="lazy"></a><figcaption>%s</figcaption></figure>' % (
+        (' class="%s"' % cls) if cls else "", root, x["src"], root, x["src"], E(plain(x["caption"])), inline(x["caption"]))
+
+
+def stage_line(st, people, root):
+    """Where a stage came from: its job, its change and who sent it."""
+    bits = []
+    if st["job"]:
+        bits.append('<a href="%sjobs/%s/">Job %d</a>' % (root, st["job_id"], st["job"]))
+    if st["change"]:
+        link = ("%swork/%d/" % (root, st["change"])) if st["change_on_hub"] else ("%s/pull/%d" % (REPO_URL, st["change"]) if REPO_URL else "")
+        bits.append(('<a href="%s">change %d</a>' % (link, st["change"])) if link else "change %d" % st["change"])
+    if st["by"]:
+        bits.append("by " + person_tag(st["by"], people, root))
+    if st["date"]:
+        bits.append(long_date(st["date"]))
+    return " · ".join(bits)
+
+
+def place_card(place, root):
+    now = place["stages"][-1] if place["stages"] else None
+    img = '<img src="%s%s" alt="" loading="lazy">' % (root, now["lead"]["src"]) if now and now["lead"] else ""
+    when = ("Stage %d: %s" % (now["stage"], now["title"])) if now else "Not started"
+    return '<a class="post%s" href="%sgame/places/%s/">%s<div><div class="when">%s</div><h3>%s</h3><p>%s</p></div></a>' % (
+        "" if img else " plain", root, place["slug"], img, E(when), E(place["title"]), inline(place["summary"]))
+
+
+def build_places(places, jobs, people):
+    root = "../../../"
+    for x in places:
+        now = x["stages"][-1] if x["stages"] else None
+        body = head_block(root, x["title"], x["title"], x["summary"],
+                          [("now", "Where it stands"), ("stages", "How it got here"), ("reasoning", "The reasoning and the numbers"), ("next", "What would take it further")])
+        body = body.replace('<a href="%s">Project Moses</a> · ' % root, '<a href="%s">Project Moses</a> · <a href="%sgame/">The game</a> · <a href="%sgame/#world">Places</a> · ' % (root, root, root))
+        vision = {"src": x["vision"], "caption": "The vision: the key picture it is built towards"} if x["vision"] else None
+        pair = ""
+        if vision and now and now["lead"]:
+            pair = '<div class="pair">%s%s</div>' % (shot(vision, root), shot({"src": now["lead"]["src"], "caption": "Now: stage %d, %s" % (now["stage"], now["title"])}, root))
+        stages = "".join("""
+  <li class="stage" id="stage-{n}">
+    <div class="n">{n}</div>
+    <div>
+      <h3>{title}</h3>
+      <p class="meta">{line}</p>
+      <div class="narrow">{text}</div>
+      {lead}
+      <div class="shots">{shots}</div>
+    </div>
+  </li>""".format(n=st["stage"], title=E(st["title"]), line=stage_line(st, people, root), text=markdown(st["text"], st["folder"], 3),
+                  lead=shot(st["lead"], root, "lead-shot") if st["lead"] else "",
+                  shots="".join(shot(s, root) for s in st["shots"] if s is not st["lead"])) for st in x["stages"])
+        wanted = [j for n in x["jobs"] for j in jobs if j["number"] == n]
+        rows = "".join('<tr><td>%d</td><td><a href="%sjobs/%s/">%s</a></td><td>%s</td><td>%s</td></tr>' % (
+            j["number"], root, j["id"], E(j["title"]), E(j["kind"]), job_state(j, people, root)) for j in wanted)
+        body += """
+<main class="wrap">
+<section id="now">
+  <h2>Where it stands</h2>
+  {pair}
+  <p class="narrow" style="margin-top:22px">{state}</p>
+</section>
+<section id="stages">
+  <h2>How it got here</h2>
+  <p class="narrow">Each stage is a piece of work that was accepted: the job it answered, the change that brought it in, and the pictures it left. Click a picture to see it at full size.</p>
+  <ol class="stages">{stages}</ol>
+</section>
+<section id="reasoning">
+  <h2>The reasoning and the numbers</h2>
+  <p class="narrow dim">The place's own notes, {readme}, written by whoever did the work: how it was made, the sizes that worked, what it costs and what is still rough.</p>
+  <div class="prose">{text}</div>
+</section>
+<section id="next">
+  <h2>What would take it further</h2>
+  {jobs}
+</section>
+</main>
+""".format(pair=pair,
+           state=("%d stages so far. The latest is <a href=\"#stage-%d\">%s</a>." % (len(x["stages"]), now["stage"], E(now["title"]))) if now else "No work on it has been accepted yet.",
+           stages=stages or empty("None yet", "No stages yet", "The first accepted work on this place will be shown here."),
+           readme=repo_link(x["dir"] + "/README.md", "<code>%s/README.md</code>" % x["dir"]),
+           text=markdown(x["text"], x["dir"], 3, {"path": "game/places/%s/" % x["slug"], "name": x["title"]}),
+           jobs=('<div class="scroll"><table><thead><tr><th></th><th>Job</th><th>Kind</th><th>State</th></tr></thead><tbody>%s</tbody></table></div>' % rows)
+                if rows else '<p class="dim">No jobs are posted for it.</p>')
+        data = {k: v for k, v in x.items() if k not in ("text", "stages")} | {
+            "markdown": x["text"], "stages": [{k: v for k, v in st.items() if k not in ("place_title",)} for st in x["stages"]]}
+        page("game/places/%s/" % x["slug"], x["title"], "%s, a place of the Moses game: where it stands against its key picture, how it got there, and what would take it further." % x["title"],
+             body, data, active="game/", kind="place")
+
+
+def build_game(places):
     g = load("game")
     chapters = "".join(
         '<li><div class="n">%d</div><div><div class="t">%s</div><div class="s">%s%s</div></div><div class="x">Exodus %s</div><div class="st">%s</div></li>' % (
@@ -637,9 +801,14 @@ def build_game():
             (' <a href="../%s">%s</a>' % (c["link"], E(c["note"]))) if c.get("note") else "",
             E(c["exodus"]), mark(c["state"], "closed" if c["state"] == "Not started" else "proposed")) for c in g["chapters"])
     body = head_block("../", "The game", "The game", "An epic game based on the story of Moses. The story serves the game, and the look of the world comes first.",
-                      [("pillars", "Pillars"), ("chapters", "The story"), ("reverence", "Reverence"), ("open", "The big questions")])
+                      [("world", "The world being built"), ("pillars", "Pillars"), ("chapters", "The story"), ("reverence", "Reverence"), ("open", "The big questions")])
     body += """
 <main class="wrap">
+<section id="world">
+  <h2>The world being built</h2>
+  <p class="narrow">The places of the game, each built towards a key picture, a stage at a time. Each place shows where it stands against its picture, every accepted piece of work on it with its pictures and reasons, and the jobs that would take it further.</p>
+  <div class="posts">{places}</div>
+</section>
 <section id="pillars">
   <h2>Pillars</h2>
   <div class="grid2">{pillars}</div>
@@ -667,8 +836,9 @@ def build_game():
         pillars="".join('<div class="card">%s<h3>%s</h3><p>%s</p></div>' % ("<span>%s</span>" % mark(x["mark"]), E(x["topic"]), inline(x["text"])) for x in g["pillars"]),
         cm=mark(g["chapters_mark"]), chapters=chapters, chapters_note=inline(g["chapters_note"]), rm=mark(g["reverence_mark"]), reverence=ul(g["reverence"]),
         o=mark("Open"), op=mark("Decided for now"), om=mark("Decided"), ending=inline(g["ending_question"]), moses=inline(g["moses_question"]),
-        player=inline(g["player_question"]), record=g["direction_record"])
-    page("game/", "The game", "The pillars of the Moses game, the story it draws on, and its open questions.", body, g)
+        player=inline(g["player_question"]), record=g["direction_record"], places="".join(place_card(x, "../") for x in places))
+    page("game/", "The game", "The world being built, the pillars of the Moses game, the story it draws on, and its open questions.", body,
+         g | {"places": ["/game/places/%s/" % x["slug"] for x in places]})
 
 
 def build_how():
@@ -735,6 +905,8 @@ def read_jobs(work):
         job["claimed_by"] = sorted({x["by"] for x in fresh if x["by"]})
         job["done_by"] = sorted({x["by"] for x in done if x["by"]})
         job["pull_requests"] = [x["number"] for x in prs]
+        job["takes"] = [x["number"] for x in done]
+        job["accepted"] = [(x["number"], x["title"]) for x in done]
         job["repeat"] = meta.get("repeat") == "yes"
         jobs.append(job)
     return jobs
@@ -744,13 +916,42 @@ CLAIM_DAYS = 7
 JOB_CLS = {"Open": "decided", "Claimed": "proposed", "Done": "done", "Withdrawn": "closed"}
 
 
+def job_state(x, people, root):
+    """A job's state, who holds it, and for a job that welcomes more than one take, how many it has had."""
+    who = x["claimed_by"] if x["status"] == "Claimed" else x["done_by"]
+    out = mark(x["status"], JOB_CLS[x["status"]])
+    if who and x["status"] in ("Claimed", "Done"):
+        out += " " + ", ".join(person_tag(w, people, root) for w in who)
+    if x["repeat"] and x["takes"] and x["status"] != "Withdrawn":
+        out += ' <span class="dim">%d %s so far, more welcome</span>' % (len(x["takes"]), "take" if len(x["takes"]) == 1 else "takes")
+    return out
+
+
+def job_work(x, people, root):
+    """The work done on a job: the stages of the world it brought, and every accepted change that names it."""
+    cards = "".join(
+        '<a class="post" href="%sgame/places/%s/#stage-%d">%s<div><div class="when">%s, stage %d</div><h3>%s</h3><p>%s</p></div></a>' % (
+            root, st["place_slug"], st["stage"],
+            ('<img src="%s%s" alt="" loading="lazy">' % (root, st["lead"]["src"])) if st["lead"] else "",
+            E(st["place_title"]), st["stage"], E(st["title"]), E(st["summary"]))
+        for st in x.get("stages", []))
+    changes = "".join('<li><a href="%swork/%d/">Change %d</a>: %s</li>' % (root, n, n, E(t)) for n, t in x.get("accepted", []))
+    if not cards and not changes:
+        return ""
+    return """
+<section id="work">
+  <h2>The work on this job</h2>
+  %s%s
+</section>""" % (('<div class="posts">%s</div>' % cards) if cards else "",
+                 ('<p class="narrow" style="margin-top:22px">Accepted for it:</p><ul class="narrow">%s</ul>' % changes) if changes else "")
+
+
 def build_jobs(jobs, people):
     j = load("jobs")
     c = j["charter"]
     rows = "".join(
         '<tr><td>%d</td><td><a href="%s/">%s</a></td><td>%s</td><td>%s</td><td>%s</td><td>%s%s</td></tr>' % (
-            x["number"], x["id"], E(x["title"]), subject_chips(x["filed"], "../"), E(x["kind"]), E(x["size"]), mark(x["status"], JOB_CLS[x["status"]]),
-            (" " + ", ".join(person_tag(w, people, "../") for w in (x["claimed_by"] if x["status"] == "Claimed" else x["done_by"]))) if x["status"] in ("Claimed", "Done") else "")
+            x["number"], x["id"], E(x["title"]), subject_chips(x["filed"], "../"), E(x["kind"]), E(x["size"]), job_state(x, people, "../"), "")
         for x in jobs)
     board = ('<div class="scroll"><table><thead><tr><th></th><th>Job</th><th>Subject</th><th>Kind</th><th>Size</th><th>State</th></tr></thead><tbody>%s</tbody></table></div>' % rows) if rows else empty("None", "No jobs are posted", "The board is empty.")
     take = """
@@ -792,17 +993,16 @@ def build_jobs(jobs, people):
         kinds=table(["Kind", "What the agent does"], [[k["kind"], k["does"]] for k in j["kinds"]], "kv"),
         states=ul(j["every_job_states"]), intro=inline(c["intro"]), never=ul(c["never"]), also=" ".join(inline(x) for x in c["also"]))
     data = dict(j)
-    data["jobs"] = [{k: v for k, v in x.items() if k != "text"} | {"path": "/jobs/%s/" % x["id"]} for x in jobs]
+    data["jobs"] = [{k: v for k, v in x.items() if k not in ("text", "stages")} | {"path": "/jobs/%s/" % x["id"]} for x in jobs]
     page("jobs/", "Jobs", "The job board of Project Moses: %d open jobs, the kinds of jobs, and what a job may never ask an agent." % sum(1 for x in jobs if x["status"] == "Open"), body, data)
 
     for x in jobs:
-        who = x["claimed_by"] if x["status"] == "Claimed" else x["done_by"]
         body = head_block("../../", "Job %d" % x["number"], x["title"], "%s job, %s. %s." % (x["kind"], x["size"].lower(), x["area"]))
         body = body.replace('<a href="../../">Project Moses</a> · ', '<a href="../../">Project Moses</a> · <a href="../">Jobs</a> · ')
         body += """
 <main class="wrap"><div class="prose">
 <div class="scroll"><table class="kv"><tbody>
-  <tr><td>State</td><td>{state}{who}</td></tr>
+  <tr><td>State</td><td>{state}</td></tr>
   <tr><td>Subject</td><td>{subject}</td></tr>
   <tr><td>Files it may touch</td><td>{files}</td></tr>
   <tr><td>Depends on</td><td>{depends}</td></tr>
@@ -810,13 +1010,14 @@ def build_jobs(jobs, people):
   <tr><td>To claim it</td><td>Open a draft pull request whose description has the line <code>Job: {num:04d}</code>. <a href="../#board">How to take a job</a></td></tr>
 </tbody></table></div>
 {text}
-</div></main>
+</div>{work}</main>
 """.format(subject=" · ".join('<a href="../../subjects/%s/">%s</a>%s' % (t["slug"], E(t["subject"]), (' <span class="dim">(%s)</span>' % E(t["part"])) if t["part"] else "") for t in x["filed"]),
-           state=mark(x["status"], JOB_CLS[x["status"]]), who=(" " + ", ".join(person_tag(w, people, "../../") for w in who)) if who else "",
+           state=job_state(x, people, "../../"), work=job_work(x, people, "../../"),
            files=inline(", ".join("`%s`" % f.strip() for f in x["files"].split(","))), depends=E(x["depends"]),
            posted=long_date(x["posted"]), by=E(x["posted_by"]), num=x["number"], text=markdown(x["text"], "jobs", 2))
         page("jobs/%s/" % x["id"], x["title"], "Job %d of Project Moses: %s. %s." % (x["number"], x["title"], x["status"]), body,
-             {k: v for k, v in x.items() if k != "text"} | {"markdown": x["text"], "claim_line": "Job: %04d" % x["number"]}, active="jobs/", kind="job")
+             {k: v for k, v in x.items() if k not in ("text", "stages")} | {"markdown": x["text"], "claim_line": "Job: %04d" % x["number"],
+                 "stages": ["/game/places/%s/#stage-%d" % (st["place_slug"], st["stage"]) for st in x.get("stages", [])]}, active="jobs/", kind="job")
 
 
 def build_builds():
@@ -2385,6 +2586,7 @@ def main():
     work = read_work()
     jobs = read_jobs(work)
     file_work(work, jobs)
+    places = read_places(jobs, work)
     props = read_proposals(people)
     talk = read_talk()
     laws = read_laws()
@@ -2397,10 +2599,11 @@ def main():
     events = gather_events(work, people, jobs, props, talk, records, posts, laws, changes)
     items = gather_filed(jobs, records, questions, load("problems")["problems"], posts, work, props, talk, laws, changes)
 
-    build_home(records, questions, posts, jobs, people, events, items)
+    build_home(records, questions, posts, jobs, people, events, items, places)
     build_subjects(items, people)
     build_play()
-    build_game()
+    build_game(places)
+    build_places(places, jobs, people)
     build_how()
     build_jobs(jobs, people)
     build_builds()
