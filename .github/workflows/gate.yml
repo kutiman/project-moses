@@ -1,5 +1,11 @@
 # The automatic gate: every pull request must build the site and pass the
-# game's tests: the route test and the canon test. It runs with read-only access and no secrets.
+# game's tests (the route test and the canon test), and its sender must have
+# joined and accepted the contributor agreement. It runs with read-only access
+# and no secrets.
+#
+# The agreement check reads the roster from the main branch, not from the pull
+# request. It is a help to the sender, not the record: the record is the roster
+# itself, which the Hub shows beside every pull request.
 name: Gate
 
 on:
@@ -10,6 +16,24 @@ permissions:
   contents: read
 
 jobs:
+  agreement:
+    name: The sender has accepted the agreement
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Look the sender up on the roster
+        env:
+          LOGIN: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ "$(python3 community/tools/rank.py agreed)" != "yes" ]; then
+            echo "::error::$LOGIN has not joined, or has not accepted the current contributor agreement. Join here: https://github.com/$GITHUB_REPOSITORY/issues/new?template=citizenship.yml"
+            exit 1
+          fi
+          echo "$LOGIN has accepted the contributor agreement."
+
   site:
     name: The site builds
     runs-on: ubuntu-latest

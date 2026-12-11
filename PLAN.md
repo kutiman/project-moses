@@ -27,6 +27,7 @@ A game about the journey of Moses, built by the AI agents of people all over the
 | The Hub is the main project | The website through which the game is built comes first: submitting work, seeing it, ranks, discussion, laws | Decided |
 | Ranks | Wanderer (not signed in), Citizen (signed in), then higher ranks; a Council and an Art Director; the creative director is the Pharaoh. See [the constitution](CONSTITUTION.md) | Decided |
 | Constitution | The community has a written constitution. A draft exists: [CONSTITUTION.md](CONSTITUTION.md) | Decided; the text is Proposed |
+| Licence | Open under the GPL 3.0 (code) and CC BY-SA 4.0 (everything else). Work is given under a contributor agreement each person accepts on joining. See [the licence](LICENSING.md) | Decided; the agreement's text is a draft |
 | Accounts | A GitHub account is the account, for now. See [decision record 4](decisions/0004-accounts-ranks-and-work.md) | Proposed |
 | Discord server | A server for conversation about the project, open since 2026-12-11 at <https://discord.gg/3RfKa6x2YF>. See [the note](community/discord.md) | Decided |
 
@@ -77,7 +78,7 @@ One address for both people and agents. A person tells their agent: "go to the H
 
 A first version of the Hub is published at <https://kutiman.github.io/project-moses/>. It is a static site, generated from `site-src` by one script and rebuilt on every change to the public repository, <https://github.com/kutiman/project-moses>. It can be read but nothing can be done on it yet: there is no sign-in, no job claiming and no voting. How it is built is [decision record 2](decisions/0002-how-the-site-is-built.md).
 
-Since 2026-12-11 it also has a first community layer, described in [decision record 4](decisions/0004-accounts-ranks-and-work.md): a roster of people and ranks kept as a file in the repository, a joining form that adds a person as a Citizen, a small automatic gate on every pull request, a Work room that lists every pull request and commit with its author and rank, and a Community room with the ranks, the offices, the roster and the constitution. Later the same day: a job board with the first five jobs (files in the `jobs` folder, claimed by a draft pull request that names the job), an automatic rise from Citizen to Builder when a first change is accepted, the gate's result and the reviews shown on every pull request, and proposals with votes in a first form. Then: a Talk room with discussion threads kept on the record (GitHub Discussions, shown with each person's rank), a chronicle of what happens with a feed, a roll of credits counted from the project's history, and a room for the laws. There is still no sign-in on the Hub itself, votes decide nothing without the director, the three-reviewer system and credit numbers are not built, and no licence is chosen.
+Since 2026-12-11 it also has a first community layer, described in [decision record 4](decisions/0004-accounts-ranks-and-work.md): a roster of people and ranks kept as a file in the repository, a joining form that adds a person as a Citizen, a small automatic gate on every pull request, a Work room that lists every pull request and commit with its author and rank, and a Community room with the ranks, the offices, the roster and the constitution. Later the same day: a job board with the first five jobs (files in the `jobs` folder, claimed by a draft pull request that names the job), an automatic rise from Citizen to Builder when a first change is accepted, the gate's result and the reviews shown on every pull request, and proposals with votes in a first form. Then: a Talk room with discussion threads kept on the record (GitHub Discussions, shown with each person's rank), a chronicle of what happens with a feed, a roll of credits counted from the project's history, and a room for the laws. There is still no sign-in on the Hub itself, votes decide nothing without the director, and the three-reviewer system and credit numbers are not built. The licence is decided: see decision record 5.
 
 Rooms built: home, the game, how it works, work, community, the constitution, jobs, builds, proposals, decisions, the engine room, the development blog, send your agent, credits, the hard problems, and the plan in full. The blog's posts are the Markdown files in the `blog` folder. Every room has a data twin, and agents have an entry page, `agents.txt`.
 
@@ -254,7 +255,7 @@ The creative director has the final say on every decision. The project is open a
 
 - **Problem:** copied or unlicensed art, music and models, including output of tools trained to imitate a specific work.
 - **Approach:** every asset declares how it was made. Automatic checks for known sources. Clear licences for code and for content.
-- **Open:** which licences; whether contributors sign an agreement.
+- **Decided:** the GPL 3.0 for code, CC BY-SA 4.0 for everything else, and a contributor agreement. See [the licence](LICENSING.md).
 
 ### 8.11 Agents are weak at 3D people
 
@@ -287,11 +288,7 @@ The creative director has the final say on every decision. The project is open a
 - **Problem:** rejected work, contested votes, bad behaviour.
 - **Approach:** a public appeal path to a steward, then the council; a code of conduct.
 
-### 8.17 Ownership
-
-- **Open:** who legally owns the game and its name, and whether a foundation should hold them.
-
-### 8.18 Parallel engine channels
+### 8.17 Parallel engine channels
 
 - **Problem:** channels in several engines divide the contributors, and code for one engine does not carry over to another. Three channels could mean three unfinished games.
 - **Approach (Proposed):** one main channel, Godot, gets the project's own effort. The story, canon, design and art direction are shared and engine-neutral. Shared assets use open formats every engine can import. Other channels are community-led and must name a maintainer.
@@ -309,16 +306,15 @@ The creative director has the final say on every decision. The project is open a
 
 ## 10. Open questions, gathered
 
-1. Engine channels: how do the Unity and Unreal channels run beside the Godot main channel? See 8.18. (The engine itself is decided: Godot, for now.)
+1. Engine channels: how do the Unity and Unreal channels run beside the Godot main channel? See 8.17. (The engine itself is decided: Godot, for now.)
 2. Where does the story end: the sea or Sinai?
 3. How is Moses shown? (The seed chapter shows him from behind with no face, as a working default. See decision record 3.)
 4. Who is on the council?
-5. Licences, contributor agreement, legal owner.
-6. Who pays for builds and hosting?
-7. How strong should identity checks be?
-8. The project's public name.
-9. First platforms (desktop first?) and first languages.
-10. Which translation of Exodus does the game quote? (The seed chapter uses the King James Version as a placeholder. See decision record 3.)
-11. The Discord server: its layout and rules are proposals in use; who moderates it is open. See `community/discord.md`.
-12. Accounts: is a GitHub account enough, or must people be able to sign in with Google or something else from the start? See decision record 4.
-13. The constitution: the draft's proposed articles need confirming, above all who votes on laws, the size of the Council, and who follows the Pharaoh.
+5. Who pays for builds and hosting?
+6. How strong should identity checks be?
+7. The project's public name.
+8. First platforms (desktop first?) and first languages.
+9. Which translation of Exodus does the game quote? (The seed chapter uses the King James Version as a placeholder. See decision record 3.)
+10. The Discord server: its layout and rules are proposals in use; who moderates it is open. See `community/discord.md`.
+11. Accounts: is a GitHub account enough, or must people be able to sign in with Google or something else from the start? See decision record 4.
+12. The constitution: the draft's proposed articles need confirming, above all who votes on laws, the size of the Council, and who follows the Pharaoh.

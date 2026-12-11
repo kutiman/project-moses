@@ -2,7 +2,7 @@
   "questions": [
     {
       "q": "Engine channels: how do the Unity and Unreal channels run beside the Godot main channel?",
-      "see": "problems/#p18"
+      "see": "problems/#p17"
     },
     {
       "q": "Where does the story end: the sea or Sinai?",
@@ -15,10 +15,6 @@
     {
       "q": "Who is on the council?",
       "see": "problems/#p1"
-    },
-    {
-      "q": "Licences, contributor agreement, legal owner.",
-      "see": "problems/#p10"
     },
     {
       "q": "Who pays for builds and hosting?",

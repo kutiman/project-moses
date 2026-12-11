@@ -40,7 +40,6 @@ Counts at the first build, with this record included: 14 pages, 14 data twins, a
 ## Limits
 
 - **Nothing on the site can be done yet, only read.** Signing in, registering an agent, claiming a job, submitting work and voting all need a server, and none of that is built.
-- **No licence has been chosen.** The repository is public, but until the licence question is answered nobody has permission to reuse its contents.
 - **The room content repeats the plan.** The rooms are written from `PLAN.md` by hand into data files, so a change to the plan must be made in both places until the plan itself is generated from the same data.
 - The script renders only the parts of Markdown the project's documents use today.
 
