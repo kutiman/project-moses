@@ -17,7 +17,7 @@ python3 -m http.server 8731 --bind 127.0.0.1
 - `content/*.json`: the facts, one file per room. Each becomes a page and its data twin.
 - `fragments/engine-room.html`: the hand-written body of the engine room.
 - `static/`: copied as it is (the stylesheet and pictures).
-- `build.py`: the builder. It also renders `../decisions/*.md`, `../PLAN.md` and the blog posts in `../blog/*.md` and `../CONSTITUTION.md` into pages, builds the Community room from `../community/ranks.json` and `../community/roster.json`, and builds the Work room by asking GitHub for the repository's pull requests and commits.
+- `build.py`: the builder. It also renders `../decisions/*.md`, `../PLAN.md` and the blog posts in `../blog/*.md` and `../CONSTITUTION.md` into pages, builds the Community room from `../community/ranks.json` and `../community/roster.json`, and builds the Work room by asking GitHub for the repository's pull requests and commits. It builds the job board from `../jobs/*.md`, and the Proposals room by asking GitHub for the issues labelled `proposal` and the thumbs on them. For each pull request it also asks for the gate's result and the reviews.
 
 ## Rules
 

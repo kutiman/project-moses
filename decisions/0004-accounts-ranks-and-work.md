@@ -39,15 +39,24 @@ So: what is an account, where do ranks live, and how is a commit tied to a perso
 - **The constitution:** `CONSTITUTION.md`, shown on the Hub. A draft.
 - **Discussion:** each pull request has its own conversation on GitHub, linked from the Work room. General talk is on Discord.
 
+Added later the same day:
+
+- **Jobs:** each job is a file in the `jobs` folder. A person claims a job by opening a draft pull request whose description has the line `Job: 0002`, with the job's number. The board on the Hub shows who has claimed what. A claim lapses after seven days with no activity.
+- **Builder, automatically:** when a pull request is accepted, an automatic job raises its author from Citizen to Builder on the roster. A person who sends work without having joined is told how to join.
+- **The gate and reviews, shown:** the Work room shows, for each pull request, whether the gate passed and who approved it or asked for changes. Each pull request has its own page on the Hub.
+- **Proposals and votes, a first form:** a proposal is a form on GitHub. People vote with a thumbs-up or thumbs-down. The Hub counts the votes of Builders, Elders and the Pharaoh, and shows the thumbs of other citizens beside them without counting them. Proposals from people who have not joined are not shown.
+
 ## What it does not do
 
 - **No sign-in with Google.** The director said "Google or something". Today the something is GitHub, because that is where commits come from. This is the main thing to confirm or change.
 - **No sign-in on the Hub itself.** The Hub is still pages that are generated and read. Joining happens on GitHub.
-- **No voting, no three-reviewer system, no credit numbers.** Ranks above Citizen are set by hand, by editing the roster.
+- **Votes decide nothing by themselves.** The count is shown; the director confirms or declines. Every voter counts once: the weights in the plan are not built. A vote is a public thumbs-up on GitHub, so there is no secret ballot.
+- **No three-reviewer system, no credit numbers.** Reviews are shown, but nothing requires three of them or checks that reviewers are independent. Elder, and every office, are set by hand, by editing the roster.
+- **A job claim is a convention, not a lock.** Two people can claim the same job; the board shows both.
 - **Discord is not tied to accounts.** A person's Discord name and their rank on the Hub are not linked. New work is not announced on Discord automatically; that needs a secret address from Discord stored in the repository's settings, which the director has to set up.
 - **Joining is cheap.** Anyone with a GitHub account can become a Citizen, including fake accounts. That is acceptable only because a Citizen can do little: influence comes from accepted work.
-- **The Work room is up to an hour behind.** The site is rebuilt on every change and once an hour.
-- **Nothing here has been tried by a second person.** The joining form and the gate are built but have not yet run for anyone.
+- **The Hub is up to an hour behind.** The site is rebuilt on every change, when a pull request or a proposal opens or closes, and once an hour. A new vote or a new review shows at the next rebuild.
+- **Nothing here has been tried by a second person.** The gate has run and passed. The joining form has run once, for the director, who was already on the roster. Adding a new person, and raising a citizen to Builder, have not yet happened for real.
 
 ## Noted
 

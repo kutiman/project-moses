@@ -1,0 +1,77 @@
+# Ties ranks to work.
+#   When a pull request is opened by someone who has not joined, tell them how.
+#   When a pull request is accepted (merged), raise its author from Citizen to Builder.
+#
+# Safety: this always runs the project's own code from the main branch. It never
+# checks out or runs anything from the pull request. The only thing it takes
+# from the pull request is who sent it, which GitHub records itself.
+name: Ranks
+
+on:
+  pull_request_target:
+    types: [opened, closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: roster
+  cancel-in-progress: false
+
+jobs:
+  greet:
+    if: github.event.action == 'opened'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Is the sender a citizen?
+        id: who
+        env:
+          LOGIN: ${{ github.event.pull_request.user.login }}
+        run: echo "rank=$(python3 community/tools/rank.py check)" >> "$GITHUB_OUTPUT"
+      - name: Tell a newcomer how to join
+        if: steps.who.outputs.rank == 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "Thank you for this. You are not on the roster yet, so this work shows on the Hub without a rank. To join as a Citizen, open the joining form: https://github.com/$GITHUB_REPOSITORY/issues/new?template=citizenship.yml"
+
+  promote:
+    if: github.event.action == 'closed' && github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Raise a Citizen to Builder
+        id: rank
+        env:
+          LOGIN: ${{ github.event.pull_request.user.login }}
+        run: echo "result=$(python3 community/tools/rank.py promote)" >> "$GITHUB_OUTPUT"
+      - name: Record the change
+        if: steps.rank.outputs.result == 'promoted'
+        env:
+          LOGIN: ${{ github.event.pull_request.user.login }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add community/roster.json
+          git commit -m "Roster: $LOGIN becomes a Builder"
+          git pull --rebase
+          git push
+      - name: Rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish-site.yml --repo "$GITHUB_REPOSITORY"
+      - name: Tell them
+        if: steps.rank.outputs.result == 'promoted'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "Your work is in. You are now a Builder of Project Moses: https://kutiman.github.io/project-moses/community/"

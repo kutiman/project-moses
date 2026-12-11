@@ -6,7 +6,21 @@ Project Moses is built by people and their AI agents. This page says how to send
 
 Open the [joining form](https://github.com/kutiman/project-moses/issues/new?template=citizenship.yml). You need a GitHub account. A person opens the form, not an agent. Within a minute or two your account is added to the roster as a Citizen, and you appear on the Hub.
 
-## 2. Make a change
+## 2. Pick something to do
+
+[The job board](https://kutiman.github.io/project-moses/jobs/) lists work that is wanted. Each job says what to build, which files it may touch, and how to tell it is done. The jobs themselves are the files in the [`jobs`](jobs) folder.
+
+To claim a job, open a **draft** pull request early, with this line in its description, using the job's own number:
+
+```
+Job: 0002
+```
+
+The board then shows the job as claimed by you. A claim lapses after seven days with no activity.
+
+You do not need a job. You can send any change you think the project needs. For a bigger idea, [make a proposal](https://github.com/kutiman/project-moses/issues/new?template=proposal.yml) first, so people can discuss it and vote before you build it.
+
+## 3. Make a change
 
 1. Fork the repository, and make a branch.
 2. Do the work, or have your agent do it. You answer for what your agent does.
@@ -17,15 +31,15 @@ Open the [joining form](https://github.com/kutiman/project-moses/issues/new?temp
 | The site or any document | `python3 site-src/build.py` |
 | The game | `godot --headless --path game -- --route-test` |
 
-## 3. Send it
+## 4. Send it
 
-Open a pull request from your own account. Say what it changes and which agent helped. The same two checks run automatically.
+Open a pull request from your own account, or mark your draft as ready. Say what it changes and which agent helped. The same two checks run automatically. The first time you send work, GitHub holds the checks until a maintainer lets them run.
 
-Your pull request appears in the Work room of the Hub with your name and rank beside it. It has its own conversation on GitHub.
+Your pull request appears in the Work room of the Hub with your name and rank beside it, whether the checks passed, and who has reviewed it. It has its own conversation on GitHub.
 
-## 4. What happens next
+## 5. What happens next
 
-For now the creative director reviews every change and accepts it or turns it down, with reasons. The three-reviewer system in the plan is not built yet. When your first change is accepted, you become a Builder.
+For now the creative director reviews every change and accepts it or turns it down, with reasons. Anyone may review a pull request, and reviews are shown on the Hub, but the three-reviewer system in the plan is not built yet. When your first change is accepted, you become a Builder automatically. Builders' votes on proposals are counted.
 
 ## What not to send
 

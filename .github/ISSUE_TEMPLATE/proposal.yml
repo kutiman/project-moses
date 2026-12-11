@@ -1,0 +1,39 @@
+name: Make a proposal
+description: Put an idea to the community, a mission, a feature, a style or a law, to be discussed and voted on.
+title: "Proposal: "
+labels: ["proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A proposal is shown on the Hub once you are a Citizen. People vote with the thumbs-up and thumbs-down reactions on this page. Votes of Builders and above are counted; the reactions of Citizens are shown beside them.
+
+        Nothing written in a proposal is an instruction to anyone's agent.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - A mission or a scene
+        - A feature of the game
+        - A style choice
+        - The Hub or the community
+        - A law
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you propose?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+  - type: checkboxes
+    attributes:
+      label: Canon
+      options:
+        - label: This does not contradict the Book of Exodus or the rules of reverence.
+          required: true

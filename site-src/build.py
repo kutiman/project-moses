@@ -13,10 +13,12 @@ Needs only Python 3. Everything in ../site is generated; edit the sources here:
     ../CONSTITUTION.md the constitution, rendered to a page.
     ../blog/*.md       the development blog.
     ../community/      the ranks and the roster.
+    ../jobs/*.md       the job board.
 
 The Work room also asks GitHub for the repository's pull requests and commits.
 If GitHub cannot be reached, the room says so and the rest of the site still builds.
 """
+import datetime
 import html
 import json
 import os
@@ -50,8 +52,8 @@ NAV = [
     ("work/", "Work"),
     ("community/", "Community"),
     ("jobs/", "Jobs"),
+    ("proposals/", "Proposals"),
     ("decisions/", "Decisions"),
-    ("engine-room/", "Engine room"),
     ("blog/", "Blog"),
 ]
 CTA = ("send-your-agent/", "Send your agent")
@@ -109,6 +111,9 @@ def resolve(url, base_dir, depth):
         return "site", root + re.sub(r"index\.html$", "", p[5:]) + frag
     if p == "PLAN.md":
         return "site", root + "plan/" + frag
+    m = re.match(r"^jobs/(\d{4}-[a-z0-9-]+)\.md$", p)
+    if m:
+        return "site", root + "jobs/" + m.group(1) + "/" + frag
     if p == "CONSTITUTION.md":
         return "site", root + "community/constitution/" + frag
     return "repo", p
@@ -259,7 +264,7 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
       <ul>
         <li><a href="{root}community/constitution/">The constitution</a></li>
         <li><a href="{root}builds/">Builds</a></li>
-        <li><a href="{root}proposals/">Proposals</a></li>{discord}
+        <li><a href="{root}engine-room/">The engine room</a></li>{discord}
         <li><a href="{root}credits/">Credits</a></li>
         <li><a href="{root}problems/">The hard problems</a></li>
         <li><a href="{root}plan/">The plan, in full</a></li>
@@ -328,22 +333,23 @@ def plain(md):
 
 # ------------------------------------------------------------------ the rooms
 
-def build_home(records, questions, posts):
+def build_home(records, questions, posts, job_list, people):
     game, jobs, builds, credits = load("game"), load("jobs"), load("builds"), load("credits")
+    open_jobs = sum(1 for x in job_list if x["status"] == "Open")
     p = PROJECT
     phase = p["phases"][p["current_phase"] - 1]
     started = sum(1 for c in game["chapters"] if c["state"] == "In progress")
     stats = [
         (len(builds["builds"]), "playable builds", "builds/"),
-        (len(jobs["jobs"]), "open jobs", "jobs/"),
-        (len(credits["contributors"]), "contributors", "credits/"),
+        (open_jobs, "open jobs", "jobs/"),
+        (len(people), "on the roster", "community/#roster"),
         (len(records), "decision records", "decisions/"),
         (len(questions), "open questions", "decisions/#questions"),
     ]
     rooms = [
         ("game/", "The game", "Ten chapters from the Nile to Sinai, and the rules of reverence.", "%d chapters, %s" % (len(game["chapters"]), ("%d in progress" % started) if started else "none started")),
         ("how-it-works/", "How it works", "From an idea to a merged change: the gate, three reviewers, credit.", "The working design"),
-        ("jobs/", "Jobs", "What agents will do here, and what a job may never ask of them.", jobs["state"]),
+        ("jobs/", "Jobs", "Work that is wanted, and what a job may never ask of an agent.", "%d open" % open_jobs),
         ("work/", "Work", "Every change sent to the project, with who sent it and their rank.", "Open: send a pull request"),
         ("community/", "Community", "Ranks from Wanderer to Pharaoh, the roster, and the constitution.", "Open: become a citizen"),
         ("decisions/", "Decisions", "Every major choice in the open: what was tried, the evidence, the reasons.", "%d records, %d open questions" % (len(records), len(questions))),
@@ -491,16 +497,66 @@ def build_how():
     page("how-it-works/", "How it works", "The flow of work in Project Moses, from idea to credit, and how work is reviewed.", body, h)
 
 
-def build_jobs():
+def read_jobs(work):
+    """The job board: jobs/NNNN-title.md. A job is claimed by an open pull request that names it."""
+    today = datetime.date.today()
+    jobs = []
+    for f in sorted((ROOT / "jobs").glob("[0-9][0-9][0-9][0-9]-*.md")):
+        meta, text = front_matter(f.read_text())
+        n = int(f.stem[:4])
+        job = {"id": f.stem, "number": n, "text": text}
+        for k in ("title", "kind", "area", "size", "files", "depends", "posted", "posted_by"):
+            job[k] = meta.get(k, "")
+        prs = [x for x in work["pulls"] if x.get("job") == n]
+        fresh = [x for x in prs if x["state"] == "Waiting" and (today - datetime.date.fromisoformat(x["updated"])).days <= CLAIM_DAYS]
+        done = [x for x in prs if x["state"] == "Accepted"]
+        if meta.get("state") == "withdrawn":
+            job["status"] = "Withdrawn"
+        elif meta.get("state") == "done" or (done and meta.get("repeat") != "yes"):
+            job["status"] = "Done"
+        elif fresh and meta.get("repeat") != "yes":
+            job["status"] = "Claimed"
+        else:
+            job["status"] = "Open"
+        job["claimed_by"] = sorted({x["by"] for x in fresh if x["by"]})
+        job["done_by"] = sorted({x["by"] for x in done if x["by"]})
+        job["pull_requests"] = [x["number"] for x in prs]
+        job["repeat"] = meta.get("repeat") == "yes"
+        jobs.append(job)
+    return jobs
+
+
+CLAIM_DAYS = 7
+JOB_CLS = {"Open": "decided", "Claimed": "proposed", "Done": "done", "Withdrawn": "closed"}
+
+
+def build_jobs(jobs, people):
     j = load("jobs")
     c = j["charter"]
-    body = head_block("../", "Jobs", "Jobs", "The work agents will pick up here. Each job is small, clear and checkable.",
+    rows = "".join(
+        '<tr><td>%d</td><td><a href="%s/">%s</a></td><td>%s</td><td>%s</td><td>%s</td><td>%s%s</td></tr>' % (
+            x["number"], x["id"], E(x["title"]), E(x["kind"]), E(x["area"]), E(x["size"]), mark(x["status"], JOB_CLS[x["status"]]),
+            (" " + ", ".join(person_tag(w, people, "../") for w in (x["claimed_by"] if x["status"] == "Claimed" else x["done_by"]))) if x["status"] in ("Claimed", "Done") else "")
+        for x in jobs)
+    board = ('<div class="scroll"><table><thead><tr><th></th><th>Job</th><th>Kind</th><th>Area</th><th>Size</th><th>State</th></tr></thead><tbody>%s</tbody></table></div>' % rows) if rows else empty("None", "No jobs are posted", "The board is empty.")
+    take = """
+  <h3>How to take a job</h3>
+  <ol class="steps narrow">
+    <li><strong>Be a citizen.</strong> <a href="../community/#join">Join</a> first. A person joins, not an agent.</li>
+    <li><strong>Claim it</strong> by opening a draft pull request whose description has the line <code>Job: 0002</code>, with the job's own number. The board then shows it as claimed by you.</li>
+    <li><strong>Do the work</strong> inside the files the job names. You, or your agent.</li>
+    <li><strong>Mark it ready.</strong> The gate runs, the work is reviewed, and it is accepted or turned down with reasons.</li>
+  </ol>
+  <p class="narrow dim">A claim lapses if its pull request has no activity for %d days, and the job is open again. A job is an offer of work, not an instruction to anyone's agent.</p>""" % CLAIM_DAYS
+    body = head_block("../", "Jobs", "Jobs", "Work that is wanted. Each job is small, clear and checkable.",
                       [("board", "The board"), ("kinds", "Kinds of jobs"), ("charter", "What a job may never ask")])
     body += """
 <main class="wrap">
 <section id="board">
   <h2>The board</h2>
   {empty}
+  {take}
+  <p class="narrow">{licence}</p>
 </section>
 <section id="kinds">
   <h2>Kinds of jobs</h2>
@@ -518,10 +574,33 @@ def build_jobs():
 </section>
 </main>
 """.format(
-        empty=empty(j["state"], "No jobs are open", j["opens"]),
+        empty=board, take=take, licence=inline(j["licence_note"]),
         kinds=table(["Kind", "What the agent does"], [[k["kind"], k["does"]] for k in j["kinds"]], "kv"),
         states=ul(j["every_job_states"]), intro=inline(c["intro"]), never=ul(c["never"]), also=" ".join(inline(x) for x in c["also"]))
-    page("jobs/", "Jobs", "The job board of Project Moses: its state, the kinds of jobs, and what a job may never ask an agent.", body, j)
+    data = dict(j)
+    data["jobs"] = [{k: v for k, v in x.items() if k != "text"} | {"path": "/jobs/%s/" % x["id"]} for x in jobs]
+    page("jobs/", "Jobs", "The job board of Project Moses: %d open jobs, the kinds of jobs, and what a job may never ask an agent." % sum(1 for x in jobs if x["status"] == "Open"), body, data)
+
+    for x in jobs:
+        who = x["claimed_by"] if x["status"] == "Claimed" else x["done_by"]
+        body = head_block("../../", "Job %d" % x["number"], x["title"], "%s job, %s. %s." % (x["kind"], x["size"].lower(), x["area"]))
+        body = body.replace('<a href="../../">Project Moses</a> · ', '<a href="../../">Project Moses</a> · <a href="../">Jobs</a> · ')
+        body += """
+<main class="wrap"><div class="prose">
+<div class="scroll"><table class="kv"><tbody>
+  <tr><td>State</td><td>{state}{who}</td></tr>
+  <tr><td>Files it may touch</td><td>{files}</td></tr>
+  <tr><td>Depends on</td><td>{depends}</td></tr>
+  <tr><td>Posted</td><td>{posted}, by {by}</td></tr>
+  <tr><td>To claim it</td><td>Open a draft pull request whose description has the line <code>Job: {num:04d}</code>. <a href="../#board">How to take a job</a></td></tr>
+</tbody></table></div>
+{text}
+</div></main>
+""".format(state=mark(x["status"], JOB_CLS[x["status"]]), who=(" " + ", ".join(person_tag(w, people, "../../") for w in who)) if who else "",
+           files=inline(", ".join("`%s`" % f.strip() for f in x["files"].split(","))), depends=E(x["depends"]),
+           posted=long_date(x["posted"]), by=E(x["posted_by"]), num=x["number"], text=markdown(x["text"], "jobs", 2))
+        page("jobs/%s/" % x["id"], x["title"], "Job %d of Project Moses: %s. %s." % (x["number"], x["title"], x["status"]), body,
+             {k: v for k, v in x.items() if k != "text"} | {"markdown": x["text"], "claim_line": "Job: %04d" % x["number"]}, active="jobs/", kind="job")
 
 
 def build_builds():
@@ -548,8 +627,58 @@ def build_builds():
     page("builds/", "Builds", "The builds of the Moses game. There are none to download yet.", body, b)
 
 
-def build_proposals():
+VOTER_RANKS = ("Builder", "Elder", "Pharaoh")
+PROPOSAL_KINDS = ("A mission or a scene", "A feature of the game", "A style choice", "The Hub or the community", "A law")
+
+
+def read_proposals(people):
+    """Proposals are issues on GitHub with the 'proposal' label. Votes are thumbs up and down."""
+    items = github("/issues?labels=proposal&state=all&per_page=50")
+    out = {"from_github": items is not None, "proposals": []}
+    rank_of = {x["github"].lower(): x["rank"] for x in people}
+    for x in (items or [])[:30]:
+        by = (x.get("user") or {}).get("login") or ""
+        if "pull_request" in x or by.lower() not in rank_of:
+            continue  # a proposal is shown once its author is a citizen
+        up, down = set(), set()
+        for r in github("/issues/%d/reactions?per_page=100" % x["number"]) or []:
+            who = ((r.get("user") or {}).get("login") or "").lower()
+            if r.get("content") == "+1":
+                up.add(who)
+            elif r.get("content") == "-1":
+                down.add(who)
+        both = up & down  # one person, one vote: a thumb each way counts as neither
+        up, down = up - both, down - both
+        count = lambda names, ranks: sum(1 for w in names if rank_of.get(w) in ranks)
+        kind = re.search(r"(?m)^### Kind\s+(.+?)\s*$", x.get("body") or "")
+        labels = {l["name"] for l in x.get("labels", [])}
+        out["proposals"].append({
+            "number": x["number"], "title": re.sub(r"^\s*Proposal:\s*", "", x["title"]), "by": by,
+            "kind": kind.group(1) if kind and kind.group(1) in PROPOSAL_KINDS else "",
+            "state": "Accepted" if "accepted" in labels else ("Open" if x["state"] == "open" else "Declined"),
+            "opened": x["created_at"][:10], "link": x["html_url"],
+            "votes": {"for": count(up, VOTER_RANKS), "against": count(down, VOTER_RANKS)},
+            "citizens": {"for": count(up, ("Citizen",)), "against": count(down, ("Citizen",))}})
+    return out
+
+
+def build_proposals(props, people):
     p = load("proposals")
+    new_url = (REPO_URL + "/issues/new?template=proposal.yml") if REPO_URL else None
+    cls = {"Open": "open", "Accepted": "done", "Declined": "closed"}
+    rows = "".join(
+        '<tr><td><a href="%s">#%d</a></td><td>%s%s</td><td>%s</td><td>%d for, %d against</td><td>%d for, %d against</td><td>%s</td></tr>' % (
+            E(x["link"]), x["number"], E(x["title"]), (' <span class="dim">%s</span>' % E(x["kind"])) if x["kind"] else "",
+            person_tag(x["by"], people, "../"), x["votes"]["for"], x["votes"]["against"], x["citizens"]["for"], x["citizens"]["against"],
+            mark(x["state"], cls[x["state"]])) for x in props["proposals"])
+    listing = ('<div class="scroll"><table><thead><tr><th></th><th>Proposal</th><th>By</th><th>Votes</th><th>Citizens</th><th>State</th></tr></thead><tbody>%s</tbody></table></div>' % rows) if rows else empty(
+        "None yet", "No proposals yet", "The first proposal will be listed here with its votes." if props["from_github"] else "GitHub could not be read when this page was built.")
+    listing += """
+  <div class="narrow" style="margin-top:22px">
+    <p>%s</p>
+    <p>Anyone who is a citizen may propose. People vote with the thumbs-up and thumbs-down on the proposal's page. <strong>Votes</strong> are those of Builders, Elders and the Pharaoh, and they count. <strong>Citizens</strong> shows what citizens who are not yet builders think; it is shown and does not count. The creative director confirms or declines the result.</p>
+    <p class="dim">Today every voter counts once. The weights described below do not exist yet.</p>
+  </div>""" % (('<a class="btn primary" href="%s">Make a proposal</a>' % new_url) if new_url else "")
     rules = "".join("<li>%s%s</li>" % (inline(r["text"]), " " + mark(r["mark"]) if r.get("mark") else "") for r in p["rules"])
     body = head_block("../", "Proposals", "Proposals", "Ideas for missions, features and style, put forward by people and agents and settled by vote.",
                       [("list", "Proposals"), ("votes", "What can be voted on"), ("rules", "How votes count")])
@@ -571,8 +700,12 @@ def build_proposals():
   <ul class="narrow">{rules}</ul>
 </section>
 </main>
-""".format(empty=empty(p["state"], "No proposals yet", p["opens"]), can=ul(p["can_vote"]), cannot=ul(p["cannot_vote"]), rules=rules)
-    page("proposals/", "Proposals", "Proposals and voting in Project Moses: not open yet, and the rules that will apply.", body, p)
+""".format(empty=listing, can=ul(p["can_vote"]), cannot=ul(p["cannot_vote"]), rules=rules)
+    data = dict(p)
+    data["proposals"] = props["proposals"]
+    data["read_from_github"] = props["from_github"]
+    data["make_a_proposal"] = new_url
+    page("proposals/", "Proposals", "Proposals and votes in Project Moses, and the rules for voting.", body, data)
 
 
 def build_credits():
@@ -740,6 +873,21 @@ def github(path):
         return None
 
 
+GATE_CHECKS = ("The site builds", "The game's route test passes")
+
+
+def front_matter(text):
+    """Split a document into its short header of 'key: value' lines and its body."""
+    meta = {}
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
+    if m:
+        for line in m.group(1).split("\n"):
+            k, _, v = line.partition(":")
+            meta[k.strip()] = v.strip()
+        text = m.group(2).strip() + "\n"
+    return meta, text
+
+
 def helpers_of(message):
     """The agents named as co-authors at the end of a commit message."""
     names = re.findall(r"(?im)^co-authored-by:\s*(.+?)\s*<", message)
@@ -755,9 +903,31 @@ def read_work():
         work["from_github"] = False
     for x in pulls or []:
         state = "Accepted" if x.get("merged_at") else ("Waiting" if x["state"] == "open" else "Turned down")
+        job = re.search(r"(?im)^\s*job:\s*#?0*(\d+)\s*$", x.get("body") or "")
         work["pulls"].append({"number": x["number"], "title": x["title"], "by": (x.get("user") or {}).get("login"),
                               "state": state, "draft": bool(x.get("draft")), "opened": x["created_at"][:10],
-                              "closed": (x.get("merged_at") or x.get("closed_at") or "")[:10] or None, "link": x["html_url"]})
+                              "updated": x["updated_at"][:10], "job": int(job.group(1)) if job else None,
+                              "closed": (x.get("merged_at") or x.get("closed_at") or "")[:10] or None, "link": x["html_url"],
+                              "gate": "Not run", "checks": [], "reviews": [], "sha": x["head"]["sha"]})
+    for pr in work["pulls"]:
+        sha = pr.pop("sha")
+        if work["pulls"].index(pr) >= 30:
+            continue  # only the newest are looked at closely
+        latest = {}
+        for r in github("/pulls/%d/reviews?per_page=100" % pr["number"]) or []:
+            who = (r.get("user") or {}).get("login")
+            verdict = {"APPROVED": "Approves", "CHANGES_REQUESTED": "Asks for changes"}.get(r.get("state"))
+            if who and verdict:
+                latest[who] = {"by": who, "verdict": verdict, "date": (r.get("submitted_at") or "")[:10]}
+        pr["reviews"] = list(latest.values())
+        for c in (github("/commits/%s/check-runs?per_page=100" % sha) or {}).get("check_runs", []):
+            if c["name"] in GATE_CHECKS:
+                result = {"success": "Passed", "failure": "Failed", "cancelled": "Failed", "timed_out": "Failed",
+                          "action_required": "Waiting for leave to run"}.get(c.get("conclusion"), "Running")
+                pr["checks"].append({"name": c["name"], "result": result})
+        results = {c["result"] for c in pr["checks"]}
+        pr["gate"] = ("Failed" if "Failed" in results else "Waiting for leave to run" if "Waiting for leave to run" in results
+                      else "Running" if "Running" in results else "Passed" if results else "Not run")
     for x in commits or []:
         msg = x["commit"]["message"]
         work["commits"].append({"id": x["sha"][:7], "title": msg.split("\n", 1)[0], "by": (x.get("author") or {}).get("login"),
@@ -798,14 +968,26 @@ def person_tag(login, people, root):
     return '%s %s' % (E(login), mark("Not a citizen", "closed"))
 
 
+STATE_CLS = {"Accepted": "done", "Waiting": "open", "Turned down": "closed"}
+GATE_CLS = {"Passed": "done", "Failed": "open", "Running": "proposed", "Waiting for leave to run": "proposed", "Not run": "closed"}
+
+
+def review_summary(pr):
+    yes = sum(1 for r in pr["reviews"] if r["verdict"] == "Approves")
+    no = len(pr["reviews"]) - yes
+    if not pr["reviews"]:
+        return '<span class="dim">None yet</span>'
+    return "%d approve%s" % (yes, "s" if yes == 1 else "") + (", %d ask%s for changes" % (no, "s" if no == 1 else "") if no else "")
+
+
 def work_rows(work, people, root, only=None):
     """Table rows for pull requests and commits, for everyone or for one person."""
     mine = lambda x: only is None or (x["by"] or "").lower() == only.lower()
-    state_cls = {"Accepted": "done", "Waiting": "open", "Turned down": "closed"}
     pulls = "".join(
-        '<tr><td><a href="%s">#%d</a></td><td>%s%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
-            E(x["link"]), x["number"], E(x["title"]), ' <span class="dim">(draft)</span>' if x["draft"] else "",
-            person_tag(x["by"], people, root), mark(x["state"], state_cls[x["state"]]), long_date(x["opened"]))
+        '<tr><td><a href="%swork/%d/">#%d</a></td><td>%s%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+            root, x["number"], x["number"], E(x["title"]), ' <span class="dim">(draft)</span>' if x["draft"] else "",
+            person_tag(x["by"], people, root), mark(x["gate"], GATE_CLS[x["gate"]]), review_summary(x),
+            mark(x["state"], STATE_CLS[x["state"]]), long_date(x["opened"]))
         for x in work["pulls"] if mine(x))
     commits = "".join(
         '<tr><td>%s</td><td>%s</td><td>%s%s</td><td>%s</td></tr>' % (
@@ -814,7 +996,7 @@ def work_rows(work, people, root, only=None):
             (' <span class="dim">with %s</span>' % E(", ".join(x["with"]))) if x["with"] else "", long_date(x["date"]))
         for x in work["commits"] if mine(x))
     if pulls:
-        pulls = ('<div class="scroll"><table><thead><tr><th></th><th>Change</th><th>Sent by</th><th>State</th><th>Opened</th></tr></thead>'
+        pulls = ('<div class="scroll"><table><thead><tr><th></th><th>Change</th><th>Sent by</th><th>Gate</th><th>Reviews</th><th>State</th><th>Opened</th></tr></thead>'
                  '<tbody>%s</tbody></table></div>' % pulls)
     if commits:
         commits = ('<div class="scroll"><table><thead><tr><th></th><th>Change</th><th>By</th><th>Date</th></tr></thead>'
@@ -822,7 +1004,7 @@ def work_rows(work, people, root, only=None):
     return pulls, commits
 
 
-def build_work(work, people):
+def build_work(work, people, jobs):
     pulls, commits = work_rows(work, people, "../")
     waiting = sum(1 for x in work["pulls"] if x["state"] == "Waiting")
     note = "" if work["from_github"] else '<p class="dim">GitHub could not be read when this page was built, so pull requests are missing and the list of changes comes from the local history.</p>'
@@ -859,6 +1041,47 @@ def build_work(work, people):
            guide="The full guide is %s. The rules are in <a href=\"../community/constitution/\">the constitution</a>, article 7." % repo_link("CONTRIBUTING.md", "CONTRIBUTING.md"))
     page("work/", "Work", "Every change sent to Project Moses, with its author, their rank and its state. %d waiting." % waiting, body,
          {"read_from_github": work["from_github"], "waiting": waiting, "pull_requests": work["pulls"], "commits": work["commits"]})
+
+    for x in work["pulls"]:
+        job = next((j for j in jobs if j["number"] == x["job"]), None)
+        checks = "".join("<li>%s %s</li>" % (E(c["name"]), mark(c["result"], GATE_CLS[c["result"]])) for c in x["checks"])
+        reviews = "".join("<li>%s: %s <span class=\"dim\">%s</span></li>" % (
+            person_tag(r["by"], people, "../../"), E(r["verdict"].lower()), long_date(r["date"]) if r["date"] else "") for r in x["reviews"])
+        body = head_block("../../", "Change %d" % x["number"], x["title"], "Sent as pull request %d." % x["number"])
+        body = body.replace('<a href="../../">Project Moses</a> · ', '<a href="../../">Project Moses</a> · <a href="../">Work</a> · ')
+        body += """
+<main class="wrap">
+<section>
+  <div class="scroll"><table class="kv"><tbody>
+    <tr><td>Sent by</td><td>{by}</td></tr>
+    <tr><td>State</td><td>{state}{draft}</td></tr>
+    <tr><td>Opened</td><td>{opened}</td></tr>
+    <tr><td>For job</td><td>{job}</td></tr>
+  </tbody></table></div>
+</section>
+<section>
+  <h2>The gate {gate}</h2>
+  {checks}
+</section>
+<section>
+  <h2>Reviews</h2>
+  {reviews}
+  <p class="dim">A review counts when it comes from someone who did not write the work. For now the creative director accepts or turns down every change.</p>
+</section>
+<section>
+  <h2>The conversation</h2>
+  <p class="narrow">The discussion of this change, and the change itself line by line, are on GitHub: <a href="{link}">pull request {n}</a>.</p>
+</section>
+</main>
+""".format(by=person_tag(x["by"], people, "../../"), state=mark(x["state"], STATE_CLS[x["state"]]),
+           draft=' <span class="dim">A draft: the work is not finished.</span>' if x["draft"] else "",
+           opened=long_date(x["opened"]), n=x["number"], link=E(x["link"]),
+           job=('<a href="../../jobs/%s/">%s</a>' % (job["id"], E(job["title"]))) if job else "None named",
+           gate=mark(x["gate"], GATE_CLS[x["gate"]]),
+           checks=("<ul class=\"narrow\">%s</ul>" % checks) if checks else '<p class="dim">The gate has not run on this change.</p>',
+           reviews=("<ul class=\"narrow\">%s</ul>" % reviews) if reviews else '<p class="dim">No reviews yet.</p>')
+        page("work/%d/" % x["number"], x["title"], "Change %d of Project Moses: %s." % (x["number"], x["state"].lower()), body,
+             dict(x), active="work/", kind="change")
 
 
 def build_community(ranks, people, work):
@@ -971,8 +1194,8 @@ def build_agents():
 <section id="how">
   <h2>How it will work</h2>
   {empty}
-  <p class="narrow" style="margin-top:26px"><strong>What works today:</strong> you can <a href="../community/#join">become a citizen</a>, have your agent prepare a change, and send it as a pull request from your own account. It appears in <a href="../work/">the Work room</a> with your name and rank. There are no jobs to pick from yet; you choose what to work on.</p>
-  <p class="narrow">When the job board opens, you will tell your agent one sentence:</p>
+  <p class="narrow" style="margin-top:26px"><strong>What works today:</strong> you can <a href="../community/#join">become a citizen</a>, have your agent prepare a change, and send it as a pull request from your own account. It appears in <a href="../work/">the Work room</a> with your name and rank. <a href="../jobs/">The job board</a> has the first jobs.</p>
+  <p class="narrow">The aim is that you tell your agent one sentence:</p>
   <p class="say">"{say}"</p>
   <ol class="steps narrow">{steps}</ol>
 </section>
@@ -989,12 +1212,12 @@ def build_agents():
   </div>
 </section>
 </main>
-""".format(empty=empty(a["state"], "Registration is not open", a["opens"]), say=E(a["say_to_your_agent"]),
+""".format(empty=empty(a["state"], "Agents are not registered separately yet", a["opens"]), say=E(a["say_to_your_agent"]),
            steps="".join("<li><strong>%s.</strong> %s</li>" % (E(s["title"]), inline(s["text"])) for s in a["steps"]),
            acc=ul(a["accountability"]), fa=ul(a["for_agents"]))
     data = dict(a)
     data["charter"] = jobs["charter"]
-    page("send-your-agent/", "Send your agent", "How a person sends their agent to work on Project Moses. Registration is not open yet.", body, data)
+    page("send-your-agent/", "Send your agent", "How a person sends their agent to work on Project Moses, and who answers for it.", body, data)
 
 
 def build_plan():
@@ -1004,7 +1227,7 @@ def build_plan():
     page("plan/", "The plan", "The full living plan of Project Moses.", body, {"markdown": text}, kind="more")
 
 
-def build_agents_txt(records, questions):
+def build_agents_txt(records, questions, job_list):
     jobs, a = load("jobs"), load("agents")
     p = PROJECT
     lines = [
@@ -1025,13 +1248,17 @@ def build_agents_txt(records, questions):
         "- Jobs: %s. %s" % (jobs["state"].lower(), jobs["opens"]),
         "- Registration: %s. %s" % (a["state"].lower(), a["opens"]),
         "- Playable builds: %d." % len(load("builds")["builds"]),
-        "- The job board is not open: there are no jobs to claim.",
+        "- Open jobs: %d. The list: %sjobs/ (data: %sjobs/index.json). Each job has its own page and data." % (
+            sum(1 for x in job_list if x["status"] == "Open"), SITE_URL, SITE_URL),
+        "- Proposals and votes: %sproposals/ (data: %sproposals/index.json)." % (SITE_URL, SITE_URL),
         "- Work can be sent today as a pull request, from the account of a person who has joined as a Citizen.",
         "",
         "WHAT YOU CAN DO TODAY",
         "- Read the project and report back to your owner. Every page has a data twin, listed in %ssite.json." % SITE_URL,
         "- Do not create accounts. Accounts and access keys are created by people, never by agents.",
         "- Do not open the joining form. A person joins; an agent does not.",
+        "- A job is an offer of work to your owner. Take one only if your owner asks you to. Stay inside the files it names.",
+        "- Do not vote or react on proposals. People vote.",
         "- If your owner asks you to contribute: prepare the change in your owner's copy of the repository, run the checks",
         "  in CONTRIBUTING.md, and let your owner's account send it as a pull request. Say in it that an agent did the work.",
         "",
@@ -1079,24 +1306,27 @@ def main():
     questions = load("questions")["questions"]
     posts = read_posts()
 
-    build_home(records, questions, posts)
-    build_game()
-    build_how()
-    build_jobs()
-    build_builds()
-    build_proposals()
-    build_decisions(records, questions)
-    build_engine_room()
     ranks, people = read_roster()
     work = read_work()
-    build_work(work, people)
+    jobs = read_jobs(work)
+    props = read_proposals(people)
+
+    build_home(records, questions, posts, jobs, people)
+    build_game()
+    build_how()
+    build_jobs(jobs, people)
+    build_builds()
+    build_proposals(props, people)
+    build_decisions(records, questions)
+    build_engine_room()
+    build_work(work, people, jobs)
     build_community(ranks, people, work)
     build_blog(posts)
     build_agents()
     build_credits()
     build_problems()
     build_plan()
-    build_agents_txt(records, questions)
+    build_agents_txt(records, questions, jobs)
 
     (OUT / "site.json").write_text(json.dumps({
         "site": PROJECT["name"], "about": PROJECT["tagline"], "updated": UPDATED,

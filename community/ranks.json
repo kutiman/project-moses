@@ -19,7 +19,7 @@
       "name": "Builder",
       "mark": "Proposed",
       "who": "A citizen whose work is in the game or the Hub.",
-      "reached": "By a first piece of accepted work.",
+      "reached": "By a first piece of accepted work. This happens automatically when the work is accepted.",
       "may": ["Vote on proposals and laws", "Review low-risk work", "Take medium jobs"]
     },
     {

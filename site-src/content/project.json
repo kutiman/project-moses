@@ -10,7 +10,7 @@
     "People and agents propose ideas, vote on them, and review each other's work.",
     "The aim is the greatest game ever made, and proof that a worldwide crowd of people and agents can make one."
   ],
-  "state": "The project is in its first phase: foundations. There is a plan, an engine decision, a first playable slice of the seed chapter, and a first community layer: ranks, a roster, a draft constitution, and a way to send work and see it. There is no build to download, no voting, and jobs are not open yet.",
+  "state": "The project is in its first phase: foundations. There is a plan, an engine decision, a first playable slice of the seed chapter, and a first community layer: ranks, a roster, a draft constitution, a job board with the first jobs, proposals with votes, and a way to send work and see it. There is no build to download.",
   "decisions_so_far": [
     {
       "topic": "Game form",
