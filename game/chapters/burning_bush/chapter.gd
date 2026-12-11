@@ -104,7 +104,10 @@ func _story() -> void:
 	player.frozen = false
 
 	_enter("the flock")
-	hud.set_hint("Move: W A S D     Look: mouse     Run: Shift     Act: E     Quit: Esc")
+	if OS.has_feature("web"):
+		hud.set_hint("Click to look around     Move: W A S D     Run: Shift     Act: E")
+	else:
+		hud.set_hint("Move: W A S D     Look: mouse     Run: Shift     Act: E     Quit: Esc")
 	await hud.say(Hud.Kind.NARRATION, "Now Moses kept the flock of Jethro his father in law, the priest of Midian: and he led the flock to the backside of the desert, and came to the mountain of God, even to Horeb.", "Exodus 3:1")
 	hud.set_goal("A fire burns on the mountain.")
 

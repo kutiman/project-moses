@@ -41,11 +41,18 @@ func _ready() -> void:
 		t.start(chapter)
 	elif shot_dir != "":
 		_take_pictures()
-	else:
+	elif not OS.has_feature("web"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
+	# In a browser a page may hold the mouse only after a click, and Esc gives
+	# it back by the browser's own rule. There is nothing to quit to.
+	if OS.has_feature("web"):
+		if event is InputEventMouseButton and event.pressed and chapter and not chapter.auto:
+			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
 	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		get_tree().quit()
 

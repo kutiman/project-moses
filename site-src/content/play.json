@@ -1,0 +1,43 @@
+{
+  "lead": "The first slice of The Burning Bush, in your browser. No download and no sign-in.",
+  "what": "Chapter 4, The Burning Bush: the approach and the call, Exodus 3:1 to 3:12",
+  "length": "About three minutes",
+  "needs": "It needs a keyboard and a mouse, and has no sound yet",
+  "poster": "assets/play/full-04-the-call.jpg",
+  "loading": "Loading the game: about 10 MB.",
+  "missing": "The game is not here right now. It is made again each time the site is published, so try again in a while. It can also be run from source in Godot.",
+  "keys": [
+    ["W A S D, or the arrows", "Move"],
+    ["Click, then move the mouse", "Look around"],
+    ["Shift", "Run"],
+    ["E", "Act, when the screen asks"],
+    ["Esc", "Let go of the mouse"]
+  ],
+  "look": [
+    "**The browser's picture is plainer than the game's.** A browser cannot run the full renderer of Godot, the engine the game is made in. It gets the engine's simpler one. The story, the land and the words are the same.",
+    "The same moments were captured in both on 2026-12-11, and are shown below. In the browser the air has no haze to carry the fire's light, the ground has no soft light bounced onto it, and the thin clouds are gone. The flames show their square edges, the sparks are larger, and the shadows are hard.",
+    "The picture above the Play button is from the full game, so that nobody takes the browser's picture for the standard. The full game runs from source for now: see [the game's own notes](game/README.md). Why this matters, and what is proposed, is in [decision record 7](decisions/0007-beauty-first-and-people-in-the-loop.md)."
+  ],
+  "pictures": [
+    {"beat": "The flock", "exodus": "3:1", "browser": "assets/play/browser-01-the-flock.jpg", "full": "assets/play/full-01-the-flock.jpg"},
+    {"beat": "The call", "exodus": "3:4", "browser": "assets/play/browser-04-the-call.jpg", "full": "assets/play/full-04-the-call.jpg"},
+    {"beat": "The sending", "exodus": "3:7", "browser": "assets/play/browser-06-the-sending.jpg", "full": "assets/play/full-06-the-sending.jpg"}
+  ],
+  "say": [
+    "This room is the start of something larger. The creative director has decided that the Hub is a place where people play the game and say what to keep, what to change and what to improve, and that what they say must lead somewhere.",
+    "The way proposed is to mark the game while playing: stop at any moment, choose keep, change or improve, and the mark is pinned to that place with a picture. That is not built. Today, after you play:"
+  ],
+  "say_today": [
+    "Say it in [the Talk room](site/talk/), where threads are kept on the record.",
+    "Make [a proposal](site/proposals/) if you want a vote on it.",
+    "Take [a job](site/jobs/): job 5 asks for someone to play this slice by hand and report."
+  ],
+  "limits": [
+    "**The browser build is not the standard for the look.** It is here so that anyone can play at once.",
+    "**Its speed in a browser has not been measured.** With the same simpler renderer outside a browser, on an Apple M1 Max, the slice ran at 61 to 119 frames a second.",
+    "**It has run in one browser on one machine.** It has not been tried on Windows, on Linux, in Safari or in Firefox.",
+    "**It does not work on a phone.** There are no touch controls.",
+    "**It is short and not at target quality.** The shepherd is made of simple shapes, and there is no sound or music.",
+    "**It is the main branch as it stands.** Every time the site is published, the game is exported again. There are no numbered builds yet."
+  ]
+}

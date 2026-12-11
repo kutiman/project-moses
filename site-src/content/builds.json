@@ -1,12 +1,18 @@
 {
   "builds": [],
-  "note": "There is no build to download yet. The first slice of the seed chapter runs from source in Godot. Numbered builds will come with the automatic gate.",
+  "note": "There is no numbered build to download yet. The first slice of the seed chapter plays in a browser in the Play room, and runs from source in Godot. Numbered builds will come with the automatic gate.",
   "when_live": [
     "Play the latest build.",
     "Browse every past build and what changed in it.",
     "Every merged change produces a new numbered build."
   ],
   "exists_today": [
+    {
+      "what": "The Burning Bush, in a browser",
+      "detail": "The first slice, exported for a browser each time the site is published. One click, no sign-in. The picture is plainer than the full game's.",
+      "link": "play/",
+      "foot": "Play it"
+    },
     {
       "what": "The Burning Bush: first slice",
       "detail": "The approach and the call, Exodus 3:1 to 3:12. Playable from source in Godot 4.7 with `godot --path game`. Short, with placeholder figures and no sound.",
