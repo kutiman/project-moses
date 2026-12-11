@@ -121,7 +121,7 @@ Pictures of both, at the same moments, are in [the Play room](../site/play/index
 - **One machine, one browser.** An Apple M1 Max, and the browser inside the tool Claude works in. No Windows, Linux, Safari, Firefox or phone.
 - **Looking around with the mouse was not confirmed.** The browser used for the test does not let a page hold the mouse. The game asks for it on a click, as browsers require; whether it then works was not seen.
 - **Speed in a browser was not measured.** The test browser was not in front, and a browser slows a page that is not in front.
-- **The export on the publishing machine had not run when this was written.** It is the same export, run on Linux.
+- **The export on the publishing machine has run once.** It worked the first time, on Linux, and the game loads from the published Play room. It has not yet been through a failure.
 
 ## Other ways it could have been done
 
@@ -146,4 +146,4 @@ Confirm the four principles, and make the seed chapter beautiful before opening 
 ## History
 
 - 2026-12-11: opened. The direction decided by the creative director; the first step approved.
-- 2026-12-11: the browser test run; the Play room added to the Hub.
+- 2026-12-11: the browser test run; the Play room added to the Hub and published.
