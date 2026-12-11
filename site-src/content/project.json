@@ -58,6 +58,16 @@
       "mark": "Decided"
     },
     {
+      "topic": "The vista",
+      "choice": "Always first light, about 2 km from the rock to the pyramid, a cinematic camera, an orchestra with old instruments",
+      "mark": "Decided"
+    },
+    {
+      "topic": "Work made with AI tools",
+      "choice": "Welcome: say which tool made it, and its terms must allow the project's licence",
+      "mark": "Decided"
+    },
+    {
       "topic": "Credit",
       "choice": "Recognition and status only; not money, not transferable",
       "mark": "Proposed"
@@ -74,8 +84,8 @@
     },
     {
       "topic": "Accounts",
-      "choice": "A GitHub account is the account, for now",
-      "mark": "Proposed"
+      "choice": "A GitHub account is the account, for now. Signing in with Google and others is being studied",
+      "mark": "Decided for now"
     },
     {
       "topic": "Acting on the Hub",

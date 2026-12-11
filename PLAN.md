@@ -31,6 +31,16 @@ The story serves the game, and not the other way around. The game is based on th
 | How Moses is shown | A full character with a face. See decision record 14 | Decided |
 | Reverence | No rules of reverence: full creative liberty. See decision record 14 | Decided |
 | Name | "Project Moses" stays as the project's name; the game gets its own title later. See decision record 14 | Decided |
+| Egypt's look | Grounded, heightened: real Egyptian architecture, clothing and objects, pushed in scale and splendour. See [decision record 15](decisions/0015-one-answer-in-every-subject.md) | Decided |
+| Work made with AI tools | Welcome, on two conditions: say which tool made it, and the tool's terms let it be shared under the project's licence. See decision record 15 | Decided |
+| Art Director | The creative director holds the office, for now. See decision record 15 | Decided for now |
+| The vista | Always first light; about 2 km from the rock to the pyramid; a cinematic camera and grounded movement; an orchestra with old instruments. See decision record 15 | Decided |
+| Code | GDScript, for now. Everything that is not code is kept in formats any engine reads, so the engine can change if the experience needs it (proposed). See decision record 15 | Decided for now |
+| Accepting work | Automatic checks, then Claude's review with a picture of before and after, then the creative director. See decision record 15 | Decided |
+| Large files | Git LFS on GitHub, for now. Job 10 tells where they should move, if they should. See decision record 15 | Decided for now |
+| Builds | Each build is a GitHub release and is published on itch.io. Steam waits for a real game. See decision record 15 | Decided |
+| Telling the public | Quiet now, loud at the vista. See decision record 15 | Decided |
+| Languages | English first, with every piece of text in translation files from the start. See decision record 15 | Decided |
 | First world | Egypt: the Nile valley and a finished great pyramid, made to match the key picture, take A, First light. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided; the finished pyramid is for now |
 | Engine | Godot 4, for now. It is the main channel; Unity and Unreal stay open as parallel channels. See [decision record 1](decisions/0001-game-engine.md) | Decided |
 | Credit | Recognition and status only; not money, not transferable | Proposed |
@@ -41,7 +51,7 @@ The story serves the game, and not the other way around. The game is based on th
 | Constitution | The community has a written constitution. A draft exists: [CONSTITUTION.md](CONSTITUTION.md) | Decided; the text is Proposed |
 | Subjects | The making of the game is divided into subjects, and everything on the Hub is filed under them: jobs, decisions, questions, work, proposals, threads. Eight subjects are the director's; six more, and the parts, are proposed. See [decision record 6](decisions/0006-subjects.md) | Decided; the added subjects and the parts are Proposed |
 | Licence | Open under the GPL 3.0 (code) and CC BY-SA 4.0 (everything else). Work is given under a contributor agreement each person accepts on joining. See [the licence](LICENSING.md) | Decided; the agreement's text is a draft |
-| Accounts | A GitHub account is the account, for now. See [decision record 4](decisions/0004-accounts-ranks-and-work.md) | Proposed |
+| Accounts | A GitHub account is the account, for now. [Job 16](jobs/0016-sign-in-without-github.md) studies signing in with Google and others, and the cost. See [decision record 15](decisions/0015-one-answer-in-every-subject.md) | Decided for now |
 | Beauty is paramount | It comes before speed, before the number of contributors and before the amount of work done. See [decision record 7](decisions/0007-beauty-first-and-people-in-the-loop.md) | Decided |
 | People with agents | The project is made by people who use agents. People play on the Hub, say what to keep, change and improve, and can act on it | Decided |
 | The Hub's look | The night at the mountain: every page is the same dusk at Horeb, built on the game's own pictures. See [decision record 8](decisions/0008-the-look-of-the-hub.md) | Decided |
@@ -366,15 +376,15 @@ The creative director has the final say on every decision. The project is open a
 2. Where does the story end: the sea or Sinai?
 3. Answered by decision record 14: Moses is a full character with a face. Who the player plays is answered for now by decision record 13: Moses, with others at times.
 4. Who is on the council?
-5. Who pays for builds and hosting?
+5. Answered by decision record 15: the creative director funds the project's own core services.
 6. How strong should identity checks be?
 7. Answered by decision record 14: "Project Moses" stays as the project's name. The game's title comes later.
-8. First platforms answered by decision record 14: Windows, Mac and Linux. First languages are open.
+8. First platforms answered by decision record 14: Windows, Mac and Linux. First languages answered by decision record 15: English first, ready for more.
 9. Which translation of Exodus does the game quote? Set aside by decision record 9: it matters only if the game quotes scripture, and text comes later.
 10. The Discord server: its layout and rules are proposals in use; who moderates it is open. See `community/discord.md`.
-11. Accounts: is a GitHub account enough, or must people be able to sign in with Google or something else from the start? See decision record 4.
+11. Answered for now by decision record 15: GitHub. Job 16 studies the others and what they cost.
 12. The constitution: the draft's proposed articles need confirming, above all who votes on laws, the size of the Council, and who follows the Pharaoh.
-13. Who is the Art Director? The office keeps the standard of the look, and nobody holds it. See decision record 7.
+13. Answered by decision record 15: the creative director holds the office, for now.
 14. How does the full picture reach people? The browser shows a plainer one. A build to download, pictures and films made from the full game, or a version of the look made for browsers. See decision record 7.
 15. Answered by decision record 14: there are no rules of reverence.
 16. Answered by decision record 13: an open world.
