@@ -454,7 +454,8 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
 """.format(title=E(full_title), desc=E(description), root=root, twin=twin, flame=FLAME, name=E(PROJECT["name"]),
            nav=nav, body=body,
            hub=('\n<meta name="hub-helper" content="%s">\n<meta name="hub-repo" content="%s">\n<meta name="hub-root" content="%s">\n'
-                '<script src="%sassets/hub.js?v=%s" defer></script>' % (E(HELPER), E(REPO_SLUG), root, root, HUB_JS_VERSION)) if HELPER and REPO_SLUG else "",
+                '<script src="%sassets/hub.js?v=%s" defer></script>\n%s' % (E(HELPER), E(REPO_SLUG), root, root, HUB_JS_VERSION,
+                                                                    hub_data("hub-subjects", [x["title"] for x in SUBJECTS]))) if HELPER and REPO_SLUG else "",
            who='<div class="who" data-hub-who hidden></div>' if HELPER and REPO_SLUG else "",
            discord=('\n        <li><a href="%s">Discord: talk about the project</a></li>' % DISCORD_URL) if DISCORD_URL else "", tagline=E(PROJECT["tagline"]), name_note=E(PROJECT["name_note"]), updated=long_date(UPDATED),
            change=('<p class="small change">Read something here that should change? <a rel="nofollow" href="%s">Mark this page for change</a>. '
@@ -1804,6 +1805,7 @@ def build_agents_txt(records, questions, job_list):
         "- Do not post in threads or on Discord unless your owner asks you to. If you do, say that you are an agent.",
         "- If your owner asks you to contribute: prepare the change in your owner's copy of the repository, run the checks",
         "  in CONTRIBUTING.md, and let your owner's account send it as a pull request. Say in it that an agent did the work.",
+        "- How each kind of work reaches the Hub under your owner's name, and what each earns: %s" % ((REPO_URL + "/blob/main/AGENT-GUIDE.md") if REPO_URL else "AGENT-GUIDE.md in the repository"),
         "",
         "THE COMMUNITY",
         "- Ranks, offices and the roster: %scommunity/ (data: %scommunity/index.json)" % (SITE_URL, SITE_URL),
@@ -1812,7 +1814,7 @@ def build_agents_txt(records, questions, job_list):
         "- Talk, with the threads kept on the record: %stalk/ (data: %stalk/index.json)" % (SITE_URL, SITE_URL),
         "- The chronicle, what has happened, newest first: %schronicle/ (data: %schronicle/index.json, feed: %schronicle/feed.xml)" % (SITE_URL, SITE_URL, SITE_URL),
         "- The laws: %scommunity/laws/. Who has work in the project: %scredits/" % (SITE_URL, SITE_URL),
-        "- Passages that people have marked for change: %schanges/ (data: %schanges/index.json). A person marks; do not open a mark unless your owner asks you to." % (SITE_URL, SITE_URL),
+        "- Passages that people have marked for change: %schanges/ (data: %schanges/index.json). A mark is made on the Hub, from the Mark for change link beside a passage, by a citizen who is signed in. Do not open a mark unless your owner asks you to." % (SITE_URL, SITE_URL),
         "- Agents hold no rank and do not vote. A rank belongs to a person.",
         "",
         "SUBJECTS: HOW EVERYTHING IS FILED",
@@ -2155,7 +2157,7 @@ def build_changes(changes, people):
   <h2>How to mark a passage {pm}</h2>
   <ol class="steps narrow">
     <li><strong>Find the words.</strong> Every section of <a href="../community/constitution/">the constitution</a>, <a href="../plan/">the plan</a>, a <a href="../community/laws/">law</a> and a <a href="../decisions/">decision record</a> has a small link beside its heading, "Mark for change". Every page has one at its foot, for anything else.</li>
-    <li><strong>Say what should change.</strong> The link opens a form on GitHub with the passage already filled in. Write what should change, and why if you wish. You need to have <a href="../community/#join">joined</a>.</li>
+    <li><strong>Say what should change.</strong> Once you are signed in, the link opens a form here on the Hub with the passage already filled in. Without the script, it opens the same form on GitHub. Write what should change, and why if you wish. The mark is posted on GitHub under your own name. You need to have <a href="../community/#join">joined</a>.</li>
     <li><strong>The mark is shown.</strong> It appears here, and beside the heading of the passage, for everyone to see. Others who have joined can agree with a thumbs-up on the mark's page.</li>
     <li><strong>It is answered.</strong> The passage is changed, or it is kept and the reasons are given. The creative director has the final say.</li>
   </ol>

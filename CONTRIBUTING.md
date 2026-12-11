@@ -25,7 +25,7 @@ You do not need a job. You can send any change you think the project needs. Say 
 ## 3. Make a change
 
 1. Fork the repository, and make a branch.
-2. Do the work, or have your agent do it. You answer for what your agent does.
+2. Do the work, or have your agent do it. You answer for what your agent does. [AGENT-GUIDE.md](AGENT-GUIDE.md) tells an agent how each kind of work reaches the Hub under your name.
 3. Check it:
 
 | What you changed | Run |

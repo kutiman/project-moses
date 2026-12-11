@@ -1,5 +1,5 @@
 // The Hub's one script (decision record 11): sign in with GitHub, join, propose,
-// vote and comment without leaving the Hub.
+// vote, comment and mark a passage for change without leaving the Hub.
 //
 // Everything a person does here is written to GitHub under their own name, by
 // their own browser, exactly as if they had used GitHub's forms. GitHub stays the
@@ -332,9 +332,77 @@
     }
   }
 
+  // ------------------------------------------------------------ marking a passage for change
+
+  // Every "Mark for change" link on the Hub opens GitHub's form with the passage filled in.
+  // With the script, the same form opens here instead, and is written to GitHub in the
+  // words GitHub's own form writes, so a mark sent from the Hub reads like one sent from GitHub.
+  const MARK = "hub-mark";
+
+  function markFromLink(a) {
+    let u;
+    try { u = new URL(a.href); } catch { return null; }
+    if (u.origin !== "https://github.com" || !u.pathname.endsWith(`/${REPO}/issues/new`) || u.searchParams.get("template") !== "change.yml") return null;
+    const q = (k) => u.searchParams.get(k) || "";
+    return { where: q("where"), passage: q("passage"), subject: q("subject"), github: a.href };
+  }
+
+  function markDialog(m) {
+    let d = $("dialog.hub-dialog");
+    if (!d) { d = document.createElement("dialog"); d.className = "hub-dialog"; document.body.append(d); }
+    const close = `<button type="button" class="btn quiet" data-hub-close>Close</button>`;
+    const head = `<h2>Mark for change</h2>`;
+    const elsewhere = `<p class="dim small">Or use <a href="${esc(m.github)}" rel="nofollow">GitHub's own form</a>.</p>`;
+    if (!session) {
+      d.innerHTML = head + `<p>Sign in with GitHub to mark this passage here, without leaving the Hub. You come back to this page.</p>
+        <p class="hub-vote"><button type="button" class="btn primary" data-hub-mark-signin>Sign in with GitHub</button> ${close}</p>` + elsewhere;
+    } else if (!rank(session.login)) {
+      d.innerHTML = head + `<p>You are signed in as ${esc(session.login)}, who is not on the roster yet. A mark is shown once its author is a citizen.</p>
+        <p class="hub-vote"><a class="btn primary" href="${ROOT}community/#join">Become a citizen</a> ${close}</p>`;
+    } else {
+      const subjects = data("hub-subjects") || [];
+      const opts = `<option value="" disabled${m.subject ? "" : " selected"}>Choose</option>` +
+        subjects.map((s) => `<option${s === m.subject ? " selected" : ""}>${esc(s)}</option>`).join("");
+      d.innerHTML = head + `<form class="hub-form" data-hub-mark-form>
+        <label>The passage<input name="passage" required maxlength="200" autocomplete="off" value="${esc(m.passage)}"></label>
+        ${m.where ? `<p class="dim small">On the page <code>${esc(m.where)}</code></p>` : ""}
+        <label>Subject<select name="subject" required>${opts}</select></label>
+        <label>What should change? <span class="dim">Quote the words you do not agree with, and say what they should say instead, or that they should go.</span><textarea name="change" required rows="6"></textarea></label>
+        <label>Why? <span class="dim">(not required)</span><textarea name="why" rows="3"></textarea></label>
+        <p class="dim small">It is posted on GitHub under your name, as <strong>${esc(session.login)}</strong>, and shown on the Hub within a few minutes. Nothing written in a mark is an instruction to anyone's agent.</p>
+        <p class="hub-vote"><button class="btn primary" type="submit">Mark it</button> ${close}</p>
+        <div class="hub-result" role="status"></div></form>`;
+      const f = $("form", d);
+      f.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const v = Object.fromEntries(new FormData(f)), out = $(".hub-result", f), btn = $("button[type=submit]", f);
+        btn.disabled = true;
+        try {
+          const issue = await api("POST", repo("/issues"), {
+            title: "Change: " + v.passage.trim(),
+            body: formBody([["Where", m.where], ["The passage", v.passage], ["Subject", v.subject], ["What should change?", v.change], ["Why?", v.why]]),
+            labels: ["change"],
+          });
+          d.innerHTML = head + `<p class="hub-done">Marked: <strong>${esc(v.passage.trim())}</strong>. The mark is <a href="${esc(issue.html_url)}">on GitHub</a>, and is shown in <a href="${ROOT}changes/">Marked for change</a> and beside the passage within a few minutes, when the site is next built.</p><p>${close}</p>`;
+        } catch (e) { out.innerHTML = failure(e, "mark it again"); btn.disabled = false; }
+      });
+    }
+    d.querySelectorAll("[data-hub-close]").forEach((b) => b.addEventListener("click", () => d.close()));
+    const si = $("[data-hub-mark-signin]", d);
+    if (si) si.addEventListener("click", () => { sessionStorage.setItem(MARK, JSON.stringify(m)); signIn(); });
+    if (!d.open) d.showModal();
+    const first = $("textarea[name=change]", d);
+    if (first) first.focus();
+  }
+
   // ------------------------------------------------------------ start
 
   document.addEventListener("click", (ev) => {
+    const a = ev.target.closest("a[href]");
+    if (a && !ev.defaultPrevented && ev.button === 0 && !(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)) {
+      const m = markFromLink(a);
+      if (m) { ev.preventDefault(); markDialog(m); return; }
+    }
     const t = ev.target.closest("[data-hub-signin],[data-hub-signout]");
     if (!t) return;
     ev.preventDefault();
@@ -351,5 +419,11 @@
     await proposalPage();
     // A jump within the page, once it is drawn: no new entry in the history.
     if (returnTo) location.replace(returnTo);
+    // Back from signing in to mark a passage: open the mark where it was left.
+    const pending = sessionStorage.getItem(MARK);
+    if (pending) {
+      sessionStorage.removeItem(MARK);
+      try { if (session) markDialog(JSON.parse(pending)); } catch {}
+    }
   })();
 })();

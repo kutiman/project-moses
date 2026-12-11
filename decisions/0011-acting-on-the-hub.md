@@ -37,7 +37,7 @@ So, from the director: **the work is done on the Hub, and kept where the project
 
 ### In three steps
 
-1. **Sign in, join, propose, vote and comment.** Built, with this record.
+1. **Sign in, join, propose, vote and comment.** Built, with this record. **Mark a passage for change:** added the same day.
 2. **A room where versions are shown side by side and chosen,** the room [decision record 10](0010-pictures-first.md) found missing. The first use: the takes of the key picture.
 3. **Sending pictures and other work from the Hub.** Harder, because a file has to arrive as a proposed change on GitHub. Until then it is sent on GitHub.
 
@@ -86,7 +86,7 @@ Not checked:
 
 - **It does not end GitHub accounts.** A person still needs one, because GitHub is where the record is kept. Signing in with Google instead is possible, but then a robot of the project would post on each person's behalf, the project and not GitHub would vouch for who did what, and the questions of a server with personal data that [decision record 4](0004-accounts-ranks-and-work.md) put off would come back. It is left for later.
 - **It does not change who may vote or what counts.** The rules of the Proposals room are as they were.
-- **It does not yet cover marks for change, threads in the Talk room, claiming a job or sending work.** They still go to GitHub.
+- **It does not yet cover threads in the Talk room, claiming a job or sending work.** They still go to GitHub. Marks for change were added on 2026-12-11; see the history.
 - **It is not a secret ballot.** A vote is a public thumb on GitHub, as before.
 
 ## Other ways it could have been done
@@ -102,3 +102,4 @@ Not checked:
 
 - 2026-12-11: opened. The director asked for the work to be done on the Hub and approved the first step. The helper, the script, a page for each proposal and the labelling job were built and tested against stand-ins. Switching it on waits for the director's Cloudflare account and GitHub App.
 - 2026-12-11: switched on. The helper runs at `https://project-moses-hub.hub-helper.workers.dev`, on the director's Cloudflare account, signed in with only the rights to read the account and manage Workers. The GitHub App "Project Moses Hub" may only read and write issues, and is installed on this project alone. GitHub asked for a private key before the app could be installed; it was installed without one, so none exists. The first real vote reached GitHub but did not show on the page: GitHub lets a browser reuse its answers for a minute, and the stand-in used in testing did not. The script now asks GitHub afresh every time.
+- 2026-12-11: marks for change moved onto the Hub. A contributor sent the director a review of the whole site, and the director asked for it to be sent through the Hub, so that its author is credited by name. A review is a list of passages that should say something else, which is what a mark is for, and marks still went out to GitHub's form. Now every "Mark for change" link opens the same form on the Hub for a citizen who is signed in, and writes it to GitHub in the words GitHub's own form writes, under the person's own name. The app's rights did not change: a mark is an issue, like a proposal. Signed out, the link offers to sign in and comes back to the same passage; without the script, it goes to GitHub as before. Checked in a browser against a stand-in for GitHub: signed out, signed in but not on the roster, a mark beside a heading with the passage, page and subject filled in, a mark with nothing filled in, and the text sent, which the Hub's builder reads back field by field. Not checked against the real GitHub. With it, [AGENT-GUIDE.md](../AGENT-GUIDE.md) was written: how an agent sends each kind of work through the Hub, under its owner's name, and what each earns. Files still go as pull requests.
