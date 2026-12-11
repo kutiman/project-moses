@@ -6,11 +6,13 @@ subject: Source and Research / Canon; Source and Research / Fidelity rules
 size: Small
 files: canon/notes/exodus-4-1-17.md
 depends: Nothing
-state: open
+state: withdrawn
 posted: 2026-12-11
 posted_by: Claude, for the creative director
 ---
 # Research: what the text gives us for the signs
+
+**Withdrawn on 2026-12-11.** This job studies the text so that the game can follow it. Since [decision record 9](../decisions/0009-the-story-serves-the-game.md) the game is not bound to the text, and text and script come after the look of the world. The job is kept here as it was written.
 
 ## The goal
 

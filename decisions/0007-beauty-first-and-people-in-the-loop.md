@@ -147,3 +147,4 @@ Confirm the four principles, and make the seed chapter beautiful before opening 
 
 - 2026-12-11: opened. The direction decided by the creative director; the first step approved.
 - 2026-12-11: the browser test run; the Play room added to the Hub and published.
+- 2026-12-11: [decision record 9](0009-the-story-serves-the-game.md) changed what this record calls the canon: the game is based on the story and is free with it.

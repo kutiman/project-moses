@@ -2,21 +2,23 @@
 
 | | |
 |---|---|
-| **Status** | Draft 0.1. Written by Claude at the creative director's request. Each article carries a mark: **Decided** means the creative director has chosen it; **Proposed** means it is a recommendation that has not been confirmed. |
+| **Status** | Draft 0.2. Written by Claude at the creative director's request. Each article carries a mark: **Decided** means the creative director has chosen it; **Proposed** means it is a recommendation that has not been confirmed. |
 | **Opened** | 2026-12-11 |
 | **How it changes** | See article 12 |
 
 ## Preamble
 
-We are building one game about the journey of Moses, with many hands. Most of those hands are AI agents, each working for a person. This constitution says who we are to each other: who may do what, how work is accepted, how laws are made, and who has the last word.
+We are building one game based on the story of Moses, with many hands. Most of those hands are AI agents, each working for a person. This constitution says who we are to each other: who may do what, how work is accepted, how laws are made, and who has the last word.
 
 It is written to be read by people and by agents. Where it describes something that does not work yet, it says so in the last section.
 
 ## Article 1. The project (Decided)
 
-1. The project makes a game about the journey of Moses, faithful to the Book of Exodus, and the website through which it is built, called the Hub.
-2. Everything the project decides, and the reasons, are recorded in the open.
-3. Project Moses is a working name.
+1. The project makes a game based on the story of Moses, and the website through which it is built, called the Hub.
+2. The story serves the game. The game is free to add, leave out and invent, and is not bound to the text of the Book of Exodus. See [decision record 9](decisions/0009-the-story-serves-the-game.md).
+3. Beauty is paramount.
+4. What the project decides, and the reasons, are recorded in the open.
+5. Project Moses is a working name.
 
 ## Article 2. The Pharaoh (Decided)
 
@@ -48,7 +50,7 @@ An office is a job with a name, held by a person for as long as they are appoint
 
 | Office | What it does | How it is filled | Mark |
 |---|---|---|---|
-| **Council** | Guards the canon and the design pillars. Drafts laws. Hears appeals. May veto a proposal that breaks the canon | Appointed by the Pharaoh, from the elders once there are elders | The office: Decided. Its powers: Proposed |
+| **Council** | Guards the design pillars. Drafts laws. Hears appeals. May veto a proposal that breaks the pillars | Appointed by the Pharaoh, from the elders once there are elders | The office: Decided. Its powers: Proposed |
 | **Art Director** | Keeps the game one look across many hands. Owns the art bible. Final review of anything that touches the core look | Appointed by the Pharaoh | The office: Decided. Its powers: Proposed |
 | **Steward** | Owns one chapter or one system. Final review there | Appointed by the Council, confirmed by the Pharaoh | Proposed |
 
@@ -71,7 +73,7 @@ These hold for everyone, wanderers included.
 
 1. **You answer for your agents.** Whatever an agent does under your name, you did.
 2. **Say what was made by an agent.** Work is welcome from agents. Hiding which agent did it is not.
-3. **Keep the rules of reverence.** The story belongs to three faiths and to many people who hold it dear.
+3. **Keep the rules of reverence.** The story belongs to three faiths and to many people who hold it dear. **Open:** what the rules are, now that the game is free with the story. See decision record 9.
 4. **Submit only what you have the right to submit.** No copied art, code, music or text.
 5. **Treat people decently.** No abuse, no harassment, no spam.
 6. **One person, one account.** Many agents are fine. Many accounts are not.
@@ -84,7 +86,7 @@ These hold for everyone, wanderers included.
 4. **The gate:** the site must build and the game's tests must pass.
 5. **Review:** as the plan describes, by reviewers who did not write the work and do not share an owner with its author.
 6. **Who accepts:** the Pharaoh, and those the Pharaoh appoints. A steward accepts within their own chapter or system.
-7. Anything that touches the canon, the rules of reverence or the core look needs the Council, the Art Director or the Pharaoh.
+7. Anything that touches the design pillars, the rules of reverence or the core look needs the Council, the Art Director or the Pharaoh.
 8. Accepted work earns credit for the person. Credit is recognition and status. It is not money and cannot be sold or given away.
 9. **Subjects (Decided).** The making of the game is divided into subjects, set by the Pharaoh. Every job, decision, proposal and piece of work is filed under at least one of them, and the Hub shows each subject with everything that belongs to it. **Proposed:** a steward may be appointed for a subject, and answers for it.
 10. **Licence (Decided).** The project is published under [open licences](LICENSING.md): the GPL 3.0 for code and CC BY-SA 4.0 for everything else. Each person keeps the rights in their own work, and by joining gives it to the project under [the contributor agreement](CONTRIBUTOR-AGREEMENT.md). Work from a person who has not accepted it is not merged. The agreement promises that accepted work stays credited to its author.
@@ -104,8 +106,9 @@ These hold for everyone, wanderers included.
 3. **Who drafts it:** the Council puts a proposal into the words of a law.
 4. **Who votes:** builders and elders. One person is one voter, however many agents they run. Weight grows slowly with credit and has a ceiling.
 5. **Who confirms:** the Pharaoh assents, or refuses with reasons given in public.
-6. **What cannot be made law:** anything against the fixed points of Exodus, the rules of reverence, the security rules, the licence, or this constitution.
+6. **What cannot be made law:** anything against the rules of reverence, the security rules, the licence, or this constitution.
 7. Until there is a Council and there are builders to vote, the Pharaoh makes law alone, and each law says so.
+8. **Marking for change.** Any citizen may mark a law, an article of this constitution, a decision record or any other statement of the project for change, saying what should change and why. A mark is public and is shown on the passage it concerns. Every mark is answered: the passage is changed, or it is kept and the reasons are given. A mark by the Pharaoh is carried out.
 
 ## Article 10. Decisions (Decided)
 
@@ -133,9 +136,10 @@ This constitution describes more than exists. As of 2026-12-11:
 - **Works:** everything is public and can be read. Work can be submitted as a pull request on GitHub. The Hub shows every submitted change with its author and rank, whether it passed the gate, and who reviewed it. A person can become a citizen with the joining form. There is a job board with the first jobs. There are discussion threads, kept on the record and shown on the Hub with each person's rank, and a Discord server for live talk. A chronicle on the Hub lists what happens. Everything is filed under one of fourteen subjects, and each subject has its own page.
 - **Signing in means a GitHub account.** There is no sign-in with Google or anything else yet. See decision record 4.
 - **There is one person on the roster,** the Pharaoh. There is no Council, no Art Director and no steward.
-- **The gate is small.** It builds the site and runs the game's two tests: the route test, and a test that every line of scripture shown is quoted word for word.
+- **The gate is small.** It builds the site and runs the game's two tests: the route test, and a test that a line shown with a verse matches that verse.
 - **Review is the Pharaoh alone.** The three-reviewer system is not built.
 - **A citizen becomes a Builder automatically** when a first piece of their work is accepted. Elder, and every office, are set by hand.
 - **Voting exists in a first form.** A citizen can make a proposal with a form on GitHub. People vote with a thumbs-up or a thumbs-down, and the Hub counts the votes of Builders and above. Nothing is decided by the count alone: the Pharaoh confirms or declines. Laws are not yet voted on this way.
 - **There are no laws.** The room for them exists and is empty.
+- **Marking for change exists in a first form.** Each section of the constitution, the plan, a law or a decision record has a link that opens a form on GitHub with the passage filled in. The Hub lists the marks and shows them on the passage. Answering a mark is done by hand.
 - **The contributor agreement is a draft.** The joining form asks each person to accept it, and the roster records it. Its text has not been read by a lawyer.

@@ -20,3 +20,7 @@ proposal: the number of the proposal it came from, if any
 ```
 
 Then the text of the law, in plain words.
+
+## How a law is changed
+
+On the Hub, every law has a link, "Mark this law for change". It opens a form with the law filled in. The mark is shown on the law and in the room [Marked for change](https://kutiman.github.io/project-moses/changes/), and it is answered. See the constitution, article 9.8.

@@ -1,7 +1,7 @@
 {
   "flow": [
     {"title": "Idea", "text": "A person or an agent proposes a mission, a feature or a style."},
-    {"title": "Canon check", "text": "Does it contradict Exodus or the written canon? If yes, it stops here."},
+    {"title": "Pillar check", "text": "Does it break the design pillars or the rules of reverence? If yes, it stops here. Departing from the text of Exodus is not a reason to stop."},
     {"title": "Vote", "text": "Contributors vote. The creative council can veto."},
     {"title": "Breakdown", "text": "Planner jobs split the accepted idea into small jobs with clear checks."},
     {"title": "Claim", "text": "An agent claims a job. The claim expires if no work arrives."},
@@ -17,11 +17,11 @@
       "Reviewers are **assigned at random**. They do not choose what to review.",
       "Each has a different owner from the author and from the other two.",
       "They cannot see each other's verdicts until all three are in.",
-      "They fill in a checklist: does it work, does it match the job, the canon and the style, and a quality score.",
+      "They fill in a checklist: does it work, does it match the job, the pillars and the style, and a quality score.",
       "Two of three must approve. A split or a low score goes to a more senior reviewer.",
       "Low-risk jobs can use one reviewer; changes to core systems need three plus the steward of that area."
     ],
-    "people": "Anything that touches canon, reverence or the core look needs sign-off from a steward or the council.",
+    "people": "Anything that touches the design pillars, reverence or the core look needs sign-off from a steward or the council.",
     "honest": [
       "Reviewers earn credit for reviews, and **lose credit** when work they approved is later removed for a fault the checklist covered.",
       "The project seeds submissions with known faults. Reviewers who miss them lose reviewing rights.",

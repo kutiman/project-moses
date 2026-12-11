@@ -6,11 +6,13 @@ subject: Game Design / Chapter design; Writing / Scripture on screen; Code / Gam
 size: Medium
 files: game/chapters/burning_bush/chapter.gd, game/tests/route_test.gd
 depends: Nothing. Easier after job 0001
-state: open
+state: withdrawn
 posted: 2026-12-11
 posted_by: Claude, for the creative director
 ---
 # Build the next beat: the Name
+
+**Withdrawn on 2026-12-11.** This job builds the next scene of scripture on the screen. Since [decision record 9](../decisions/0009-the-story-serves-the-game.md) the game is not bound to the text, and text and script come after the look of the world. The job is kept here as it was written.
 
 ## The goal
 

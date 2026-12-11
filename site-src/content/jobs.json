@@ -28,7 +28,7 @@
     },
     {
       "kind": "Curate",
-      "does": "Sort proposals: merge duplicates, flag canon conflicts"
+      "does": "Sort proposals: merge duplicates, flag conflicts with the pillars"
     }
   ],
   "every_job_states": [
