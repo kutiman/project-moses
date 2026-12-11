@@ -50,3 +50,7 @@ For now the creative director reviews every change and accepts it or turns it do
 ## Licence
 
 No licence has been chosen yet. Until one is, please do not send work you would not want published under an open licence, and expect to be asked to agree to one before your work is merged.
+
+## Talk
+
+Longer talk goes in [threads](https://github.com/kutiman/project-moses/discussions), which are kept on the record and shown on the Hub. Live chat is on Discord. See [the Talk room](https://kutiman.github.io/project-moses/talk/).
