@@ -20,13 +20,14 @@ The story serves the game, and not the other way around. The game is based on th
 
 | Topic | Choice | Mark |
 |---|---|---|
-| Game form | Episodic 3D action-adventure, told in chapters. Who the player plays and what the player does are open, and may reopen this. See [decision record 9](decisions/0009-the-story-serves-the-game.md) | Decided, under question |
+| Game form | An open world: one large Egypt to roam freely, with the story told through quests. This replaces "an episodic 3D action-adventure, told in chapters". See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided |
 | Platform base | Public GitHub (pull requests, automatic builds, releases) plus our own thin layer | Decided |
 | Source | Based on the story of Moses. The story serves the game, and creative liberty is welcome. This replaces "faithful to the Book of Exodus". See [decision record 9](decisions/0009-the-story-serves-the-game.md) | Decided |
 | What comes first | A world that is beautiful to look at. The tone of the game, its text and its script come later | Decided |
 | How the world gets made | A picture first, then the place in grey, then its parts, then the same picture in the engine. Nano Banana 3 for pictures and Meshy for models are the tools on trial. See [decision record 10](decisions/0010-pictures-first.md) | Proposed; the tools to try are the director's |
-| Who is played | Not known. Moses may be the only playable character, or one of several | Open |
-| Look | "Stylized epic": awe from scale, light, composition and music, not pore-level realism | Proposed |
+| Who is played | Moses, with others at times: Moses is the hero and the main thread, and some quests switch to another person for a while. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided for now; still open |
+| Look | Painterly realism: real proportions and light, surfaces simplified and colour pushed like a painting, as in the key picture. Photoreal stays open for later. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided for now |
+| First world | Egypt: the Nile valley and a finished great pyramid, made to match the key picture, take A, First light. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided; the finished pyramid is for now |
 | Engine | Godot 4, for now. It is the main channel; Unity and Unreal stay open as parallel channels. See [decision record 1](decisions/0001-game-engine.md) | Decided |
 | Credit | Recognition and status only; not money, not transferable | Proposed |
 | Seed chapter | Chapter 4, The Burning Bush. A first slice is playable from source. See [decision record 3](decisions/0003-the-seed-chapter.md) | Proposed |
@@ -374,5 +375,6 @@ The creative director has the final say on every decision. The project is open a
 13. Who is the Art Director? The office keeps the standard of the look, and nobody holds it. See decision record 7.
 14. How does the full picture reach people? The browser shows a plainer one. A build to download, pictures and films made from the full game, or a version of the look made for browsers. See decision record 7.
 15. Do the rules of reverence stand, and what are they, now that the game is free with the story? See decision record 9.
-16. What does the player do? Building is one possibility. It may not fit inside "action-adventure told in chapters". See decision record 9.
-17. What is the first world to be made beautiful: the mountain that exists, or Egypt? See decision record 9.
+16. Answered by decision record 13: an open world.
+17. Answered by decision record 13: Egypt, the Nile and the pyramid.
+18. What becomes of the ten chapters, now that the game is an open world? See decision record 13.
