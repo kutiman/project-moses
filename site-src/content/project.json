@@ -66,6 +66,11 @@
       "topic": "Subjects",
       "choice": "Everything on the Hub is filed under the subjects that making the game is divided into",
       "mark": "Decided"
+    },
+    {
+      "topic": "The Hub's look",
+      "choice": "The night at the mountain: every page is the same dusk at Horeb, built on the game's own pictures",
+      "mark": "Decided"
     }
   ],
   "current_phase": 1,

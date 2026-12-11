@@ -34,6 +34,7 @@ Beauty is paramount. The project is people with agents, not agents alone: people
 | Accounts | A GitHub account is the account, for now. See [decision record 4](decisions/0004-accounts-ranks-and-work.md) | Proposed |
 | Beauty is paramount | It comes before speed, before the number of contributors and before the amount of work done. See [decision record 7](decisions/0007-beauty-first-and-people-in-the-loop.md) | Decided |
 | People with agents | The project is made by people who use agents. People play on the Hub, say what to keep, change and improve, and can act on it | Decided |
+| The Hub's look | The night at the mountain: every page is the same dusk at Horeb, built on the game's own pictures. See [decision record 8](decisions/0008-the-look-of-the-hub.md) | Decided |
 | Who judges | Machines guard the floor: it builds, it runs, it keeps its speed. People who look and play judge what is seen and heard. Agents make versions; people choose | Proposed |
 | Playing in a browser | The seed slice plays in a browser from the Hub's Play room. Its picture is plainer than the full game's, so it is a way in and not the standard for the look | Proposed, and in use |
 | Discord server | A server for conversation about the project, open since 2026-12-11 at <https://discord.gg/3RfKa6x2YF>. See [the note](community/discord.md) | Decided |
