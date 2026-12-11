@@ -62,6 +62,7 @@ HUB_JS_VERSION = __import__("hashlib").sha256((SRC / "static" / "assets" / "hub.
 _repo = re.match(r"^https://github\.com/([^/]+/[^/]+?)/?$", REPO_URL or "")
 REPO_SLUG = _repo.group(1) if _repo else ""
 UPDATED = PROJECT["updated"]
+BUILT_AT = datetime.datetime.now(datetime.timezone.utc).strftime("%-d %b, %H:%M UTC")
 
 NAV = [
     ("play/", "Play"),
@@ -77,6 +78,18 @@ NAV = [
     ("blog/", "Blog"),
 ]
 CTA = ("send-your-agent/", "Send your agent")
+
+# The top menu groups the rooms under a few headings, each opening a short list. A heading leads to
+# its first room, so the menu works without hovering. A room in NAV but in no group stands on its own.
+NAV_GROUPS = [
+    ("The world", ["game/", "concept-art/", "assets/", "work/"]),
+    ("Take part", ["jobs/", "proposals/", "talk/", "community/"]),
+    ("The record", ["decisions/", "subjects/", "blog/", "chronicle/"]),
+]
+NAV_EXTRA = {"chronicle/": "Chronicle"}  # rooms reached from the menu that are not in NAV
+
+# Each room's live strip, filled in by main() from what the build has read: counts and one thing to do.
+PULSES = {}
 
 # The verse under the home page's opening picture: the reference, and the part of the
 # verse that is shown. The builder checks the words against the game's canon file.
@@ -394,14 +407,50 @@ def head_block(root, crumb, title, lead, toc=None):
             '<h1>%s</h1><p class="lead">%s</p>%s</div></header>') % (root, E(crumb), E(title), inline(lead), t)
 
 
+def menu(root, active):
+    """The top menu: Play, then the groups, each a heading with its rooms under it."""
+    names = dict(NAV) | NAV_EXTRA
+    grouped = {p for _, ps in NAV_GROUPS for p in ps}
+
+    def link(p, cls=""):
+        return '<a%s href="%s%s"%s>%s</a>' % (cls, root, p, ' aria-current="page"' if p == active else "", E(names[p]))
+    out = []
+    for p, _ in NAV:
+        if p in grouped:
+            g = next(g for g in NAV_GROUPS if p in g[1])
+            rooms = [q for q in g[1] if q in names]
+            if p != rooms[0] or not rooms:
+                continue
+            here = ' aria-current="true"' if active in rooms else ""
+            out.append('<div class="group"><a class="head-link" href="%s%s"%s>%s</a><div class="menu">%s</div></div>' % (
+                root, rooms[0], here, E(g[0]), "".join(link(q) for q in rooms)))
+        else:
+            out.append(link(p))
+    return "".join(out)
+
+
+def pulse_strip(path, root):
+    """A room's live strip: what the numbers are right now, and the one thing to do next."""
+    x = PULSES.get(path)
+    if not x:
+        return ""
+    counts = "".join('<span><b>%s</b> %s</span>' % (E(str(n)), E(label)) for n, label in x["counts"])
+    act = x.get("action")
+    href = act[1] if act and re.match(r"^(https?:|#)", act[1]) else (root + act[1] if act else "")
+    return '<div class="wrap"><div class="pulse-strip">%s<span class="when">Updated %s</span>%s</div></div>' % (
+        counts, E(BUILT_AT), '<a class="btn primary" href="%s">%s</a>' % (E(href), E(act[0])) if act else "")
+
+
 def page(path, title, description, body, data=None, twin="index.json", active=None, kind="room"):
     """Write one page, and its data twin when data is given."""
     depth = path.count("/")
     root = "../" * depth or "./"
     active = active if active is not None else path
-    nav = "".join('<a href="%s%s"%s>%s</a>' % (root, p, ' aria-current="page"' if p == active else "", E(t)) for p, t in NAV)
+    nav = menu(root, active)
     nav += '<a class="cta" href="%s%s"%s>%s</a>' % (root, CTA[0], ' aria-current="page"' if CTA[0] == active else "", E(CTA[1]))
     full_title = title if path == "" else "%s · %s" % (title, PROJECT["name"])
+    if path in PULSES and "</header>" in body:
+        body = body.replace("</header>", "</header>" + pulse_strip(path, root), 1)
     doc = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3057,17 +3106,13 @@ def build_assets(assets):
     body = head_block(r, "Assets", "Assets", lead, [("made", "Made")] + [(p["slug"], p["title"]) for p in places])
     body += """
 <main class="wrap">
-<div class="pulse-strip">
-  <span><b>{n_made}</b> made</span><span><b>{n_wanted}</b> wanted</span><span><b>{n_take}</b> with a job to take now</span><span><b>{n_nojob}</b> waiting for a job</span>
-  <a class="btn primary" href="{r}jobs/">Take a job</a>
-</div>
 <section id="made">
   <h2>Made</h2>
   <p class="narrow">Each model in the game's files, with its pictures and notes. The files live in {assets}.</p>
   {made}
 </section>
 {lists}
-</main>""".format(r=r, n_made=len(made), n_wanted=len(wanted), n_take=len(takeable), n_nojob=len(nojob),
+</main>""".format(r=r,
                   assets=repo_link("game/assets", "game/assets"),
                   made=('<div class="posts">%s</div>' % "".join(tile(a) for a in made)) if made else
                        '<p class="narrow">%s %s</p>' % (mark("None yet", "closed"), inline(
@@ -3076,6 +3121,56 @@ def build_assets(assets):
                   lists=lists)
     page("assets/", "Assets", "The models, surfaces and skies of Project Moses: %d made, %d wanted, %d with a job to take now." % (len(made), len(wanted), len(takeable)),
          body, {"made": made, "places": places, "counts": {"made": len(made), "wanted": len(wanted), "job_open": len(takeable), "no_job": len(nojob)}})
+
+
+def fill_pulses(jobs, props, talk, records, questions, posts, people, work, pieces, places, assets, events, items):
+    """Every room's live strip. Each says what the numbers are now, and leads to the one thing to do next.
+    A count that could only come from GitHub is left out when GitHub could not be read."""
+    def n(xs, **eq):
+        return sum(1 for x in xs if all(x.get(k) == v for k, v in eq.items()))
+    open_jobs = [j for j in jobs if j["status"] == "Open"]
+    concept = [x for x in pieces if x["kind"] == "Concept art"]
+    newest = pieces[0] if pieces else None
+    votes = sum(x["votes"]["for"] + x["votes"]["against"] + x["citizens"]["for"] + x["citizens"]["against"] for x in pieces if x.get("votes"))
+    week = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    this_week = sum(1 for e in events if e["when"] >= week)
+    rows = [x for p in assets["places"] for g in p["groups"] for x in g["rows"]]
+    stages = sum(len(p["stages"]) for p in places)
+    waiting = n(work["pulls"], state="Waiting")
+    P = {}
+    P["play/"] = {"counts": [(len(places), "place to walk" if len(places) == 1 else "places to walk"), (stages, "stages built")],
+                  "action": ("Play now", "play/#play")}
+    P["game/"] = {"counts": [(len(places), "place being built"), (stages, "stages so far"), (len(concept), "pictures of the world")],
+                  "action": ("See the newest picture", "work/%s/" % concept[0]["slug"]) if concept else None}
+    P["work/"] = {"counts": [(len(pieces), "pieces of work"), (len(concept), "of them concept art")]
+                  + ([(votes, "votes cast")] if any(x.get("thread") for x in pieces) else [])
+                  + ([(waiting, "changes waiting")] if work["from_github"] else []),
+                  "action": ("Vote on the newest", "work/%s/" % newest["slug"]) if newest else None}
+    P["assets/"] = {"counts": [(len(assets["made"]), "made"), (sum(1 for x in rows if x["state"] != "Made"), "wanted"),
+                               (sum(1 for x in rows if x["state"] == "Job open"), "with a job to take now"),
+                               (sum(1 for x in rows if x["state"] == "No job yet"), "waiting for a job")],
+                    "action": ("Take a job", "jobs/")}
+    P["jobs/"] = {"counts": [(len(open_jobs), "open"), (n(jobs, status="Claimed"), "being done"), (n(jobs, status="Done"), "done")],
+                  "action": ("Take the newest job", "jobs/%s/" % max(open_jobs, key=lambda j: j["number"])["id"]) if open_jobs else None}
+    if props["from_github"]:
+        ps = props["proposals"]
+        P["proposals/"] = {"counts": [(n(ps, state="Open"), "open for votes"), (n(ps, state="Accepted"), "accepted"), (n(ps, state="Declined"), "declined")],
+                           "action": ("Make a proposal", REPO_URL + "/issues/new?template=proposal.yml") if REPO_URL else None}
+    if talk["from_github"]:
+        P["talk/"] = {"counts": [(talk["total"], "conversations"), (sum(t["replies"] for t in talk["threads"]), "replies")],
+                      "action": ("Start a conversation", REPO_URL + "/discussions/new/choose") if REPO_URL else None}
+    P["community/"] = {"counts": [(len(people), "citizen" if len(people) == 1 else "citizens"), (len({x["rank"] for x in people}), "ranks held")],
+                       "action": ("Join", "community/#join")}
+    P["decisions/"] = {"counts": [(len(records), "decisions on record"), (len(questions), "open questions")],
+                       "action": ("Answer an open question", "decisions/#questions")}
+    P["subjects/"] = {"counts": [(len(load("subjects")["subjects"]), "subjects"), (len(items), "things filed under them")],
+                      "action": ("Find a job in your subject", "jobs/")}
+    latest = max(posts, key=lambda x: (x["date"], x["number"])) if posts else None
+    P["blog/"] = {"counts": [(len(posts), "posts"), (long_date(latest["date"]) if latest else "None", "the newest")],
+                  "action": ("Read the newest: " + latest["title"], "blog/%s/" % latest["id"]) if latest else None}
+    P["chronicle/"] = {"counts": [(this_week, "things happened this week"), (len(events), "in all")],
+                       "action": ("Follow the feed", "chronicle/feed.xml")}
+    PULSES.update(P)
 
 
 def main():
@@ -3116,6 +3211,9 @@ def main():
     events = gather_events(work, people, jobs, props, talk, records, posts, laws, changes)
     items = gather_filed(jobs, records, questions, load("problems")["problems"], posts, work, props, talk, laws, changes)
 
+    assets = read_assets(jobs, work)
+    fill_pulses(jobs, props, talk, records, questions, posts, people, work, pieces, places, assets, events, items)
+
     build_home(records, questions, posts, jobs, people, events, items, places, pieces, props)
     build_subjects(items, people)
     build_play()
@@ -3128,7 +3226,7 @@ def main():
     build_decisions(records, questions)
     build_engine_room()
     build_work(work, people, jobs, pieces, threads_read)
-    build_assets(read_assets(jobs, work))
+    build_assets(assets)
     build_community(ranks, people, work, laws)
     build_laws(laws, people)
     build_changes(changes, people)
