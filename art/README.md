@@ -21,7 +21,8 @@ title: The painted far land
 job: 12                       the job it answers, if any
 change: 7                     its pull request
 date: 2026-12-11
-lead: the-view.jpg            the picture that stands for it
+lead: the-view.jpg            the game's view from where the key picture was painted
+plain: The game now paints...  what this step did, in one or two plain sentences, for someone new
 ---
 # The pyramid plain, with the painted far land
 
@@ -30,5 +31,7 @@ A few sentences: what changed, what was found, and what still falls short.
 - `the-view.jpg`: what this picture shows, in one sentence.
 - `behind-moses.jpg`: and so on, a line for each picture.
 ```
+
+Write for someone who has never seen the project ([decision record 20](../decisions/0020-what-a-piece-of-work-is.md)). The Hub shows the `plain` line first, puts the key picture beside the lead and labels them "The goal" and "The game after this step", and shows where the stage sits among the place's others. Where a picture holds two pictures side by side, its line says which side is which.
 
 Take the views from the same places each time, so stages can be compared: the key picture's own view, then a few places along the way.

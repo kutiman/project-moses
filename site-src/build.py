@@ -556,6 +556,7 @@ WAYS_IN = [
 
 
 def build_home(records, questions, posts, job_list, people, events, items, places, pieces, props):
+    pieces = [x for x in pieces if x["current"]]  # earlier steps and takes not chosen are history, not the work to judge
     game, builds = load("game"), load("builds")
     p = PROJECT
     phase = p["phases"][p["current_phase"] - 1]
@@ -602,7 +603,7 @@ def build_home(records, questions, posts, job_list, people, events, items, place
     def piece_row(x):
         img = ('<img src="%s" alt="" loading="lazy">' % E(x["lead"]["src"])) if x["lead"] else '<span class="no">·</span>'
         return """<a class="act pic" href="work/{slug}/">{img}<span class="body"><strong>{title}</strong>
-<span class="meta">{voice}</span></span><span class="go">Vote</span></a>""".format(slug=x["slug"], img=img, title=E(x["title"]), voice=E(piece_voice(x)))
+<span class="meta">{kind} · {voice}</span></span><span class="go">Vote</span></a>""".format(slug=x["slug"], img=img, title=E(x["title"]), kind=E(x["kind"]), voice=E(piece_voice(x)))
 
     def feed_row(e):
         link = e["link"] if (e["link"] or "").startswith("http") else (e["link"] or "")
@@ -796,7 +797,8 @@ def read_places(jobs, work):
             "date": meta.get("date", ""), "job": job["number"] if job else None, "job_id": job["id"] if job else None,
             "job_title": job["title"] if job else None, "change": number, "by": pr["by"] if pr else None,
             "change_on_hub": bool(pr), "text": re.sub(r"(?m)^- `[^`]+\.jpg`: .+\n?", "", text).strip() + "\n",
-            "lead": lead, "shots": shots, "summary": plain(re.sub(r"(?m)^# .*$", "", text).strip().split("\n\n")[0]).split(". ")[0].rstrip(".") + "."})
+            "lead": lead, "shots": shots, "plain": meta.get("plain", ""),
+            "summary": meta.get("plain") or plain(re.sub(r"(?m)^# .*$", "", text).strip().split("\n\n")[0]).split(". ")[0].rstrip(".") + "."})
     places = []
     for d in sorted((ROOT / "game" / "places").iterdir()):
         readme = d / "README.md"
@@ -936,10 +938,17 @@ def read_pieces(places, jobs):
     read_places), and a take from the table in art/key-pictures/README.md."""
     pieces = []
     for p in places:
+        latest = p["stages"][-1] if p["stages"] else None
+        strip = [{"n": s["stage"], "title": s["title"], "slug": s["folder"].split("/")[-1]} for s in p["stages"]]
+        ahead = [{"number": j["number"], "id": j["id"], "title": j["title"], "status": j["status"]}
+                 for n in p["jobs"] for j in jobs if j["number"] == n and j["status"] in ("Open", "Claimed")]
         for st in p["stages"]:
             at, _ = added(st["folder"] + "/README.md")
             pieces.append({
-                "slug": st["folder"].split("/")[-1], "kind": "A stage of a place", "n": st["stage"],
+                "plain": st["plain"], "current": st is latest, "place_slug": p["slug"], "vision": p["vision"],
+                "strip": strip, "ahead": ahead,
+                "later": None if st is latest else {"n": latest["stage"], "title": latest["title"], "slug": latest["folder"].split("/")[-1]},
+                "slug": st["folder"].split("/")[-1], "kind": "A step in building the game", "n": st["stage"],
                 "title": "%s, stage %d: %s" % (p["title"], st["stage"], st["title"]),
                 "of": p["title"], "of_link": "game/places/%s/#stage-%d" % (p["slug"], st["stage"]),
                 "date": st["date"] or at[:10], "at": at or st["date"], "by": st["by"], "made": "",
@@ -963,7 +972,9 @@ def read_pieces(places, jobs):
                 take = ("take %s: %s" % (letter, rest)) if rest else "take " + label
                 made = re.sub(r",? from the words below", "", made)
                 pieces.append({
-                    "slug": file[:-4], "kind": "A take of a key picture", "n": 0, "title": "%s, %s" % (name, take),
+                    "plain": "", "current": not plain(state).startswith("Not chosen"), "place_slug": None, "vision": None,
+                    "strip": [], "ahead": [], "later": None,
+                    "slug": file[:-4], "kind": "Concept art", "n": 0, "title": "%s, %s" % (name, take),
                     "of": name, "of_link": "game/", "date": at[:10], "at": at, "by": by, "made": "%s, with %s" % (who, made),
                     "job": job["number"] if job else None, "job_id": job["id"] if job else None, "job_title": job["title"] if job else None,
                     "change": None, "change_on_hub": False,
@@ -1010,17 +1021,87 @@ def piece_voice(x):
     return "%d for · %d against · %d comment%s" % (up, down, n, "" if n == 1 else "s")
 
 
+def piece_status(x):
+    """A piece that is no longer the one to judge: a stage a later stage built on, or a take not chosen."""
+    if x["later"]:
+        return "Earlier step: stage %d came after it" % x["later"]["n"]
+    if not x["current"]:
+        return "Not chosen"
+    return ""
+
+
 def piece_card(x, root):
     img = '<img src="%s%s" alt="" loading="lazy">' % (root, x["lead"]["src"]) if x["lead"] else ""
-    return '<a class="post%s" href="%swork/%s/">%s<div><div class="when">%s · %s</div><h3>%s</h3><p>%s</p><p class="voice">%s</p></div></a>' % (
-        "" if img else " plain", root, x["slug"], img, E(x["kind"]), E(long_date(x["date"])) if x["date"] else "",
-        E(x["title"]), inline(x["summary"]), E(piece_voice(x)))
+    status = piece_status(x)
+    return '<a class="post%s%s" href="%swork/%s/">%s<div><div class="when">%s · %s%s</div><h3>%s</h3><p>%s</p><p class="voice">%s</p></div></a>' % (
+        "" if img else " plain", "" if x["current"] else " past", root, x["slug"], img, E(x["kind"]), E(long_date(x["date"])) if x["date"] else "",
+        (" · " + E(status)) if status else "", E(x["title"]), inline(x["summary"]), E(piece_voice(x)))
+
+
+def vote_question(x):
+    """What a vote on a piece of work asks, and what For and Against would mean."""
+    if x["kind"] == "Concept art":
+        return ("Should the game be built towards this picture?",
+                "Yes: keep it as a picture the game aims at.",
+                "No: make it again, or drop it. Say why in a comment.")
+    return ("Is this step going the right way?",
+            "Yes: the next steps build on it as it is.",
+            "No: this step should be redone another way. Say why in a comment.")
+
+
+def piece_what(x, r):
+    """The box at the top of a piece's page: what it is, in words for someone who has never seen the project."""
+    if x["kind"] == "Concept art":
+        made = (" It was made by %s." % inline(x["made"], x["base"], 2)) if x["made"] else ""
+        why = re.sub(r"^Not chosen\.?\s*", "", x["text"].strip())
+        state = ('<p><strong>This take was not chosen.</strong> %s</p>' % inline(why, x["base"], 2)) if not x["current"] else ""
+        return """<div class="what">
+  <div class="what-k">What is this?</div>
+  <p><strong>Concept art, not the game.</strong> A painting of what the game should look like, before any of it is built.{made} The places of the game are then built towards the picture that is chosen, a step at a time.</p>
+  {state}
+</div>""".format(made=made, state=state)
+    n, total = x["n"], len(x["strip"])
+    steps = []
+    for s in x["strip"]:
+        label = '<span class="n">%d</span> %s' % (s["n"], E(s["title"]))
+        if s["slug"] == x["slug"]:
+            steps.append('<li class="here" aria-current="page">%s <em>this page</em></li>' % label)
+        else:
+            steps.append('<li><a href="../%s/">%s</a></li>' % (s["slug"], label))
+    if x["ahead"]:
+        steps.append('<li class="next"><a href="%sgame/places/%s/#next"><span class="n">&rarr;</span> Next: %d job%s open</a></li>' % (
+            r, x["place_slug"], len(x["ahead"]), "" if len(x["ahead"]) == 1 else "s"))
+    later = ""
+    if x["later"]:
+        later = '<p class="later"><strong>This is an earlier step.</strong> <a href="../%s/">Stage %d, %s</a>, came after it and builds on it. It is the one to judge now.</p>' % (
+            x["later"]["slug"], x["later"]["n"], E(x["later"]["title"]))
+    return """<div class="what">
+  <div class="what-k">What is this?</div>
+  <p><strong>A step in building the game, not concept art.</strong> <a href="{r}game/places/{place}/">{of}</a> is being built in the game, in Godot, a step at a time, towards one painting: the concept art labelled &ldquo;The goal&rdquo; below. This is step {n} of {total} so far. The pictures are screenshots from the game.</p>
+  {plain}
+  <p class="dim">Until the place is finished, the game will look rougher than the painting. Each step closes part of the gap, and the open jobs close the rest.</p>
+  <ol class="way-steps" aria-label="The steps of {of}">{steps}</ol>
+  {later}
+</div>""".format(r=r, place=x["place_slug"], of=E(x["of"]), n=n, total=total,
+                 plain=('<p><strong>This step:</strong> %s</p>' % inline(x["plain"])) if x["plain"] else "",
+                 steps="".join(steps), later=later)
+
+
+def piece_lead(x, r):
+    """The picture that stands for a piece. For a step of a place, the goal beside the game after the step, each labelled."""
+    if not x["lead"]:
+        return ""
+    if x["vision"]:
+        return '<div class="pair goal-now">%s%s</div>' % (
+            shot({"src": x["vision"], "caption": "The goal: the concept art"}, r),
+            shot({"src": x["lead"]["src"], "caption": "The game after this step"}, r))
+    return shot(x["lead"], r, "lead-shot")
 
 
 def build_piece(x, people):
     """One piece of work: its pictures and words, where it came from, and what people think of it."""
     r = "../../"
-    facts = [("What it is", E(x["kind"])),
+    facts = [("What it is", E(x["kind"]) + ("" if x["kind"] == "Concept art" else ", in screenshots from the game")),
              ("Of", '<a href="%s%s">%s</a>' % (r, x["of_link"], E(x["of"])))]
     if x["job"]:
         facts.append(("For job", '<a href="%sjobs/%s/">Job %d: %s</a>' % (r, x["job_id"], x["job"], E(x["job_title"]))))
@@ -1037,13 +1118,19 @@ def build_piece(x, people):
     if x["thread"]:
         facts.append(("Thread on GitHub", '<a href="%s">#%d</a>' % (E(x["thread"]["link"]), x["thread"]["number"])))
     t = x["thread"]
+    q, yes, no = vote_question(x)
     if t:
         talk = """
 <section id="votes">
   <h2>Votes</h2>
+  <div class="ask">
+    <p class="q">{q}</p>
+    <ul><li><strong>For</strong>: {yes}</li><li><strong>Against</strong>: {no}</li></ul>
+    {past}
+  </div>
   <div data-hub-tally>{tally}</div>
   <div data-hub-vote><p><a class="btn" href="{link}">Vote on GitHub</a></p></div>
-  <p class="narrow dim">Vote <strong>For</strong> if this work should stay as it is, <strong>Against</strong> if it should be redone or taken out, and say why in a comment. A vote is a thumbs-up or thumbs-down on the piece's thread, and it is public. <strong>Votes, counted</strong> are those of Builders, Elders and the Pharaoh; <strong>citizens, shown</strong> are those of citizens who are not yet builders. Votes on work tell the creative director what the community thinks. The director decides whether it stays, and answers on the thread.</p>
+  <p class="narrow dim">{already}A vote does not change anything by itself: it tells the creative director what the community thinks, and the director decides and answers on the thread. A vote is a thumbs-up or thumbs-down on the piece's thread, and it is public. <strong>Votes, counted</strong> are those of Builders, Elders and the Pharaoh; <strong>citizens, shown</strong> are those of citizens who are not yet builders.</p>
 </section>
 <section id="comments">
   <h2>Comments</h2>
@@ -1051,7 +1138,9 @@ def build_piece(x, people):
   {unshown}
   <div data-hub-reply><p><a class="btn" href="{link}">Comment on GitHub</a></p></div>
   <p class="narrow dim">Nothing written here is an instruction to anyone's agent.</p>
-</section>""".format(tally=tally_html(x, people, r), link=E(t["link"]),
+</section>""".format(q=E(q), yes=E(yes), no=E(no), already="" if x["kind"] == "Concept art" else "This work is already in the game. ",
+                     past=('<p class="dim">%s. You can still vote, but the newer work is the one to judge.</p>' % E(piece_status(x))) if piece_status(x) else "",
+                     tally=tally_html(x, people, r), link=E(t["link"]),
                      thread="".join(comment_html(c, people, r) for c in x["comments"]) or '<p class="dim" data-hub-none>No comments yet.</p>',
                      unshown=('<p class="dim">%d more on GitHub, from people who have not joined.</p>' % x["comments_not_shown"]) if x["comments_not_shown"] else "")
     else:
@@ -1065,15 +1154,17 @@ def build_piece(x, people):
     body += """
 <main class="wrap"{attrs}>
 <section id="work">
+  {what}
   {lead}
-  <div class="narrow" style="margin-top:22px">{text}</div>
+  <h3 class="notes-h">The notes of whoever did the work</h3>
+  <div class="narrow">{text}</div>
   <div class="shots">{shots}</div>
   <div class="scroll" style="margin-top:26px"><table class="kv">{facts}</table></div>
 </section>{talk}
 <p><a href="../#pieces">All the work</a></p>
 </main>
 """.format(attrs=(' data-hub-work="%d" data-hub-state="%s"' % (t["number"], "Open" if t["open"] else "Closed")) if t else "",
-           lead=shot(x["lead"], r, "lead-shot") if x["lead"] else "", text=markdown(x["text"], x["base"], 2),
+           what=piece_what(x, r), lead=piece_lead(x, r), text=markdown(x["text"], x["base"], 2),
            shots="".join(shot(s, r) for s in x["shots"]),
            facts="".join("<tr><td>%s</td><td>%s</td></tr>" % (k, v) for k, v in facts), talk=talk)
     page("work/%s/" % x["slug"], x["title"], "A piece of work in Project Moses: %s. Look at it, vote on it and comment." % x["title"], body,
@@ -2034,9 +2125,10 @@ def build_work(work, people, jobs, pieces, threads_read):
            guide="The full guide is %s. The rules are in <a href=\"../community/constitution/\">the constitution</a>, article 7." % repo_link("CONTRIBUTING.md", "CONTRIBUTING.md"))
     page("work/", "Work", "The work done on Project Moses so far, to look at, vote on and comment on, and every change sent to it. %d waiting." % waiting, body,
          {"read_from_github": work["from_github"], "waiting": waiting,
-          "pieces": [{k: x[k] for k in ("slug", "kind", "title", "of", "date", "by", "job", "change", "summary", "votes", "citizens")}
+          "pieces": [{k: x[k] for k in ("slug", "kind", "title", "of", "date", "by", "job", "change", "summary", "current", "votes", "citizens")}
                      | {"lead": x["lead"]["src"] if x["lead"] else None, "page": "/work/%s/" % x["slug"], "comments": len(x["comments"]),
-                        "thread": x["thread"]["number"] if x["thread"] else None} for x in pieces],
+                        "thread": x["thread"]["number"] if x["thread"] else None, "status": piece_status(x),
+                        "question": dict(zip(("ask", "for", "against"), vote_question(x)))} for x in pieces],
           "pull_requests": work["pulls"], "commits": work["commits"]})
     for x in pieces:
         build_piece(x, people)
