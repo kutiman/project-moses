@@ -1,6 +1,6 @@
 # Project Moses: the plan
 
-A living document. We add to it as we work through each problem. Last updated 2026-12-11.
+A living document. We add to it as we work through each problem. Last updated 2026-12-12.
 
 Every item carries one of three marks:
 
@@ -26,28 +26,28 @@ The game is not tied to Moses. His story is one the world can hold, not the fram
 | Platform base | Public GitHub (pull requests, automatic builds, releases) plus our own thin layer | Decided |
 | Source | An open world in ancient Egypt, not tied to Moses: his story is one the world can hold. This replaces "based on the story of Moses", which replaced "faithful to the Book of Exodus". See [decision record 22](decisions/0022-an-open-world-in-ancient-egypt.md) and [decision record 9](decisions/0009-the-story-serves-the-game.md) | Decided |
 | What comes first | A world that is beautiful to look at. The tone of the game, its text and its script come later | Decided |
-| How the world gets made | A picture first, then the place in grey, then its parts, then the same picture in the engine. Nano Banana 3 for pictures and Meshy for models are the tools on trial. See [decision record 10](decisions/0010-pictures-first.md) | Proposed; the tools to try are the director's |
+| How the world gets made | Pictures for the look, the real ground for the map ([decision record 23](decisions/0023-a-room-for-concept-art.md)); then the place in grey at true size, then its light, then its parts, judged beside the pictures for the look. This replaces "a picture first, then the place in grey, then its parts, then the same picture in the engine" ([decision record 24](decisions/0024-moses-in-the-streets-below-giza.md)). Nano Banana 3 for pictures and Meshy for models are the tools on trial. See [decision record 10](decisions/0010-pictures-first.md) | Proposed; the tools to try are the director's |
 | Who is played | Open again. Decision record 13 had Moses, with others at times; since [decision record 22](decisions/0022-an-open-world-in-ancient-egypt.md) the game need not be built on him. [Job 22](jobs/0022-the-stories-of-an-open-egypt.md) lays out the options | Open |
 | Look | Painterly realism: real proportions and light, surfaces simplified and colour pushed like a painting, as in the key picture. Photoreal stays open for later. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided for now |
-| First milestone | A walkable vista: the Nile valley of the key picture, built in the engine, walked as Moses, with no quests. A download for Windows, Mac and Linux. See [decision record 14](decisions/0014-the-first-milestone-and-what-stands-around-it.md) | Decided |
+| First milestone | Moses walking through the streets of a town below Giza, the pyramids behind it, at true scale, with no quests. A download for Windows, Mac and Linux. This replaces the walkable vista from the rock of the key picture. See [decision record 24](decisions/0024-moses-in-the-streets-below-giza.md) and [decision record 14](decisions/0014-the-first-milestone-and-what-stands-around-it.md) | Decided |
 | How Moses is shown | A full character with a face. See decision record 14 | Decided |
 | Reverence | No rules of reverence: full creative liberty. See decision record 14 | Decided |
 | Name | "Project Moses" stays as the project's name; the game gets its own title later. See decision record 14 | Decided |
 | Egypt's look | Grounded, heightened: real Egyptian architecture, clothing and objects, pushed in scale and splendour. See [decision record 15](decisions/0015-one-answer-in-every-subject.md) | Decided |
 | Work made with AI tools | Welcome, on two conditions: say which tool made it, and the tool's terms let it be shared under the project's licence. See decision record 15 | Decided |
 | Art Director | The creative director holds the office, for now. See decision record 15 | Decided for now |
-| The vista | Always first light; about 2 km from the rock to the pyramid; a cinematic camera and grounded movement; an orchestra with old instruments. See decision record 15 | Decided |
+| The streets | First light, the sun rising behind the town and lighting the pyramids' east faces; a cinematic camera and grounded movement; an orchestra with old instruments ([decision record 15](decisions/0015-one-answer-in-every-subject.md), as the vista had). What can be walked: the town and the road west out of it to the desert's edge; the season after the flood. See [decision record 24](decisions/0024-moses-in-the-streets-below-giza.md) | First light decided; what is walked and the season proposed |
 | Code | GDScript, for now. Everything that is not code is kept in formats any engine reads, so the engine can change if the experience needs it (proposed). See decision record 15 | Decided for now |
 | Accepting work | Automatic checks, then Claude's review with a picture of before and after, then the creative director. See decision record 15 | Decided |
 | Large files | Git LFS on GitHub, for now. Job 10 tells where they should move, if they should. See decision record 15 | Decided for now |
 | Builds | Each build is a GitHub release and is published on itch.io. Steam waits for a real game. See decision record 15 | Decided |
-| Telling the public | Quiet now, loud at the vista. See decision record 15 | Decided |
+| Telling the public | Quiet now, loud at the first milestone (the vista, until decision record 24). See decision record 15 | Decided |
 | Languages | English first, with every piece of text in translation files from the start. See decision record 15 | Decided |
-| Building the vista | Claude builds it while the doors are closed, land and light first, in Godot; the same place is raised in Unreal once it can be walked, to compare. Moses is the returning shepherd; the valley lives at a distance; it runs at 1080p and 60 frames a second on a mid-range computer of the last five years. See [decision record 16](decisions/0016-building-the-vista.md) | Decided |
+| Building the first milestone | Claude builds it while the doors are closed, land and light first, in Godot; the same place is raised in Unreal once it can be walked, to compare. Moses is the returning shepherd; the life of the town is close, within reach ("the valley lives at a distance" was for the vista; [decision record 24](decisions/0024-moses-in-the-streets-below-giza.md)); it runs at 1080p and 60 frames a second on a mid-range computer of the last five years. See [decision record 16](decisions/0016-building-the-vista.md) | Decided |
 | Choosing | In a choosing room on the Hub, versions side by side ([job 17](jobs/0017-the-choosing-room.md)). See decision record 16 | Decided; not built |
 | Builds and music | A "latest" build on every merge, named releases at milestones ([job 18](jobs/0018-a-build-for-every-merge.md)). Mac builds signed, Windows not yet. Music sketched with AI tools first, a composer later. See decision record 16 | Decided |
-| First world | Egypt: the Nile valley and a finished great pyramid, made to match the key picture, take A, First light. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided; the finished pyramid is for now |
-| When the world is set | Open. Ancient Egypt lasted three thousand years, and Moses' story no longer fixes the time. [Job 23](jobs/0023-which-ancient-egypt.md) finds out what each time would give the world. See [decision record 22](decisions/0022-an-open-world-in-ancient-egypt.md) | Open |
+| First world | Egypt: a town in the valley below the pyramids of Giza, at their true places and sizes, cased and finished as they stood in the New Kingdom. Take A sets its look, not its map. This replaces "the Nile valley and a finished great pyramid, made to match the key picture". See [decision record 24](decisions/0024-moses-in-the-streets-below-giza.md) and [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided |
+| When the world is set | The New Kingdom, in the time of Ramesses II, about 1250 BC, as [job 23](jobs/0023-which-ancient-egypt.md)'s report recommended. The great pyramids are 1,200 years old and still cased. See [decision record 24](decisions/0024-moses-in-the-streets-below-giza.md) | Decided |
 | Engine | Godot 4, for now. It is the main channel; Unity and Unreal stay open as parallel channels. See [decision record 1](decisions/0001-game-engine.md) | Decided |
 | Credit | Recognition and status only; not money, not transferable | Proposed |
 | Seed chapter | Chapter 4, The Burning Bush. A first slice is playable from source. See [decision record 3](decisions/0003-the-seed-chapter.md) | Proposed |
@@ -88,27 +88,35 @@ This list was written as the game's chapters, when the game was to follow the te
 
 ### Making the world (Proposed)
 
-The creative director named two tools to try, Nano Banana 3 for pictures and Meshy for 3D models, asked for the making of the world to be broken into jobs, and asked for one picture first: Moses standing and looking at the pyramid, epic. The order below and the jobs are proposed in [decision record 10](decisions/0010-pictures-first.md).
+The first milestone is Moses walking through the streets of a town below Giza, with the pyramids behind it, at true scale ([decision record 24](decisions/0024-moses-in-the-streets-below-giza.md)). The creative director's words:
 
-The first place is the one in that picture: a high ledge of red rock, the plain below it, the river, a city and the pyramid. Its working name is the pyramid plain.
+> My goal is to have a walkable scene, in real scale, of moses going though the streets of egypt with the pyramids in its background.
+
+The order below and the jobs are proposed in decision record 24. The map comes from the real ground; the look comes from the concept art ([decision record 23](decisions/0023-a-room-for-concept-art.md)).
 
 | Step | What | Job | Waits for |
 |---|---|---|---|
-| 1 | A key picture of the place. Takes are made; the director chooses one | [6](jobs/0006-the-key-picture-moses-before-the-pyramid.md) | Nothing. Two takes exist |
-| 2 | The look bible: the colours, light and scale of the chosen picture, written down | [8](jobs/0008-the-look-bible-first-pages.md) | A picture chosen |
-| 3 | A list of everything the place holds. Each line becomes a job | [7](jobs/0007-what-the-first-place-holds.md) | A picture chosen |
-| 4 | The place in grey, at its true size in the engine | [11](jobs/0011-the-pyramid-plain-in-grey.md) | A picture chosen |
-| 5 | The sky, the sun and the haze, on the grey place | [12](jobs/0012-the-sky-the-sun-and-the-haze-of-egypt.md) | Step 4 |
-| 6 | The surfaces: sand, red rock, white stone | [13](jobs/0013-sand-rock-and-white-stone.md) | Step 2 |
-| 7 | The figure of Moses, seen from behind | [14](jobs/0014-a-figure-of-moses-seen-from-behind.md) | The two trials below |
-| 8 | The key picture, in the engine, beside the picture it was built towards | [15](jobs/0015-the-picture-in-the-engine.md) | Steps 4 to 7 |
+| 1 | The real ground: the monuments, the plateau, the valley, where the town can stand | [25](jobs/0025-the-real-ground-below-giza.md) | Nothing |
+| 2 | What a New Kingdom town looks like, with the sizes to build to | [26](jobs/0026-a-new-kingdom-town-street-by-street.md) | Nothing |
+| 3 | A picture of the street, for the look | [28](jobs/0028-a-picture-of-the-street-below-giza.md) | Nothing |
+| 4 | The town's plan, and everything the street holds | [27](jobs/0027-the-towns-plan-and-everything-the-street-holds.md) | Steps 1 and 2 |
+| 5 | The town in grey, at true size | [29](jobs/0029-the-town-below-giza-in-grey.md) | Step 1; step 4 for the town |
+| 6 | First light over the town | [30](jobs/0030-first-light-over-the-town.md) | Step 5 |
+| 7 | The camera and the steps | [36](jobs/0036-walking-him-through-the-streets.md) | Step 5 |
+| 8 | The surfaces: mud brick, plaster, earth, limestone | [13](jobs/0013-sand-rock-and-white-stone.md) | Step 2 |
+| 9 | The figure of Moses, walking | [14](jobs/0014-a-figure-of-moses-seen-from-behind.md) | Under way |
+| 10 | The houses, as a kit | [31](jobs/0031-a-kit-of-mud-brick-houses.md) | Step 2 |
+| 11 | The things of the street | [32](jobs/0032-the-things-of-the-street.md) | Step 2 |
+| 12 | The pyramids and the Sphinx, in the time of Ramesses | [33](jobs/0033-the-pyramids-and-the-sphinx-in-the-time-of-ramesses.md) | Step 1 |
+| 13 | The people of the town | [34](jobs/0034-the-people-of-the-town.md) | Step 2 |
+| 14 | The animals of the street | [35](jobs/0035-the-animals-of-the-street.md) | [Job 9](jobs/0009-the-goat-from-a-picture-to-the-game.md)'s pattern |
+| 15 | Everything put together, walkable, and the first named release | [37](jobs/0037-the-streets-below-giza-walkable.md) | All of the above, and [job 18](jobs/0018-a-build-for-every-merge.md) |
 
-Two trials run beside these, and can start at once:
+Two trials from before still run beside these: the goat, one model brought into the game ([job 9](jobs/0009-the-goat-from-a-picture-to-the-game.md)), and the budget for a model, now answered ([job 10](jobs/0010-how-heavy-may-a-model-be.md)).
 
-- **The goat.** One model made in Meshy, brought into the game at a weight the game can carry: [job 9](jobs/0009-the-goat-from-a-picture-to-the-game.md). It becomes the pattern for every later model.
-- **The budget.** How heavy a model may be, and where large files live: [job 10](jobs/0010-how-heavy-may-a-model-be.md).
+**Before:** the first place was the pyramid plain, the view of take A from a rock, laid out by tracing the painting, with a pyramid of 230 metres and the painting laid onto the far land ([jobs 7, 11 and 12](game/places/pyramid_plain/README.md)). It stays in the game as a study. The jobs that served only that place, [15](jobs/0015-the-picture-in-the-engine.md), [19](jobs/0019-take-a-wider-on-every-side.md) and [20](jobs/0020-the-sky-all-round-from-take-a.md), are withdrawn.
 
-**Open:** which picture is the key picture; whether the pyramid in it is finished or still being built; whether Egypt is the first world to be made beautiful, which the picture points to and the director has not said in so many words.
+**Open:** which spot below Giza the town stands on (job 25 names two or three); whether the pyramids' tips are gilded, as take A paints them; the sound of the streets.
 
 ### Reverence (Decided)
 

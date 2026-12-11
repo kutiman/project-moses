@@ -19,7 +19,7 @@ One picture that the whole first world is built towards. The creative director a
 
 > a rendering of moses standing and looking at the pyramid in the background. it should be epic
 
-Every later job in the making of the world points back to this picture: the place, the light, the sky, the figure, the scale. It is a picture first. The same view inside the game comes last, in [job 15](0015-the-picture-in-the-engine.md).
+The picture sets the look the world is built towards: the light, the sky, the colour, the figure, the mood. Since [decision record 23](../decisions/0023-a-room-for-concept-art.md) it does not set the map: where things stand and how big they are comes from the real ground. Since [decision record 24](../decisions/0024-moses-in-the-streets-below-giza.md) the first place built is a town below Giza at true scale, and take A's look still leads it. Until 2026-12-12 this said the picture also set the place and the scale, and that the same view would be built in the game ([job 15](0015-the-picture-in-the-engine.md), now withdrawn).
 
 ## Two takes exist
 
@@ -43,7 +43,7 @@ Both were drawn by Nano Banana 3 from a written brief, on 2026-12-11. Take A now
 
 ## A choice inside the picture
 
-The great pyramids were more than a thousand years old in the age the story is usually set in. The game is free with the story ([decision record 9](../decisions/0009-the-story-serves-the-game.md)), so the pyramid can be old and finished, or still going up. A pyramid that is being built gives the player something to do there, which the director named as a possibility. Takes of both kinds are wanted.
+The great pyramids were more than a thousand years old in the age the story is usually set in. Since [decision record 24](../decisions/0024-moses-in-the-streets-below-giza.md) the world is set in that age, the New Kingdom, so new takes show the pyramids finished and old. Take B, the pyramid going up, stays as it was made. Until 2026-12-12 takes of both kinds were wanted.
 
 ## It is done when
 

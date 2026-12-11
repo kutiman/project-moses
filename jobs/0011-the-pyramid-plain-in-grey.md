@@ -12,6 +12,8 @@ posted_by: Claude, for the creative director
 ---
 # The pyramid plain in grey
 
+**Set aside on 2026-12-12.** Since [decision record 24](../decisions/0024-moses-in-the-streets-below-giza.md) the first milestone is a town below Giza at true scale, not the pyramid plain. The place this job built stays in the game, and can still be walked, as a study. The town is built in grey by [job 29](0029-the-town-below-giza-in-grey.md).
+
 ## The goal
 
 Before anything is made beautiful, find out whether the place works at its true size. Build the place of the key picture ([job 6](0006-the-key-picture-moses-before-the-pyramid.md)) out of plain grey shapes, with no textures at all, and stand in it.

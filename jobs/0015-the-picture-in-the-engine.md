@@ -6,11 +6,13 @@ subject: World and Level Design / Set dressing and environmental storytelling; A
 size: Large
 files: game/places/pyramid_plain/
 depends: Jobs 11 to 14, and the things listed by job 7
-state: open
+state: withdrawn
 posted: 2026-12-11
 posted_by: Claude, for the creative director
 ---
 # The key picture, in the engine
+
+**Withdrawn on 2026-12-12.** This job builds the view of take A in the engine, beside the painting. Since [decision record 23](../decisions/0023-a-room-for-concept-art.md) concept art sets the look and not the layout, and since [decision record 24](../decisions/0024-moses-in-the-streets-below-giza.md) the first milestone is Moses walking through the streets of a town below Giza, at true scale. [Job 37](0037-the-streets-below-giza-walkable.md) takes its place. The job is kept here as it was written.
 
 ## The goal
 

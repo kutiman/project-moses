@@ -13,6 +13,8 @@ posted_by: Claude, for the creative director
 ---
 # The sky, the sun and the haze of Egypt
 
+**Set aside on 2026-12-12.** Since [decision record 24](../decisions/0024-moses-in-the-streets-below-giza.md) the first milestone is a town below Giza at true scale, not the pyramid plain. The light this job made stays with the pyramid plain, and is the starting point for the town's light, [job 30](0030-first-light-over-the-town.md).
+
 ## The goal
 
 Most of what makes the key picture epic is not a thing. It is light: a low sun, long shadows, dust in the air, a far shore that fades. This job gives the grey place ([job 11](0011-the-pyramid-plain-in-grey.md)) that light, while it is still grey.

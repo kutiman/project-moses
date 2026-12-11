@@ -6,12 +6,14 @@ subject: Art / Concept art; World and Level Design / Lighting and time of day
 size: Medium
 files: art/key-pictures/
 depends: Job 6, the key picture; job 19 helps
-state: open
+state: withdrawn
 repeat: yes
 posted: 2026-12-11
 posted_by: Claude, for the creative director
 ---
 # The sky all round, from take A
+
+**Withdrawn on 2026-12-12.** This job paints take A's sky all round, for the painting laid onto the land. Since [decision record 24](../decisions/0024-moses-in-the-streets-below-giza.md) no painting is laid onto the land, and the sky of the new place is made in the engine ([job 30](0030-first-light-over-the-town.md)). The job is kept here as it was written.
 
 ## The goal
 
