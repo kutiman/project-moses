@@ -33,6 +33,9 @@ const P_APEX := Vector2(1830, 232)         # the tip of the capstone
 const P_BASE := Vector2(1808, 652)         # the middle of the pyramid's base
 const P_SUN := Vector2(2160, 510)
 const P_MOSES := Vector2(690, 1175)        # his feet
+# The pyramid's base corners as the picture shows them: left, front, right.
+const P_CORNERS := [Vector2(1395, 658), Vector2(2000, 677), Vector2(2220, 646)]
+const CAPSTONE := 0.22                     # the gilded top, as a share of the height
 
 # The river, from far upstream (left) to where it leaves the picture (right),
 # with its width in metres at each point.
@@ -68,13 +71,25 @@ const AMBIENT := 1.4
 const EXPOSURE := 1.0
 const SKY_ENERGY := 0.55
 
+# The matte (painted far, built near): take A laid onto the land from the
+# picture's eye, beyond PAINT_FROM metres. See shaders/matte.gdshader.
+const PLATE := "res://assets/matte/take-a.jpg"
+const PAINT_FROM := 150.0
+const PAINT_FULL := 260.0
+const HEIGHTS_SIZE := 1024
+
 var pyramid_h := 230.0
+var matte := true                          # false: the grey place of job 11, in the light of job 12
+var plate: Texture2D
+var heights_tex: ImageTexture
 
 var eye := Vector3(0.0, LEDGE + EYE, 0.0)
 var river: Array[Vector2] = []
 var river_w: Array[float] = []
 var pyramid_at := Vector2.ZERO
 var pyramid_side := 0.0
+var pyramid_turn := 0.0                    # radians about the vertical
+var pyramid_fit_px := 0.0                  # how far the fitted pyramid misses the picture's, in pixels
 var plateau_h := 0.0
 var moses_at := Vector2.ZERO
 var ford := Vector2.ZERO
@@ -100,6 +115,102 @@ func ray(px: Vector2) -> Vector3:
 	## The direction from the eye through a pixel of the key picture.
 	var d := Vector3((px.x - PIC.x * 0.5) / FOCAL, (PIC.y * 0.5 - px.y) / FOCAL, -1.0)
 	return Basis(Vector3.RIGHT, deg_to_rad(PITCH)) * d
+
+
+func to_pixel(p: Vector3) -> Vector2:
+	## Where a point falls in the key picture.
+	var q := key_basis().inverse() * (p - eye)
+	return Vector2(PIC.x * 0.5 + FOCAL * q.x / -q.z, PIC.y * 0.5 - FOCAL * q.y / -q.z)
+
+
+func _pyramid_error(v: PackedFloat64Array) -> float:
+	## How far a pyramid at (x, z, base height, side, turn) falls from the
+	## picture's, in pixels squared, with its height held.
+	var c := Vector3(v[0], v[2], v[1])
+	var b := Basis(Vector3.UP, v[4])
+	var pts: Array[Vector2] = []
+	for k in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		pts.append(to_pixel(c + b * Vector3(k.x * v[3] * 0.5, 0.0, k.y * v[3] * 0.5)))
+	var left := pts[0]
+	var right := pts[0]
+	var front := pts[0]
+	for q in pts:
+		if q.x < left.x: left = q
+		if q.x > right.x: right = q
+		if q.y > front.y: front = q
+	var e := to_pixel(c + Vector3(0.0, pyramid_h, 0.0)).distance_squared_to(P_APEX)
+	e += left.distance_squared_to(P_CORNERS[0]) + front.distance_squared_to(P_CORNERS[1]) + right.distance_squared_to(P_CORNERS[2])
+	return e
+
+
+func _fit_pyramid() -> void:
+	## Moves, sizes and turns the pyramid until its tip and corners fall where
+	## the picture has them (Nelder-Mead; the height stays as chosen).
+	var x0 := PackedFloat64Array([pyramid_at.x, pyramid_at.y, plateau_h, pyramid_side, pyramid_turn])
+	var steps := [40.0, 40.0, 5.0, 20.0, 0.1]
+	var simplex: Array[PackedFloat64Array] = [x0]
+	for i in 5:
+		var v := x0.duplicate()
+		v[i] += steps[i]
+		simplex.append(v)
+	var f: Array[float] = []
+	for v in simplex:
+		f.append(_pyramid_error(v))
+	for it in 3000:
+		var order := range(6)
+		order.sort_custom(func(a, b): return f[a] < f[b])
+		var s2: Array[PackedFloat64Array] = []
+		var f2: Array[float] = []
+		for i in order:
+			s2.append(simplex[i])
+			f2.append(f[i])
+		simplex = s2
+		f = f2
+		var mid := PackedFloat64Array([0, 0, 0, 0, 0])
+		for i in 5:
+			for k in 5:
+				mid[k] += simplex[i][k] / 5.0
+		var worst := simplex[5]
+		var refl := PackedFloat64Array([0, 0, 0, 0, 0])
+		for k in 5:
+			refl[k] = mid[k] + (mid[k] - worst[k])
+		var fr := _pyramid_error(refl)
+		if fr < f[0]:
+			var exp := PackedFloat64Array([0, 0, 0, 0, 0])
+			for k in 5:
+				exp[k] = mid[k] + 2.0 * (mid[k] - worst[k])
+			var fe := _pyramid_error(exp)
+			if fe < fr:
+				simplex[5] = exp
+				f[5] = fe
+			else:
+				simplex[5] = refl
+				f[5] = fr
+		elif fr < f[4]:
+			simplex[5] = refl
+			f[5] = fr
+		else:
+			var con := PackedFloat64Array([0, 0, 0, 0, 0])
+			for k in 5:
+				con[k] = mid[k] + 0.5 * (worst[k] - mid[k])
+			var fc := _pyramid_error(con)
+			if fc < f[5]:
+				simplex[5] = con
+				f[5] = fc
+			else:
+				for i in range(1, 6):
+					for k in 5:
+						simplex[i][k] = simplex[0][k] + 0.5 * (simplex[i][k] - simplex[0][k])
+					f[i] = _pyramid_error(simplex[i])
+	var best := simplex[0]
+	for i in 6:
+		if f[i] < _pyramid_error(best):
+			best = simplex[i]
+	pyramid_at = Vector2(best[0], best[1])
+	plateau_h = best[2]
+	pyramid_side = best[3]
+	pyramid_turn = best[4]
+	pyramid_fit_px = sqrt(_pyramid_error(best) / 4.0)
 
 
 func on_ground(px: Vector2, ground_y: float = 0.0) -> Vector2:
@@ -128,6 +239,9 @@ func _lay_out() -> void:
 	pyramid_at = Vector2(eye.x, eye.z) + flat * dist
 	plateau_h = eye.y + slope_b * dist
 	pyramid_side = pyramid_h / GIZA_RATIO
+	var to_eye := Vector2(eye.x, eye.z) - pyramid_at
+	pyramid_turn = atan2(to_eye.x, to_eye.y) + deg_to_rad(15.0)
+	_fit_pyramid()
 
 	for p: Array in P_RIVER:
 		river.append(on_ground(p[0], 0.0))
@@ -245,6 +359,63 @@ func ground_height(x: float, z: float) -> float:
 
 # ---------------------------------------------------------------- building
 
+func key_basis() -> Basis:
+	return Basis(Vector3.RIGHT, deg_to_rad(PITCH))
+
+
+func painted(p: Vector2) -> bool:
+	## Whether a point on the ground is shown by the painting, not built.
+	return matte and p.distance_to(Vector2(eye.x, eye.z)) > PAINT_FROM
+
+
+func surface(base: Color) -> Material:
+	## A material for the land and the pyramid: the painting where it is
+	## painted, the base colour where it is built.
+	if not matte:
+		return grey(base.r)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/matte.gdshader")
+	m.set_shader_parameter("plate", plate)
+	m.set_shader_parameter("heights", heights_tex)
+	m.set_shader_parameter("heights_half", TERRAIN_HALF)
+	m.set_shader_parameter("eye", eye)
+	m.set_shader_parameter("key_inv", key_basis().inverse())
+	m.set_shader_parameter("focal", FOCAL)
+	m.set_shader_parameter("plate_size", PIC)
+	m.set_shader_parameter("paint_from", PAINT_FROM)
+	m.set_shader_parameter("paint_full", PAINT_FULL)
+	m.set_shader_parameter("base_color", base)
+	m.set_shader_parameter("exposure", EXPOSURE)
+	m.set_shader_parameter("white", 6.0)
+	m.set_shader_parameter("pyr_base", Vector3(pyramid_at.x, plateau_h, pyramid_at.y))
+	m.set_shader_parameter("pyr_inv", Basis(Vector3.UP, pyramid_turn).inverse())
+	m.set_shader_parameter("pyr_half", pyramid_side * 0.5)
+	m.set_shader_parameter("pyr_h", pyramid_h)
+	m.set_shader_parameter("debug", int(OS.get_environment("MATTE_DEBUG")) if OS.get_environment("MATTE_DEBUG") != "" else 0)
+	return m
+
+
+func pyramid_height(p: Vector2) -> float:
+	## The height of the pyramid's faces above the ground at a point, or 0.
+	var local := Basis(Vector3.UP, pyramid_turn).inverse() * Vector3(p.x - pyramid_at.x, 0.0, p.y - pyramid_at.y)
+	var r := maxf(absf(local.x), absf(local.z)) / (pyramid_side * 0.5)
+	return pyramid_h * maxf(1.0 - r, 0.0) if r < 1.0 else 0.0
+
+
+func _bake_heights() -> void:
+	## The land as a height map, for the matte to tell what the eye can see.
+	## The pyramid is left out: the matte tests it as a shape.
+	var n := HEIGHTS_SIZE
+	var img := Image.create(n, n, false, Image.FORMAT_RF)
+	for j in n:
+		var z := (float(j) + 0.5) / n * 2.0 * TERRAIN_HALF - TERRAIN_HALF
+		for i in n:
+			var x := (float(i) + 0.5) / n * 2.0 * TERRAIN_HALF - TERRAIN_HALF
+			var h := ground_height(x, z)
+			img.set_pixel(i, j, Color(h, 0, 0))
+	heights_tex = ImageTexture.create_from_image(img)
+
+
 func grey(v: float, rough: float = 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(v, v, v)
@@ -255,6 +426,10 @@ func grey(v: float, rough: float = 1.0) -> StandardMaterial3D:
 func build() -> void:
 	_lay_out()
 	_build_terrain()
+	if matte:
+		plate = load(PLATE)
+		_bake_heights()
+		($Land as MeshInstance3D).material_override = surface(Color(0.5, 0.5, 0.5))
 	_build_water()
 	_build_pyramid()
 	_build_towns()
@@ -312,22 +487,23 @@ func _build_water() -> void:
 	var water := grey(0.75, 0.16)
 	water.metallic = 0.85
 	water.metallic_specular = 1.0
-	mi.material_override = water
+	mi.material_override = surface(Color(0.3, 0.3, 0.3)) if matte else water
 	add_child(mi)
 
 
 func _build_pyramid() -> void:
 	# Four faces and a capstone, turned so that two faces show, as in the picture.
-	var cap := 0.07
+	var cap := CAPSTONE
 	var body := _pyramid_mesh(pyramid_side, pyramid_h, 0.0, 1.0 - cap)
 	var top := _pyramid_mesh(pyramid_side, pyramid_h, 1.0 - cap, 1.0)
 	var node := Node3D.new()
 	node.name = "Pyramid"
 	node.position = Vector3(pyramid_at.x, plateau_h, pyramid_at.y)
-	var to_eye := Vector2(eye.x, eye.z) - pyramid_at
-	node.rotation.y = atan2(to_eye.x, to_eye.y) + deg_to_rad(15.0)
+	node.rotation.y = pyramid_turn
 	add_child(node)
-	for pair in [[body, grey(0.78)], [top, grey(0.95, 0.4)]]:
+	for pair in [[body, surface(Color(0.78, 0.78, 0.78))], [top, surface(Color(0.95, 0.95, 0.95))]]:
+		if pair[1] is ShaderMaterial:
+			pair[1].set_shader_parameter("march", false)
 		var mi := MeshInstance3D.new()
 		mi.mesh = pair[0]
 		mi.material_override = pair[1]
@@ -338,6 +514,7 @@ func _build_pyramid() -> void:
 	bm.size = Vector3(pyramid_side * 0.06, pyramid_h * 0.035, 3.0)
 	door.mesh = bm
 	door.material_override = grey(0.12)
+	door.visible = not matte
 	door.position = Vector3(0.0, pyramid_h * 0.0175, pyramid_side * 0.5 - 1.0)
 	node.add_child(door)
 
@@ -345,6 +522,7 @@ func _build_pyramid() -> void:
 func _pyramid_mesh(base: float, h: float, from: float, to: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)                 # flat faces: the edges stay sharp
 	var c := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
 	for k in 4:
 		var a: Vector2 = c[k] * base * 0.5
@@ -353,7 +531,7 @@ func _pyramid_mesh(base: float, h: float, from: float, to: float) -> ArrayMesh:
 		var b0 := Vector3(b.x * (1.0 - from), h * from, b.y * (1.0 - from))
 		var a1 := Vector3(a.x * (1.0 - to), h * to, a.y * (1.0 - to))
 		var b1 := Vector3(b.x * (1.0 - to), h * to, b.y * (1.0 - to))
-		for v in [a0, a1, b0, b0, a1, b1]:
+		for v in [a0, b0, a1, b0, b1, a1]:
 			st.add_vertex(v)
 	st.generate_normals()
 	return st.commit()
@@ -385,7 +563,8 @@ func _scatter_boxes(outline: Array, count: int, near_m: Vector2, tall_m: Vector2
 		var d := rng.randf_range(near_m.x, near_m.y)
 		var t := rng.randf_range(tall_m.x, tall_m.y)
 		var basis := Basis(Vector3.UP, rng.randf() * 0.25).scaled(Vector3(w, t, d))
-		out.append(Transform3D(basis, Vector3(p.x, g + t * 0.5 - 0.3, p.y)))
+		if not painted(p):
+			out.append(Transform3D(basis, Vector3(p.x, g + t * 0.5 - 0.3, p.y)))
 	return out
 
 
@@ -458,7 +637,8 @@ func _build_palms() -> void:
 				var s := rng.randf_range(0.8, 1.25)
 				var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s))
 				basis = Basis(Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)).normalized(), rng.randf_range(0.0, 0.12)) * basis
-				xforms.append(Transform3D(basis, Vector3(p.x, g - 0.2, p.y)))
+				if not painted(p):
+					xforms.append(Transform3D(basis, Vector3(p.x, g - 0.2, p.y)))
 	_multimesh(palm, xforms, grey(0.42), "Palms")
 
 
@@ -481,7 +661,8 @@ func _build_boats() -> void:
 	rng.seed = 5
 	for px: Vector2 in P_BOATS:
 		var p := on_ground(px, WATER_Y)
-		xforms.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(p.x, WATER_Y, p.y)))
+		if not painted(p):
+			xforms.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(p.x, WATER_Y, p.y)))
 	_multimesh(boat, xforms, grey(0.55), "Boats")
 
 
@@ -503,6 +684,14 @@ func _build_environment() -> void:
 	sky_mat.set_shader_parameter("sun_dir", sun_dir)
 	sky_mat.set_shader_parameter("cloud_noise", noise_tex)
 	sky_mat.set_shader_parameter("energy", SKY_ENERGY)
+	if matte:
+		sky_mat.set_shader_parameter("plate", plate)
+		sky_mat.set_shader_parameter("plate_on", 1.0)
+		sky_mat.set_shader_parameter("key_inv", key_basis().inverse())
+		sky_mat.set_shader_parameter("focal", FOCAL)
+		sky_mat.set_shader_parameter("plate_size", PIC)
+		sky_mat.set_shader_parameter("plate_exposure", EXPOSURE)
+		sky_mat.set_shader_parameter("plate_white", 6.0)
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_256
@@ -622,7 +811,7 @@ func report() -> String:
 	for i in route.size() - 1:
 		walk += route[i].distance_to(route[i + 1])
 	var lines := [
-		"pyramid: %.0f m high, %.0f m along each side" % [pyramid_h, pyramid_side],
+		"pyramid: %.0f m high, %.0f m along each side, turned %.0f degrees, missing the picture by %.1f pixels" % [pyramid_h, pyramid_side, rad_to_deg(pyramid_turn), pyramid_fit_px],
 		"pyramid: its middle %.0f m from the eye, on a plateau %.0f m above the river plain" % [pyramid_at.length(), plateau_h],
 		"the eye: %.1f m above the rock, the rock %.0f m above the river plain" % [EYE, LEDGE],
 		"Moses: %.1f m in front of the eye" % moses_at.length(),

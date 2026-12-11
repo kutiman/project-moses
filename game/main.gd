@@ -21,6 +21,7 @@ var route_test := false
 var place_name := ""
 var view := false
 var cost := false
+var no_matte := false
 var pyramid_h := 0.0
 
 
@@ -36,6 +37,8 @@ func _ready() -> void:
 			view = true
 		elif a == "--cost":
 			cost = true
+		elif a == "--no-matte":
+			no_matte = true
 		elif a.begins_with("--pyramid="):
 			pyramid_h = a.substr(10).to_float()
 		elif a == "--canon-test":
@@ -70,6 +73,8 @@ func _load_place() -> void:
 	place.name = place_name
 	if pyramid_h > 0.0:
 		place.pyramid_h = pyramid_h
+	if no_matte:
+		place.matte = false
 	add_child(place)
 	place.build()
 	print(place.report())

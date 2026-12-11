@@ -1,5 +1,7 @@
 shader_type sky;
 
+#include "res://shaders/painted.gdshaderinc"
+
 // First light: the sun a hand's breadth above the horizon, as in take A.
 // A night-blue sky still overhead with its last stars, lavender lower down,
 // a band of dusty mauve along the horizon, and around the sun a cream and gold
@@ -23,6 +25,17 @@ uniform vec3 belt_color : source_color = vec3(0.62, 0.45, 0.50);
 uniform vec3 earth_shadow_color : source_color = vec3(0.24, 0.26, 0.38);
 uniform vec3 ground_color : source_color = vec3(0.30, 0.24, 0.22);
 uniform sampler2D cloud_noise : repeat_enable, filter_linear_mipmap;
+
+// The painted sky: within the key picture's frame, the picture itself
+// (see matte.gdshader), fading into this sky at the frame's edges.
+uniform sampler2D plate : source_color, filter_linear_mipmap, repeat_disable;
+uniform float plate_on = 0.0;
+uniform mat3 key_inv;
+uniform float focal = 2221.0;
+uniform vec2 plate_size = vec2(2565.0, 1439.0);
+uniform float plate_exposure = 1.0;
+uniform float plate_white = 6.0;
+uniform float plate_fade = 0.012;
 uniform float energy = 1.0;
 uniform float sun_energy = 14.0;
 uniform float glow_energy = 1.0;
@@ -94,5 +107,18 @@ void sky() {
 
 	// Below the horizon: haze over unseen land.
 	col = mix(col, ground_color + glow_color * 0.2 * pow(az, 3.0), smoothstep(0.0, -0.05, h));
-	COLOR = col * energy;
+	col *= energy;
+	if (plate_on > 0.0) {
+		vec3 q = key_inv * d;
+		if (q.z < 0.0) {
+			vec2 uv = vec2(0.5 + focal * q.x / -q.z / plate_size.x, 0.5 - focal * q.y / -q.z / plate_size.y);
+			vec2 edge = min(uv, 1.0 - uv) / plate_fade;
+			float in_frame = clamp(min(edge.x, edge.y), 0.0, 1.0);
+			if (in_frame > 0.0) {
+				vec3 pc = untonemap(textureLod(plate, clamp(uv, 0.0, 1.0), 0.0).rgb, plate_exposure, plate_white);
+				col = mix(col, pc, in_frame * plate_on);
+			}
+		}
+	}
+	COLOR = col;
 }
