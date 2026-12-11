@@ -61,6 +61,13 @@ const TERRAIN_HALF := 7000.0
 const TERRAIN_N := 420
 const WATER_Y := -0.8
 
+# The light (job 12).
+const LIGHT_LIFT := 4.0                    # degrees the light is raised above the sun's disc
+const SUN_ENERGY := 2.2
+const AMBIENT := 1.4
+const EXPOSURE := 1.0
+const SKY_ENERGY := 0.55
+
 var pyramid_h := 230.0
 
 var eye := Vector3(0.0, LEDGE + EYE, 0.0)
@@ -82,6 +89,8 @@ var noise_fine := FastNoiseLite.new()
 var player: Node3D
 var view_cam: Camera3D
 var env: Environment
+var sky_mat: ShaderMaterial
+var parts := {"shadows": true, "haze": true, "dust": true, "glow": true, "ssao": true}
 var sun: DirectionalLight3D
 
 
@@ -298,8 +307,12 @@ func _build_water() -> void:
 	mi.name = "Water"
 	mi.mesh = plane
 	mi.position.y = WATER_Y
-	mi.material_override = grey(0.3, 0.08)
-	mi.material_override.metallic_specular = 0.9
+	# Still grey, but a mirror for the sky: the river is the brightest thing
+	# on the plain in take A, because it carries the sunrise.
+	var water := grey(0.75, 0.16)
+	water.metallic = 0.85
+	water.metallic_specular = 1.0
+	mi.material_override = water
 	add_child(mi)
 
 
@@ -473,40 +486,107 @@ func _build_boats() -> void:
 
 
 func _build_environment() -> void:
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.05, 0.07, 0.17)
-	sky_mat.sky_horizon_color = Color(0.85, 0.55, 0.42)
-	sky_mat.ground_horizon_color = Color(0.45, 0.35, 0.3)
-	sky_mat.ground_bottom_color = Color(0.1, 0.09, 0.09)
-	sky_mat.sun_angle_max = 8.0
+	## The light of take A (job 12): the sun just up, behind the pyramid's
+	## right shoulder, the air full of dust. The land itself stays grey.
+	var noise_tex := NoiseTexture2D.new()
+	noise_tex.width = 1024
+	noise_tex.height = 1024
+	noise_tex.seamless = true
+	noise_tex.generate_mipmaps = true
+	var cn := FastNoiseLite.new()
+	cn.seed = 11
+	cn.frequency = 0.006
+	cn.fractal_octaves = 5
+	noise_tex.noise = cn
+	sky_mat = ShaderMaterial.new()
+	sky_mat.shader = load("res://shaders/first_light_sky.gdshader")
+	sky_mat.set_shader_parameter("sun_dir", sun_dir)
+	sky_mat.set_shader_parameter("cloud_noise", noise_tex)
+	sky_mat.set_shader_parameter("energy", SKY_ENERGY)
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
+
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 1.0
+	env.ambient_light_energy = AMBIENT
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.1
+	env.tonemap_exposure = EXPOSURE
+	env.tonemap_white = 6.0
+
+	# Distance haze: far things take the colour of the sky behind them, warm
+	# towards the sun, mauve away from it.
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.75, 0.62, 0.55)
-	env.fog_density = 0.00012
-	env.fog_sun_scatter = 0.15
-	env.fog_sky_affect = 0.15
-	env.fog_aerial_perspective = 0.4
+	env.fog_light_color = Color(0.52, 0.42, 0.42)
+	env.fog_light_energy = 1.0
+	env.fog_density = 0.00015
+	env.fog_sun_scatter = 0.07
+	env.fog_aerial_perspective = 0.65
+	env.fog_sky_affect = 0.0
+	env.fog_height = 40.0
+	env.fog_height_density = 0.004
+
+	# Dust in the near air, lit by the sun, which the pyramid and the rock
+	# cut into shafts.
+	env.volumetric_fog_density = 0.0003
+	env.volumetric_fog_albedo = Color(0.95, 0.82, 0.68)
+	env.volumetric_fog_anisotropy = 0.5
+	env.volumetric_fog_length = 900.0
+	env.volumetric_fog_detail_spread = 2.0
+	env.volumetric_fog_ambient_inject = 0.15
+	env.volumetric_fog_sky_affect = 0.0
+
+	env.glow_intensity = 0.35
+	env.glow_strength = 1.0
+	env.glow_bloom = 0.02
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	env.glow_hdr_threshold = 1.2
+	env.set_glow_level(1, 0.3)
+	env.set_glow_level(2, 0.8)
+	env.set_glow_level(3, 0.6)
+	env.set_glow_level(4, 0.25)
+	env.set_glow_level(5, 0.0)
+
+	env.ssao_radius = 2.0
+	env.ssao_intensity = 1.5
+
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 
 	sun = DirectionalLight3D.new()
 	sun.name = "Sun"
-	# The light comes from the sun's place in the picture, just above the horizon.
-	sun.look_at_from_position(Vector3.ZERO, -sun_dir, Vector3.UP)
-	sun.light_energy = 1.6
-	sun.light_color = Color(1.0, 0.82, 0.62)
+	# The light comes from the sun's place in the picture, lifted a little:
+	# a painter's cheat, so the plain is lit and not only grazed.
+	var light_dir := Vector3(sun_dir.x, 0.0, sun_dir.z).normalized()
+	light_dir.y = tan(asin(sun_dir.y) + deg_to_rad(LIGHT_LIFT))
+	sun.look_at_from_position(Vector3.ZERO, -light_dir.normalized(), Vector3.UP)
+	sun.light_energy = SUN_ENERGY
+	sun.light_color = Color(1.0, 0.8, 0.6)
+	sun.light_volumetric_fog_energy = 1.0
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 4000.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 6000.0
+	sun.directional_shadow_split_1 = 0.01
+	sun.directional_shadow_split_2 = 0.05
+	sun.directional_shadow_split_3 = 0.25
+	sun.directional_shadow_blend_splits = true
+	sun.shadow_bias = 0.1
+	sun.shadow_normal_bias = 3.0
 	add_child(sun)
+	apply_parts()
+
+
+func apply_parts() -> void:
+	## Turns each part of the light on or off, to see what each one costs.
+	env.fog_enabled = parts.haze
+	env.volumetric_fog_enabled = parts.dust
+	env.glow_enabled = parts.glow
+	env.ssao_enabled = parts.ssao
+	sun.shadow_enabled = parts.shadows
 
 
 # ---------------------------------------------------------------- playing it
@@ -594,6 +674,7 @@ func take_pictures(dir: String) -> void:
 		if shot[0] == "6_from_above":
 			# A map: a high light from one side, so the relief shows, and no haze.
 			env.fog_enabled = false
+			env.volumetric_fog_enabled = false
 			sun.rotation = Vector3(-PI * 0.3, PI * 0.75, 0.0)
 			sun.light_color = Color.WHITE
 			sun.light_energy = 1.2
@@ -605,3 +686,34 @@ func take_pictures(dir: String) -> void:
 		print("saved ", path)
 	var f := FileAccess.open(dir.path_join("numbers.txt"), FileAccess.WRITE)
 	f.store_string(report() + "\n")
+
+
+func measure_cost() -> String:
+	## How long a frame of the picture's view takes, with each part of the
+	## light on and off: the average of 240 frames, after 60 to settle, with
+	## vsync off so the clock measures the work.
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var all := parts.duplicate()
+	var cases := [["everything", {}]]
+	for k in all.keys():
+		cases.append(["without " + k, {k: false}])
+	cases.append(["none of them", {"shadows": false, "haze": false, "dust": false, "glow": false, "ssao": false}])
+	var lines: Array[String] = []
+	var size := DisplayServer.window_get_size()
+	lines.append("Time per frame at %dx%d, the picture's view, on %s:" % [size.x, size.y, RenderingServer.get_video_adapter_name()])
+	for c in cases:
+		parts = all.duplicate()
+		for k in c[1]:
+			parts[k] = c[1][k]
+		apply_parts()
+		for i in 60:
+			await RenderingServer.frame_post_draw
+		var t0 := Time.get_ticks_usec()
+		for i in 240:
+			await RenderingServer.frame_post_draw
+		var ms := (Time.get_ticks_usec() - t0) / 240.0 / 1000.0
+		lines.append("  %-20s %6.2f ms  (%3.0f frames a second)" % [c[0], ms, 1000.0 / ms])
+	parts = all
+	apply_parts()
+	return "\n".join(lines)

@@ -20,6 +20,7 @@ var shot_dir := ""
 var route_test := false
 var place_name := ""
 var view := false
+var cost := false
 var pyramid_h := 0.0
 
 
@@ -33,6 +34,8 @@ func _ready() -> void:
 			place_name = a.substr(8)
 		elif a == "--view":
 			view = true
+		elif a == "--cost":
+			cost = true
 		elif a.begins_with("--pyramid="):
 			pyramid_h = a.substr(10).to_float()
 		elif a == "--canon-test":
@@ -70,7 +73,11 @@ func _load_place() -> void:
 	add_child(place)
 	place.build()
 	print(place.report())
-	place.start(view or shot_dir != "")
+	place.start(view or shot_dir != "" or cost)
+	if cost:
+		print(await place.measure_cost())
+		get_tree().quit()
+		return
 	if shot_dir != "":
 		await place.take_pictures(shot_dir)
 		get_tree().quit()
