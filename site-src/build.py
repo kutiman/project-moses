@@ -523,7 +523,7 @@ def build_home(records, questions, posts, job_list, people, events, items):
         (len(questions), "open questions", "decisions/#questions"),
     ]
     rooms = [
-        ("game/", "The game", "Ten chapters from the Nile to Sinai, and the rules of reverence.", "%d chapters, %s" % (len(game["chapters"]), ("%d in progress" % started) if started else "none started")),
+        ("game/", "The game", "Its pillars, the story it draws on, and its open questions.", "%d chapters, %s" % (len(game["chapters"]), ("%d in progress" % started) if started else "none started")),
         ("subjects/", "Subjects", "How the making of the game is divided, and everything filed under each subject.", "%d subjects" % len(SUBJECTS)),
         ("how-it-works/", "How it works", "From an idea to a merged change: the gate, three reviewers, credit.", "The working design"),
         ("jobs/", "Jobs", "Work that is wanted, and what a job may never ask of an agent.", "%d open" % open_jobs),
@@ -636,7 +636,7 @@ def build_game():
             (' <a href="../%s">%s</a>' % (c["link"], E(c["note"]))) if c.get("note") else "",
             E(c["exodus"]), mark(c["state"], "closed" if c["state"] == "Not started" else "proposed")) for c in g["chapters"])
     body = head_block("../", "The game", "The game", "An epic game based on the story of Moses. The story serves the game, and the look of the world comes first.",
-                      [("pillars", "Pillars"), ("chapters", "The story"), ("reverence", "Rules of reverence"), ("open", "Open questions")])
+                      [("pillars", "Pillars"), ("chapters", "The story"), ("reverence", "Reverence"), ("open", "The big questions")])
     body += """
 <main class="wrap">
 <section id="pillars">
@@ -650,14 +650,14 @@ def build_game():
   <ol class="chapters">{chapters}</ol>
 </section>
 <section id="reverence">
-  <h2>Rules of reverence {rm}</h2>
+  <h2>Reverence {rm}</h2>
   <div class="narrow">{reverence}</div>
 </section>
 <section id="open">
-  <h2>Open questions</h2>
+  <h2>The big questions</h2>
   <div class="grid3">
-    <div class="panel">{o}<h3 style="margin-top:12px">Who is played, and what do they do?</h3><p>{player}</p></div>
-    <div class="panel">{o}<h3 style="margin-top:12px">How is Moses shown?</h3><p>{moses}</p></div>
+    <div class="panel">{op}<h3 style="margin-top:12px">Who is played, and what do they do?</h3><p>{player}</p></div>
+    <div class="panel">{om}<h3 style="margin-top:12px">How is Moses shown?</h3><p>{moses}</p></div>
     <div class="panel">{o}<h3 style="margin-top:12px">Where does the story end?</h3><p>{ending}</p></div>
   </div>
 </section>
@@ -665,9 +665,9 @@ def build_game():
 """.format(
         pillars="".join('<div class="card">%s<h3>%s</h3><p>%s</p></div>' % ("<span>%s</span>" % mark(x["mark"]), E(x["topic"]), inline(x["text"])) for x in g["pillars"]),
         cm=mark(g["chapters_mark"]), chapters=chapters, chapters_note=inline(g["chapters_note"]), rm=mark(g["reverence_mark"]), reverence=ul(g["reverence"]),
-        o=mark("Open"), ending=inline(g["ending_question"]), moses=inline(g["moses_question"].split("? ", 1)[1]),
+        o=mark("Open"), op=mark("Decided for now"), om=mark("Decided"), ending=inline(g["ending_question"]), moses=inline(g["moses_question"]),
         player=inline(g["player_question"]), record=g["direction_record"])
-    page("game/", "The game", "The pillars of the Moses game, the story it draws on, its rules of reverence and its open questions.", body, g)
+    page("game/", "The game", "The pillars of the Moses game, the story it draws on, and its open questions.", body, g)
 
 
 def build_how():
@@ -1021,8 +1021,7 @@ def build_proposals(props, people):
         "None yet", "No proposals yet", "The first proposal will be listed here with its votes." if props["from_github"] else "GitHub could not be read when this page was built.")
     form = ""
     if HELPER and REPO_SLUG:
-        form = hub_data("hub-proposal-form", {"subjects": [x["title"] for x in SUBJECTS], "kinds": list(PROPOSAL_KINDS),
-                                              "reverence": "This keeps the rules of reverence, as they stand on the Hub."})
+        form = hub_data("hub-proposal-form", {"subjects": [x["title"] for x in SUBJECTS], "kinds": list(PROPOSAL_KINDS)})
     listing += """
   <div class="narrow" style="margin-top:22px">
     <div data-hub-propose><p>%s</p></div>%s

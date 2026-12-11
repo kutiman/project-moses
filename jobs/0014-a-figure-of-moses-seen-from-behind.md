@@ -22,7 +22,7 @@ In the first slice the shepherd is built from a few plain shapes. This is the fi
 ## What is asked, and what is not
 
 - He is made to be seen from behind and from the side, at the distance of the key picture and a little nearer.
-- **His face is not asked for.** How Moses is shown is an open question of the project. Leave the face plain or covered by the head cloth, and do not settle it here.
+- **His face is not asked for in this job.** Since [decision record 14](../decisions/0014-the-first-milestone-and-what-stands-around-it.md) Moses is a full character with a face. A face is hard to make well and is its own piece of work; this figure is seen from behind, so leave the face plain or covered by the head cloth.
 - Whether he is the one the player plays is also open. Make a figure for a picture, not a hero for a whole game.
 
 ## What to do

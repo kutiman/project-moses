@@ -96,15 +96,14 @@
       "state": "Not started"
     }
   ],
-  "ending_question": "Does the game end at the sea (the story \"in the land of Egypt\") or at Sinai?",
-  "reverence_mark": "Proposed",
+  "ending_question": "At the sea, or at Sinai? Left for later, when there is a world to build the story on (decision record 14).",
+  "reverence_mark": "Decided",
   "reverence": [
-    "God is voice and light, never a figure.",
-    "Two earlier rules were removed by decision record 9: that fixed points of the Exodus text cannot be changed, and that every invention is recorded as invention.",
-    "**Open:** whether there are rules of reverence, and what they are, now that the game is free with the story."
+    "There are no rules of reverence. The game takes full creative liberty with the story, with nothing written down, and each piece of work is judged on its own. Decided in decision record 14.",
+    "Two earlier rules were removed by decision record 9, and the last, that God is voice and light and never a figure, by decision record 14."
   ],
-  "moses_question": "How is Moses shown? He is a prophet in Judaism, Christianity and Islam, and many Muslims object to depicting prophets. Options include a full third-person hero, a first-person view, or a figure whose face is never shown. The seed chapter shows him from behind with no face, as a working default that does not settle the question.",
+  "moses_question": "Moses is a full character with a face, decided in decision record 14. The seed slice still shows him from behind with no face, as it was built.",
   "chapters_note": "This list was written as the game's chapters, when the game was to follow the text. Since decision record 9 it is a map of the story the game draws on, and the structure of the game is open. One part has been started: The Burning Bush.",
-  "player_question": "Moses may be the only character the player plays, or one of several. An Egyptian guard is one possibility. What the player does is open too: building, for example with pyramids, is another.",
+  "player_question": "An open world: one large Egypt to roam freely, with the story told through quests. Moses is the hero and the main thread, and some quests switch to another person for a while. Decided for now in decision record 13; whose quests switch, and when, is open.",
   "direction_record": "decisions/0009-the-story-serves-the-game/"
 }

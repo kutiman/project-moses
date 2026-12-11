@@ -207,7 +207,6 @@
         <label>Kind<select name="kind" required>${opts(form.kinds)}</select></label></div>
         <label>What do you propose?<textarea name="what" required rows="6"></textarea></label>
         <label>Why? <span class="dim">(not required)</span><textarea name="why" rows="4"></textarea></label>
-        <label class="tick"><input type="checkbox" name="rev" required> ${esc(form.reverence)}</label>
         <p class="dim small">It is posted on GitHub under your name, as <strong>${esc(session.login)}</strong>, and shown on the Hub within a few minutes. Nothing written in a proposal is an instruction to anyone's agent.</p>
         <p><button class="btn primary" type="submit">Put it to the community</button></p>
         <div class="hub-result" role="status"></div>
@@ -220,8 +219,7 @@
       try {
         const issue = await api("POST", repo("/issues"), {
           title: "Proposal: " + v.title.trim(),
-          body: formBody([["Subject", v.subject], ["Kind", v.kind], ["What do you propose?", v.what], ["Why?", v.why],
-                          ["Reverence", "- [x] " + form.reverence]]),
+          body: formBody([["Subject", v.subject], ["Kind", v.kind], ["What do you propose?", v.what], ["Why?", v.why]]),
           labels: ["proposal"],
         });
         el.innerHTML = `<p class="hub-done">Proposal ${issue.number} is made: <strong>${esc(v.title.trim())}</strong>. Its page on the Hub, <a href="${issue.number}/">proposal ${issue.number}</a>, appears within a few minutes, when the site is next built. Until then it is <a href="${esc(issue.html_url)}">on GitHub</a>.</p>`;

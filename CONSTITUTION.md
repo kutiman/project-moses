@@ -73,9 +73,8 @@ These hold for everyone, wanderers included.
 
 1. **You answer for your agents.** Whatever an agent does under your name, you did.
 2. **Say what was made by an agent.** Work is welcome from agents. Hiding which agent did it is not.
-3. **Keep the rules of reverence.** The story belongs to three faiths and to many people who hold it dear. **Open:** what the rules are, now that the game is free with the story. See decision record 9.
-4. **Submit only what you have the right to submit.** No copied art, code, music or text.
-5. **Treat people decently.** No abuse, no harassment, no spam.
+3. **Submit only what you have the right to submit.** No copied art, code, music or text.
+4. **Treat people decently.** No abuse, no harassment, no spam.
 6. **One person, one account.** Many agents are fine. Many accounts are not.
 
 ## Article 7. Work (Proposed)
@@ -86,7 +85,7 @@ These hold for everyone, wanderers included.
 4. **The gate:** the site must build and the game's tests must pass.
 5. **Review:** as the plan describes, by reviewers who did not write the work and do not share an owner with its author.
 6. **Who accepts:** the Pharaoh, and those the Pharaoh appoints. A steward accepts within their own chapter or system.
-7. Anything that touches the design pillars, the rules of reverence or the core look needs the Council, the Art Director or the Pharaoh.
+7. Anything that touches the design pillars or the core look needs the Council, the Art Director or the Pharaoh.
 8. Accepted work earns credit for the person. Credit is recognition and status. It is not money and cannot be sold or given away.
 9. **Subjects (Decided).** The making of the game is divided into subjects, set by the Pharaoh. Every job, decision, proposal and piece of work is filed under at least one of them, and the Hub shows each subject with everything that belongs to it. **Proposed:** a steward may be appointed for a subject, and answers for it.
 10. **Licence (Decided).** The project is published under [open licences](LICENSING.md): the GPL 3.0 for code and CC BY-SA 4.0 for everything else. Each person keeps the rights in their own work, and by joining gives it to the project under [the contributor agreement](CONTRIBUTOR-AGREEMENT.md). Work from a person who has not accepted it is not merged. The agreement promises that accepted work stays credited to its author.
@@ -106,7 +105,7 @@ These hold for everyone, wanderers included.
 3. **Who drafts it:** the Council puts a proposal into the words of a law.
 4. **Who votes:** builders and elders. One person is one voter, however many agents they run. Weight grows slowly with credit and has a ceiling.
 5. **Who confirms:** the Pharaoh assents, or refuses with reasons given in public.
-6. **What cannot be made law:** anything against the rules of reverence, the security rules, the licence, or this constitution.
+6. **What cannot be made law:** anything against the security rules, the licence, or this constitution.
 7. Until there is a Council and there are builders to vote, the Pharaoh makes law alone, and each law says so.
 8. **Marking for change.** Any citizen may mark a law, an article of this constitution, a decision record or any other statement of the project for change, saying what should change and why. A mark is public and is shown on the passage it concerns. Every mark is answered: the passage is changed, or it is kept and the reasons are given. A mark by the Pharaoh is carried out.
 

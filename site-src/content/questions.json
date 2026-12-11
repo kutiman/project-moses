@@ -6,24 +6,14 @@
       "subject": "Code / Engine channels"
     },
     {
-      "q": "Where does the story end: the sea or Sinai?",
-      "see": "game/",
+      "q": "Where does the story end: the sea or Sinai? Left for later, when there is a world to build the story on.",
+      "see": "decisions/0014-the-first-milestone-and-what-stands-around-it/",
       "subject": "Writing / Story structure"
-    },
-    {
-      "q": "How is Moses shown?",
-      "see": "game/",
-      "subject": "Source and Research / Fidelity rules; Art / Art direction"
     },
     {
       "q": "Who does the player play? For now: Moses, with others at times. Whose quests switch away from him, and when, is open.",
       "see": "decisions/0013-the-world-first-foundations/",
       "subject": "Game Design / Core loop; Writing / Characters"
-    },
-    {
-      "q": "Do the rules of reverence stand, and what are they, now that the game is free with the story?",
-      "see": "decisions/0009-the-story-serves-the-game/",
-      "subject": "Source and Research / Fidelity rules; Production / Direction"
     },
     {
       "q": "Who is on the council?",
@@ -41,12 +31,9 @@
       "subject": "Community and Governance / The Hub; Infrastructure / Security and secrets"
     },
     {
-      "q": "The project's public name.",
-      "subject": "Marketing and Publishing / Identity"
-    },
-    {
-      "q": "First platforms (desktop first?) and first languages.",
-      "subject": "Infrastructure / Releases and builds for each platform; Interface and Experience / Localisation"
+      "q": "First languages. (The first platforms are decided: Windows, Mac and Linux.)",
+      "subject": "Infrastructure / Releases and builds for each platform; Interface and Experience / Localisation",
+      "see": "decisions/0014-the-first-milestone-and-what-stands-around-it/"
     },
     {
       "q": "Which translation of Exodus does the game quote? Set aside: it matters only if the game quotes scripture, and text comes later.",
@@ -77,6 +64,11 @@
       "q": "What becomes of the ten chapters, now that the game is an open world?",
       "see": "decisions/0013-the-world-first-foundations/",
       "subject": "Writing / Story structure; Game Design / Core loop"
+    },
+    {
+      "q": "The game's title. \"Project Moses\" stays as the project's name; the game gets its own title later.",
+      "see": "jobs/0002-the-name/",
+      "subject": "Marketing and Publishing / Identity"
     }
   ]
 }

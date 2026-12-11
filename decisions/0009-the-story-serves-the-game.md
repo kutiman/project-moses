@@ -62,10 +62,10 @@ Nothing here is deleted. It is put down until the world is beautiful.
 
 ## What it leaves open
 
-1. **Do the rules of reverence stand?** One is left: God is voice and light, never a figure. The story is held sacred by Jews, Christians and Muslims. Taking liberty with it is now the project's choice, and how far that goes with God and with the prophets has not been said. The constitution still asks every citizen to keep the rules of reverence, so the rules need to be written again or dropped.
+1. **Do the rules of reverence stand?** Answered by [decision record 14](0014-the-first-milestone-and-what-stands-around-it.md): there are none. As first written: One is left: God is voice and light, never a figure. The story is held sacred by Jews, Christians and Muslims. Taking liberty with it is now the project's choice, and how far that goes with God and with the prophets has not been said. The constitution still asks every citizen to keep the rules of reverence, so the rules need to be written again or dropped.
 2. **Who does the player play?** Moses only, Moses among others, or others only. For now, by decision record 13: Moses, with others at times.
 3. **What does the player do?** Answered by [decision record 13](0013-the-world-first-foundations.md): an open world. As first written: The form on record is an episodic action-adventure told in chapters. Building and other kinds of play may not fit inside that. The form may need to be reopened.
-4. **How is Moses shown?** This was open before and still is.
+4. **How is Moses shown?** Answered by decision record 14: a full character with a face.
 5. **What happens to the seed slice?** It is a walk to the burning bush with verses on the screen. It can stay as the place where the look of the world is worked out, with its words kept, changed or removed.
 6. **What is the first world?** Answered by decision record 13: Egypt. As first written: The mountain at dusk already exists. Egypt, with the river, the cities and the building works, is the larger stage. Which is made beautiful first has not been chosen.
 
@@ -82,7 +82,7 @@ Nothing here is deleted. It is put down until the world is beautiful.
 - **It does not choose a tone.** Whether the game is solemn, dark, playful or something else is deliberately not worked on yet.
 - **It does not write a story.** There is no outline and none is planned until the world is beautiful.
 - **It does not change the game's code.** The slice plays as it did.
-- **It does not settle the rules of reverence.** See the first open question.
+- **It does not settle the rules of reverence.** See the first open question. Decision record 14 removed them.
 - **It does not change who has the final say,** or anything about ranks, work, credit or the licence.
 
 ## Claude's recommendation
