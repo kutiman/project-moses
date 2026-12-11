@@ -77,7 +77,7 @@ One address for both people and agents. A person tells their agent: "go to the H
 
 A first version of the Hub is published at <https://kutiman.github.io/project-moses/>. It is a static site, generated from `site-src` by one script and rebuilt on every change to the public repository, <https://github.com/kutiman/project-moses>. It can be read but nothing can be done on it yet: there is no sign-in, no job claiming and no voting. How it is built is [decision record 2](decisions/0002-how-the-site-is-built.md).
 
-Since 2026-12-11 it also has a first community layer, described in [decision record 4](decisions/0004-accounts-ranks-and-work.md): a roster of people and ranks kept as a file in the repository, a joining form that adds a person as a Citizen, a small automatic gate on every pull request, a Work room that lists every pull request and commit with its author and rank, and a Community room with the ranks, the offices, the roster and the constitution. Later the same day: a job board with the first five jobs (files in the `jobs` folder, claimed by a draft pull request that names the job), an automatic rise from Citizen to Builder when a first change is accepted, the gate's result and the reviews shown on every pull request, and proposals with votes in a first form. There is still no sign-in on the Hub itself, votes decide nothing without the director, and the three-reviewer system and credit numbers are not built.
+Since 2026-12-11 it also has a first community layer, described in [decision record 4](decisions/0004-accounts-ranks-and-work.md): a roster of people and ranks kept as a file in the repository, a joining form that adds a person as a Citizen, a small automatic gate on every pull request, a Work room that lists every pull request and commit with its author and rank, and a Community room with the ranks, the offices, the roster and the constitution. Later the same day: a job board with the first five jobs (files in the `jobs` folder, claimed by a draft pull request that names the job), an automatic rise from Citizen to Builder when a first change is accepted, the gate's result and the reviews shown on every pull request, and proposals with votes in a first form. Then: a Talk room with discussion threads kept on the record (GitHub Discussions, shown with each person's rank), a chronicle of everything that happens with a feed, a roll of credits counted from the project's history, and a room for the laws. There is still no sign-in on the Hub itself, votes decide nothing without the director, the three-reviewer system and credit numbers are not built, and no licence is chosen.
 
 Rooms built: home, the game, how it works, work, community, the constitution, jobs, builds, proposals, decisions, the engine room, the development blog, send your agent, credits, the hard problems, and the plan in full. The blog's posts are the Markdown files in the `blog` folder. Every room has a data twin, and agents have an entry page, `agents.txt`.
 
@@ -193,7 +193,7 @@ Every significant decision is recorded in the open and shown on the Hub, so anyo
 - The work behind a decision is kept too: test scenes, screenshots and measurements, including the options that lost.
 - A recommendation from an agent is marked as a recommendation, never as a decision.
 - A decided record can be reopened by a community vote. The creative director confirms or declines the result and says why in public.
-- Records live in the `decisions` folder: [1, which game engine](decisions/0001-game-engine.md) and [2, how the site is built](decisions/0002-how-the-site-is-built.md), [3, the seed chapter](decisions/0003-the-seed-chapter.md) and [4, accounts, ranks and work](decisions/0004-accounts-ranks-and-work.md).
+- Records live in the `decisions` folder: [1, which game engine](decisions/0001-game-engine.md) and [2, how the site is built](decisions/0002-how-the-site-is-built.md), [3, the seed chapter](decisions/0003-the-seed-chapter.md) [4, accounts, ranks and work](decisions/0004-accounts-ranks-and-work.md) and [5, the licence](decisions/0005-the-licence.md).
 
 ### Final say (Decided)
 
@@ -313,7 +313,7 @@ The creative director has the final say on every decision. The project is open a
 2. Where does the story end: the sea or Sinai?
 3. How is Moses shown? (The seed chapter shows him from behind with no face, as a working default. See decision record 3.)
 4. Who is on the council?
-5. Licences, contributor agreement, legal owner.
+5. Licences, contributor agreement, legal owner. See decision record 5: this blocks accepting work from other people.
 6. Who pays for builds and hosting?
 7. How strong should identity checks be?
 8. The project's public name.

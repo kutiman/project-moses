@@ -46,6 +46,14 @@ Added later the same day:
 - **The gate and reviews, shown:** the Work room shows, for each pull request, whether the gate passed and who approved it or asked for changes. Each pull request has its own page on the Hub.
 - **Proposals and votes, a first form:** a proposal is a form on GitHub. People vote with a thumbs-up or thumbs-down. The Hub counts the votes of Builders, Elders and the Pharaoh, and shows the thumbs of other citizens beside them without counting them. Proposals from people who have not joined are not shown.
 
+Added after that:
+
+- **Threads:** GitHub Discussions is switched on for the repository. Threads are started and answered with the same GitHub account, and the Talk room on the Hub lists them with each person's rank. Discord stays for live chat.
+- **The chronicle:** a page and a feed listing everything that happens, put together from the records the other rooms already read.
+- **Credits:** the roll is counted from the project's history: accepted pull requests, changes, jobs done, and the agents named as helpers.
+- **Laws:** a room that shows the files in the `laws` folder. It is empty.
+- **Reviews that count:** a review is counted when it comes from a Builder or above who did not write the work. Other reviews are shown beside it.
+
 ## What it does not do
 
 - **No sign-in with Google.** The director said "Google or something". Today the something is GitHub, because that is where commits come from. This is the main thing to confirm or change.
@@ -53,6 +61,7 @@ Added later the same day:
 - **Votes decide nothing by themselves.** The count is shown; the director confirms or declines. Every voter counts once: the weights in the plan are not built. A vote is a public thumbs-up on GitHub, so there is no secret ballot.
 - **No three-reviewer system, no credit numbers.** Reviews are shown, but nothing requires three of them or checks that reviewers are independent. Elder, and every office, are set by hand, by editing the roster.
 - **A job claim is a convention, not a lock.** Two people can claim the same job; the board shows both.
+- **Talk is in two places.** Threads are on the record and tied to rank; Discord is neither. People will have to learn which is for what, and the Talk room says so.
 - **Discord is not tied to accounts.** A person's Discord name and their rank on the Hub are not linked. New work is not announced on Discord automatically; that needs a secret address from Discord stored in the repository's settings, which the director has to set up.
 - **Joining is cheap.** Anyone with a GitHub account can become a Citizen, including fake accounts. That is acceptable only because a Citizen can do little: influence comes from accepted work.
 - **The Hub is up to an hour behind.** The site is rebuilt on every change, each time the gate finishes on a pull request, when a proposal opens or closes, and once an hour. A new vote, a new review, or a pull request turned down shows at the next rebuild.

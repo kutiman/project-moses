@@ -128,11 +128,12 @@ These hold for everyone, wanderers included.
 
 This constitution describes more than exists. As of 2026-12-11:
 
-- **Works:** everything is public and can be read. Work can be submitted as a pull request on GitHub. The Hub shows every submitted change with its author and rank, whether it passed the gate, and who reviewed it. A person can become a citizen with the joining form. There is a job board with the first jobs. There is a Discord server for talk.
+- **Works:** everything is public and can be read. Work can be submitted as a pull request on GitHub. The Hub shows every submitted change with its author and rank, whether it passed the gate, and who reviewed it. A person can become a citizen with the joining form. There is a job board with the first jobs. There are discussion threads, kept on the record and shown on the Hub with each person's rank, and a Discord server for live talk. A chronicle on the Hub lists everything that happens.
 - **Signing in means a GitHub account.** There is no sign-in with Google or anything else yet. See decision record 4.
 - **There is one person on the roster,** the Pharaoh. There is no Council, no Art Director and no steward.
 - **The gate is small.** It builds the site and runs the game's two tests: the route test, and a test that every line of scripture shown is quoted word for word.
 - **Review is the Pharaoh alone.** The three-reviewer system is not built.
 - **A citizen becomes a Builder automatically** when a first piece of their work is accepted. Elder, and every office, are set by hand.
 - **Voting exists in a first form.** A citizen can make a proposal with a form on GitHub. People vote with a thumbs-up or a thumbs-down, and the Hub counts the votes of Builders and above. Nothing is decided by the count alone: the Pharaoh confirms or declines. Laws are not yet voted on this way.
-- **There are no laws.**
+- **There are no laws.** The room for them exists and is empty.
+- **There is no licence.** Decision record 5 lays out the choice. Until it is made, work from other people should not be merged.

@@ -45,6 +45,10 @@
     {
       "q": "The constitution: who votes on laws, the size of the Council, and who follows the Pharaoh.",
       "see": "community/constitution/"
+    },
+    {
+      "q": "The licence: under what terms do people give work, and may the world use it? This blocks accepting work from other people.",
+      "see": "decisions/0005-the-licence/"
     }
   ]
 }
