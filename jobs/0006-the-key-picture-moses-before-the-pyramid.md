@@ -23,7 +23,7 @@ Every later job in the making of the world points back to this picture: the plac
 
 ## Two takes exist
 
-Both were drawn by Nano Banana 3 from a written brief, on 2026-12-11. Neither is chosen.
+Both were drawn by Nano Banana 3 from a written brief, on 2026-12-11. Take A now opens the Hub's front page as the vision of the world, the level of beauty the coming builds are to reach ([decision record 12](../decisions/0012-the-vision-on-the-front-page.md)). Neither is yet named the key picture.
 
 **A. First light.** The pyramid finished, cased in white stone, its gold tip catching the sun. The river and the city below.
 

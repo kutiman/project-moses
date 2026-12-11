@@ -58,10 +58,10 @@ So, decided: **the Hub takes direction B, The night at the mountain.**
 
 These were shown to the director together with the design and named as Claude's choices. The director chose the design with them in it and has not ruled on each.
 
-- **A verse on the front page.** Under the opening picture stands the second half of Exodus 3:2: "And he looked, and, behold, the bush burned with fire, and the bush was not consumed." The builder reads the verse from the game's canon file and stops if the words on the page are not in it.
+- **A verse on the front page.** Under the opening picture stood the second half of Exodus 3:2, until decision record 12 changed it to Exodus 3:10: "And he looked, and, behold, the bush burned with fire, and the bush was not consumed." The builder reads the verse from the game's canon file and stops if the words on the page are not in it.
 - **No lettering is downloaded.** Headings use Iowan Old Style or Palatino where a device has them, and Georgia where it does not. The look differs a little between a Mac, a Windows machine and a phone.
-- **The picture.** The front page uses a picture from the seed chapter, the moment of the call. The words printed at the foot of that picture are cut away by the way it is placed.
-- **The rules of the design,** as worded in the design document.
+- **The picture.** The front page used a picture from the seed chapter, the moment of the call. Since [decision record 12](0012-the-vision-on-the-front-page.md) it opens on concept art of Moses before the pyramid.
+- **The rules of the design,** as worded in the design document. The second rule, that the game's pictures are the only pictures, was Claude's and not the director's. Decision record 12 rewrote it.
 
 ## What was built
 
@@ -106,3 +106,4 @@ Direction A is not in the repository. Its stylesheet and its design document are
 ## History
 
 - 2026-12-11: opened. Direction A made by Gemini in two rounds. Direction B made by Claude. The creative director chose B.
+- 2026-12-11: the front page's picture, its verse and the second rule of the design changed by [decision record 12](0012-the-vision-on-the-front-page.md).

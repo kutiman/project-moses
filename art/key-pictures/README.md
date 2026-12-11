@@ -8,7 +8,7 @@ Asked for by the creative director on 2026-12-11: "a rendering of moses standing
 
 | Take | File | Made by | With | State |
 |---|---|---|---|---|
-| A. First light | `moses-before-the-pyramid-a-first-light.jpg` | Claude | Nano Banana 3, in the Gemini app, from the words below | Not chosen yet |
+| A. First light | `moses-before-the-pyramid-a-first-light.jpg` | Claude | Nano Banana 3, in the Gemini app, from the words below | Opens the Hub's front page as the vision ([decision record 12](../../decisions/0012-the-vision-on-the-front-page.md)). Not yet named the key picture |
 | B. The building | `moses-before-the-pyramid-b-the-building.jpg` | Claude | Nano Banana 3, in the Gemini app, from the words below | Not chosen yet |
 
 Both files are 2,565 by 1,439 pixels. They were captured from the screen with the picture opened large, because the app did not hand over its full-size file. A cleaner copy can be saved from the app by hand.

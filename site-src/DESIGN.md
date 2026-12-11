@@ -8,7 +8,7 @@ All of it lives in one file, [`static/assets/site.css`](static/assets/site.css).
 
 Every page is the same night at Horeb.
 
-- **At the top, the sky.** The front page opens on a picture from the game that fills the window. Every other page opens on a band of dusk, violet above and ember below, that ends in the ridge of the mountain.
+- **At the top, the sky.** The front page opens on the vision: Moses before the pyramid at first light, a picture of the world the game is being built to reach ([decision record 12](../decisions/0012-the-vision-on-the-front-page.md)). It fills the window. Every other page opens on a band of dusk, violet above and ember below, that ends in the ridge of the mountain.
 - **In the middle, the night.** The rooms where work is read are near black, with a few fixed stars behind the text. Text is the colour of sand.
 - **At the foot, the fire's light on the ground.**
 
@@ -61,7 +61,7 @@ Nothing is downloaded, so the look differs a little between devices. A family of
 
 ## Motion
 
-- **The front page:** the picture settles, the fire breathes, sparks rise, and the title and buttons arrive in turn.
+- **The front page:** the picture settles, the light on the capstone breathes, and the title and buttons arrive in turn.
 - **Other pages:** the title arrives once.
 - **Scrolling:** sections rise into place, and a line of fire along the top bar grows with the distance read. This needs a browser feature that not all have. Without it the page stands still and loses nothing.
 - **On hover,** a part that can be entered lifts slightly and takes light along its top edge.
@@ -70,7 +70,7 @@ Nothing is downloaded, so the look differs a little between devices. A family of
 ## The rules
 
 1. **The fire is rationed.** A filled ember button is the one next thing to do on a page. A burning point marks what is current: the present phase, the newest event. If everything glows, nothing does.
-2. **The game's pictures are the only pictures.** No stock pictures and no drawn ornaments. The small flame beside the name, the ridge and the stars are the only drawn things, and they stay plain.
+2. **Pictures are the game's own, or the vision of it.** A picture of what the game is to become says so where it is shown. No stock pictures and no drawn ornaments. The small flame beside the name, the ridge and the stars are the only drawn things, and they stay plain.
 3. **Scripture is quoted, not written.** Any verse on the Hub is read by the builder from the game's canon file, and the build stops if the words differ.
 4. **An empty room is an unlit lamp.** A dashed frame, a small empty ring, and a plain sentence. It must look deliberate and never broken.
 5. **Marks say the state in a word.** Decided, proposed, open, done, now. Only "now" is filled.
