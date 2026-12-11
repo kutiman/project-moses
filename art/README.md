@@ -8,3 +8,27 @@ Pictures made for the game before anything is built: what a place, a figure or a
 Pictures here are JPEG, so that the Hub can show them. A picture goes on a page of the Hub by its path from the project's root, for example `art/key-pictures/name.jpg`.
 
 Models, textures and sounds that go into the game do not live here. Where they live, and how heavy they may be, is the question of [job 10](../jobs/0010-how-heavy-may-a-model-be.md).
+
+## A stage of a place
+
+When work on a place of the game is accepted, its pictures go in a folder of their own, `art/<place>-<stage>/`, with a short `README.md`. The Hub reads it and shows the stage on the place's page and on its job's page ([decision record 17](../decisions/0017-showing-the-work.md)).
+
+```
+---
+place: pyramid_plain          the folder's name under game/places/
+stage: 3                      stages are numbered in the order they were accepted
+title: The painted far land
+job: 12                       the job it answers, if any
+change: 7                     its pull request
+date: 2026-12-11
+lead: the-view.jpg            the picture that stands for it
+---
+# The pyramid plain, with the painted far land
+
+A few sentences: what changed, what was found, and what still falls short.
+
+- `the-view.jpg`: what this picture shows, in one sentence.
+- `behind-moses.jpg`: and so on, a line for each picture.
+```
+
+Take the views from the same places each time, so stages can be compared: the key picture's own view, then a few places along the way.

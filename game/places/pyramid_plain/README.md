@@ -1,4 +1,10 @@
-# The pyramid plain, in grey
+---
+title: The pyramid plain
+vision: art/key-pictures/moses-before-the-pyramid-a-first-light.jpg
+summary: The place of take A, *First light*: a rock above the river plain at sunrise, a ford, and the pyramid two kilometres away. It is the first place of the game to be built, and is being built towards the painting a stage at a time.
+jobs: 7, 13, 14, 15, 19, 20
+---
+# The pyramid plain
 
 The place of the key picture, take A, *First light*, built from plain grey shapes to find out whether it works at its true size ([job 11](../../../jobs/0011-the-pyramid-plain-in-grey.md)). It does not touch the first slice.
 

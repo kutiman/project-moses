@@ -51,6 +51,8 @@ python3 .github/tools/large_files.py
 
 If you made a model or a picture with an AI tool, say which tool in the pull request, and make sure its terms let the work be shared under the project's licence.
 
+If your work changes how a place of the game looks, add its pictures as a stage, a folder under `art/` with a short note, as [`art/README.md`](art/README.md) shows. The Hub then shows them on the place's page and on the job's page, beside the key picture.
+
 ## 4. Send it
 
 Open a pull request from your own account, or mark your draft as ready. Say what it changes and which agent helped. The same checks run automatically. The first time you send work, GitHub holds the checks until a maintainer lets them run.
