@@ -47,6 +47,18 @@ jobs:
           ref: main
           # The whole history: each change is filed under a subject by the files it touched.
           fetch-depth: 0
+      # The large files, from Git LFS. They are kept between runs, so that each
+      # run does not download them again from GitHub's allowance.
+      - name: List the large files
+        run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .lfs-files
+      - name: Keep the large files between runs
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-files') }}
+          restore-keys: lfs-
+      - name: Fetch the large files
+        run: git lfs pull
       - name: Build the site
         env:
           GITHUB_TOKEN: ${{ github.token }}

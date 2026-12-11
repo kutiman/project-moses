@@ -33,6 +33,24 @@ You do not need a job. You can send any change you think the project needs. Say 
 | The site or any document | `python3 site-src/build.py` |
 | The game | `godot --headless --path game -- --route-test` and `godot --headless --path game -- --canon-test` |
 
+### Large files
+
+Models, textures and sounds live in [Git LFS](https://git-lfs.com), GitHub's large-file storage ([decision record 15](decisions/0015-one-answer-in-every-subject.md)). Install it once, before you clone:
+
+```bash
+git lfs install
+```
+
+Then work as usual: `git add` and `git commit` send the large files to LFS by themselves. Which kinds of file go there is written in [`.gitattributes`](.gitattributes): models (`.glb`, `.fbx`, `.obj`, `.blend`), working files of pictures (`.psd`, `.kra`, `.exr`, `.hdr`), sound (`.wav`, `.ogg`, `.flac`, `.mp3`), and pictures and model data inside `game/assets/`.
+
+The gate turns a change away if a file that belongs in LFS was added without it, or if any other file is over 2 MB. To check before you send:
+
+```bash
+python3 .github/tools/large_files.py
+```
+
+If you made a model or a picture with an AI tool, say which tool in the pull request, and make sure its terms let the work be shared under the project's licence.
+
 ## 4. Send it
 
 Open a pull request from your own account, or mark your draft as ready. Say what it changes and which agent helped. The same checks run automatically. The first time you send work, GitHub holds the checks until a maintainer lets them run.

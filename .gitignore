@@ -11,3 +11,4 @@ look-test-unreal/Content/Moses/
 
 # The sign-in helper: Wrangler keeps its own files here
 hub-helper/.wrangler/
+.lfs-files

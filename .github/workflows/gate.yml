@@ -1,5 +1,6 @@
 # The automatic gate: every pull request must build the site and pass the
-# game's tests (the route test and the canon test), and its sender must have
+# game's tests (the route test and the canon test), keep large files in Git LFS
+# (decision record 15), and its sender must have
 # joined and accepted the contributor agreement. It runs with read-only access
 # and no secrets.
 #
@@ -41,11 +42,30 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 site-src/build.py
 
+  large-files:
+    name: Large files are in Git LFS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/tools/large_files.py
+
   game:
     name: The game's tests pass
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The large files, from Git LFS. They are kept between runs, so that each
+      # run does not download them again from GitHub's allowance.
+      - name: List the large files
+        run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .lfs-files
+      - name: Keep the large files between runs
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-files') }}
+          restore-keys: lfs-
+      - name: Fetch the large files
+        run: git lfs pull
       - name: Get Godot
         run: |
           curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
