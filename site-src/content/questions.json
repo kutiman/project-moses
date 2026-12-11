@@ -1,8 +1,8 @@
 {
   "questions": [
     {
-      "q": "Engine channels: how do the Unity and Unreal channels run beside the Godot main channel?",
-      "see": "problems/#p17",
+      "q": "Engine channels: how do the Unity and Unreal channels run beside the Godot main channel? The first Unreal task is known: raise the vista once it can be walked, and compare.",
+      "see": "decisions/0016-building-the-vista/",
       "subject": "Code / Engine channels"
     },
     {

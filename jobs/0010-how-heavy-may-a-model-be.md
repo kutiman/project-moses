@@ -18,7 +18,7 @@ Tools now make a model of two million faces in a minute. A game cannot draw many
 
 ## What to find out
 
-**The budget.** For each kind of thing, how many faces and how much texture it may have, so that the first place runs smoothly on an ordinary computer, and still runs in a browser:
+**The budget.** For each kind of thing, how many faces and how much texture it may have, so that the first place runs smoothly on the computer set in [decision record 16](../decisions/0016-building-the-vista.md): 1080p at 60 frames a second on a mid-range computer of the last five years, a gaming PC around an RTX 2060 or an Apple M1 Mac. Say too what still runs in a browser:
 
 - a hero seen close, such as the figure of Moses
 - an animal or a person in a crowd
