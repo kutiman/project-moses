@@ -1,0 +1,34 @@
+# Large files live in Git LFS, GitHub's large-file storage (decision record 15).
+# Install it once before cloning: git lfs install
+# The gate turns away a file that should be here and is not, and any other file
+# over 2 MB. Job 10 studies whether the files should move elsewhere one day.
+
+# Models, anywhere
+*.glb   filter=lfs diff=lfs merge=lfs -text
+*.fbx   filter=lfs diff=lfs merge=lfs -text
+*.obj   filter=lfs diff=lfs merge=lfs -text
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.usdz  filter=lfs diff=lfs merge=lfs -text
+
+# Working files of pictures, and high-range light, anywhere
+*.psd   filter=lfs diff=lfs merge=lfs -text
+*.kra   filter=lfs diff=lfs merge=lfs -text
+*.exr   filter=lfs diff=lfs merge=lfs -text
+*.hdr   filter=lfs diff=lfs merge=lfs -text
+
+# Sound, anywhere
+*.wav   filter=lfs diff=lfs merge=lfs -text
+*.flac  filter=lfs diff=lfs merge=lfs -text
+*.ogg   filter=lfs diff=lfs merge=lfs -text
+*.mp3   filter=lfs diff=lfs merge=lfs -text
+
+# Inside the game's assets: textures, and the data files that come with models.
+# Pictures elsewhere (the blog, the key pictures in art/) stay in plain git,
+# because the site is built from them and they are small.
+game/assets/**/*.png  filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.jpg  filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.webp filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.tga  filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.ktx2 filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.bin  filter=lfs diff=lfs merge=lfs -text

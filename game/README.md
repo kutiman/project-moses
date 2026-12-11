@@ -32,7 +32,7 @@ Keys: W A S D to move, the mouse to look, Shift to run, E to act, Esc to quit.
 | `tests/canon_test.gd` | The canon test: every quoted line must stand word for word in its verse |
 | `canon/exodus-kjv.txt` | Exodus 3 and 4 in the King James Version, the text the canon test checks against |
 
-Everything is text. There are no models, textures or sounds yet; every shape is made by code.
+Everything is text. There are no models, textures or sounds yet; every shape is made by code. They will go in `assets/`, through Git LFS: see [`assets/README.md`](assets/README.md).
 
 ## What the slice does today
 
