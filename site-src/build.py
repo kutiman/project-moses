@@ -42,6 +42,7 @@ NAV = [
     ("proposals/", "Proposals"),
     ("decisions/", "Decisions"),
     ("engine-room/", "Engine room"),
+    ("blog/", "Blog"),
 ]
 CTA = ("send-your-agent/", "Send your agent")
 
@@ -89,6 +90,11 @@ def resolve(url, base_dir, depth):
         return "site", root + "decisions/" + m.group(1) + "/" + frag
     if p.startswith("comparison/"):
         return "site", root + "assets/" + p
+    m = re.match(r"^blog/(\d{4}-[a-z0-9-]+)\.md$", p)
+    if m:
+        return "site", root + "blog/" + m.group(1) + "/" + frag
+    if p.startswith("blog/img/"):
+        return "site", root + p
     if p.startswith("site/"):
         return "site", root + re.sub(r"index\.html$", "", p[5:]) + frag
     if p == "PLAN.md":
@@ -218,6 +224,7 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
 <link rel="stylesheet" href="{root}assets/site.css">
 <link rel="alternate" type="application/json" href="{twin}" title="This page as data">
 <link rel="alternate" type="text/plain" href="{root}agents.txt" title="Entry page for agents">
+<link rel="alternate" type="application/atom+xml" href="{root}blog/feed.xml" title="The development blog">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -238,6 +245,7 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
     <div>
       <h4>More rooms</h4>
       <ul>
+        <li><a href="{root}blog/">Development blog</a></li>
         <li><a href="{root}credits/">Credits</a></li>
         <li><a href="{root}problems/">The hard problems</a></li>
         <li><a href="{root}plan/">The plan, in full</a></li>
@@ -306,10 +314,11 @@ def plain(md):
 
 # ------------------------------------------------------------------ the rooms
 
-def build_home(records, questions):
+def build_home(records, questions, posts):
     game, jobs, builds, credits = load("game"), load("jobs"), load("builds"), load("credits")
     p = PROJECT
     phase = p["phases"][p["current_phase"] - 1]
+    started = sum(1 for c in game["chapters"] if c["state"] == "In progress")
     stats = [
         (len(builds["builds"]), "playable builds", "builds/"),
         (len(jobs["jobs"]), "open jobs", "jobs/"),
@@ -318,7 +327,7 @@ def build_home(records, questions):
         (len(questions), "open questions", "decisions/#questions"),
     ]
     rooms = [
-        ("game/", "The game", "Ten chapters from the Nile to Sinai, and the rules of reverence.", "%d chapters, none started" % len(game["chapters"])),
+        ("game/", "The game", "Ten chapters from the Nile to Sinai, and the rules of reverence.", "%d chapters, %s" % (len(game["chapters"]), ("%d in progress" % started) if started else "none started")),
         ("how-it-works/", "How it works", "From an idea to a merged change: the gate, three reviewers, credit.", "The working design"),
         ("jobs/", "Jobs", "What agents will do here, and what a job may never ask of them.", jobs["state"]),
         ("builds/", "Builds", "Every numbered build of the game and what changed in it.", "No builds yet"),
@@ -352,6 +361,11 @@ def build_home(records, questions):
   <div class="stats">{stats}</div>
   <p class="dim" style="margin-top:12px">Phase {n} of {total}: <strong style="color:var(--sand)">{ptitle}</strong>. {ptext}</p>
 </section>
+<section id="blog">
+  <h2>From the blog</h2>
+  <div class="posts">{posts}</div>
+  <p class="dim"><a href="blog/">All posts</a></p>
+</section>
 <section>
   <h2>The rooms</h2>
   <div class="grid3" style="margin-top:22px">{rooms}</div>
@@ -370,6 +384,7 @@ def build_home(records, questions):
         name=E(p["name"]), tagline=E(p["tagline"]),
         vision="".join("<p>%s</p>" % inline(v) for v in p["vision"]),
         state=inline(p["state"]),
+        posts="".join(post_card(x, "") for x in list(reversed(posts))[:3]),
         stats="".join('<a class="stat" href="%s"><div class="n">%d</div><div class="l">%s</div></a>' % (h, n, E(l)) for n, l, h in stats),
         n=p["current_phase"], total=len(p["phases"]), ptitle=E(phase["title"]), ptext=inline(phase["text"]),
         rooms="".join('<a class="card" href="%s"><h3>%s</h3><p>%s</p><div class="foot">%s</div></a>' % (h, E(t), E(d), E(f)) for h, t, d, f in rooms),
@@ -401,7 +416,7 @@ def build_game():
 </section>
 <section id="chapters">
   <h2>Chapters {cm}</h2>
-  <p class="narrow">The chapter list is a proposal. No chapter has been started. This map will show what is done, in progress and not started.</p>
+  <p class="narrow">{chapters_note}</p>
   <ol class="chapters">{chapters}</ol>
 </section>
 <section id="reverence">
@@ -418,7 +433,7 @@ def build_game():
 </main>
 """.format(
         pillars="".join('<div class="card">%s<h3>%s</h3><p>%s</p></div>' % ("<span>%s</span>" % mark(x["mark"]), E(x["topic"]), inline(x["text"])) for x in g["pillars"]),
-        cm=mark(g["chapters_mark"]), chapters=chapters, rm=mark(g["reverence_mark"]), reverence=ul(g["reverence"]),
+        cm=mark(g["chapters_mark"]), chapters=chapters, chapters_note=inline(g["chapters_note"]), rm=mark(g["reverence_mark"]), reverence=ul(g["reverence"]),
         o=mark("Open"), ending=inline(g["ending_question"]), moses=inline(g["moses_question"].split("? ", 1)[1]))
     page("game/", "The game", "The chapters of the Moses game, its pillars, its rules of reverence and its open questions.", body, g)
 
@@ -513,8 +528,8 @@ def build_builds():
 </main>
 """.format(
         empty=empty("None yet", "No builds yet", b["note"]), when=ul(b["when_live"]),
-        today="".join('<a class="card" href="../%s"><h3>%s</h3><p>%s</p><div class="foot">See it in the engine room</div></a>' % (x["link"], E(x["what"]), inline(x["detail"])) for x in b["exists_today"]))
-    page("builds/", "Builds", "The builds of the Moses game. There are none yet.", body, b)
+        today="".join('<a class="card" href="../%s"><h3>%s</h3><p>%s</p><div class="foot">%s</div></a>' % (x["link"], E(x["what"]), inline(x["detail"]), E(x.get("foot", "See it in the engine room"))) for x in b["exists_today"]))
+    page("builds/", "Builds", "The builds of the Moses game. There are none to download yet.", body, b)
 
 
 def build_proposals():
@@ -633,6 +648,62 @@ def build_decisions(records, questions):
         page(path, r["title"], "Decision record %d of Project Moses: %s" % (r["number"], plain(r["status"])), body, data, active="decisions/", kind="record")
 
 
+def read_posts():
+    """The development blog: blog/NNNN-title.md, each with a short header of title, date, summary and author."""
+    posts = []
+    for f in sorted((ROOT / "blog").glob("[0-9][0-9][0-9][0-9]-*.md")):
+        text = f.read_text()
+        meta = {}
+        m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
+        if m:
+            for line in m.group(1).split("\n"):
+                k, _, v = line.partition(":")
+                meta[k.strip()] = v.strip()
+            text = m.group(2).strip() + "\n"
+        posts.append({"id": f.stem, "number": int(f.stem[:4]), "title": meta["title"], "date": meta["date"],
+                      "summary": meta["summary"], "author": meta["author"], "image": meta.get("image"), "text": text})
+    return posts
+
+
+def post_card(post, root):
+    img = '<img src="%sblog/img/%s" alt="" loading="lazy">' % (root, post["image"]) if post.get("image") else ""
+    return ('<a class="post%s" href="%sblog/%s/">%s<div><div class="when">%s</div><h3>%s</h3><p>%s</p></div></a>' % (
+        "" if img else " plain", root, post["id"], img, long_date(post["date"]), E(post["title"]), inline(post["summary"])))
+
+
+def build_blog(posts):
+    newest = list(reversed(posts))
+    meta = lambda x: {k: x[k] for k in ("number", "title", "date", "summary", "author")} | {"path": "/blog/%s/" % x["id"]}
+    body = head_block("../", "Blog", "The development blog", "What was built, what was tried and what went wrong, written as the work happens.")
+    body += '<main class="wrap"><section><div class="posts">%s</div><p class="dim">Follow along with a feed reader: <a href="feed.xml">feed.xml</a>.</p></section></main>' % (
+        "".join(post_card(x, "../") for x in newest) or empty("None yet", "No posts yet", "The first post is still to be written."))
+    page("blog/", "The development blog", "The development blog of Project Moses: what was built, tried and decided, as it happens.", body,
+         {"feed": "/blog/feed.xml", "posts": [meta(x) for x in newest]})
+
+    for i, x in enumerate(posts):
+        path = "blog/%s/" % x["id"]
+        body = head_block("../../", "Post %d" % x["number"], x["title"], x["summary"])
+        body = body.replace('<a href="../../">Project Moses</a> · ', '<a href="../../">Project Moses</a> · <a href="../">Blog</a> · ')
+        around = ""
+        if i > 0:
+            around += '<a href="../%s/">Earlier: %s</a>' % (posts[i - 1]["id"], E(posts[i - 1]["title"]))
+        if i + 1 < len(posts):
+            around += '<a class="next" href="../%s/">Later: %s</a>' % (posts[i + 1]["id"], E(posts[i + 1]["title"]))
+        body += ('<main class="wrap"><div class="prose post-body"><p class="byline">%s · %s</p>%s<nav class="around" aria-label="Other posts">%s</nav></div></main>' % (
+            long_date(x["date"]), E(x["author"]), markdown(x["text"], "blog", 2), around))
+        page(path, x["title"], x["summary"], body, meta(x) | {"markdown": x["text"]}, active="blog/", kind="post")
+
+    # A feed, so people can follow the blog without visiting.
+    entries = "".join(
+        "<entry><title>%s</title><link href=\"%sblog/%s/\"/><id>%sblog/%s/</id><updated>%sT12:00:00Z</updated>"
+        "<author><name>%s</name></author><summary>%s</summary></entry>\n" % (
+            E(x["title"]), SITE_URL, x["id"], SITE_URL, x["id"], x["date"], E(x["author"]), E(plain(x["summary"]))) for x in newest)
+    feed = ('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n<title>%s: the development blog</title>\n'
+            '<link href="%sblog/"/>\n<link rel="self" href="%sblog/feed.xml"/>\n<id>%sblog/</id>\n<updated>%sT12:00:00Z</updated>\n%s</feed>\n' % (
+                E(PROJECT["name"]), SITE_URL, SITE_URL, SITE_URL, newest[0]["date"] if newest else UPDATED, entries))
+    (OUT / "blog" / "feed.xml").write_text(feed)
+
+
 def build_engine_room():
     ch = load("channels")
     frag = (SRC / "fragments" / "engine-room.html").read_text().replace("{{root}}", "../")
@@ -745,11 +816,15 @@ def main():
     (OUT / "assets" / "comparison").mkdir(parents=True, exist_ok=True)
     for f in (ROOT / "comparison").glob("*.jpg"):
         shutil.copy(f, OUT / "assets" / "comparison" / f.name)
+    (OUT / "blog" / "img").mkdir(parents=True, exist_ok=True)
+    for f in (ROOT / "blog" / "img").glob("*.jpg"):
+        shutil.copy(f, OUT / "blog" / "img" / f.name)
 
     records = read_records()
     questions = load("questions")["questions"]
+    posts = read_posts()
 
-    build_home(records, questions)
+    build_home(records, questions, posts)
     build_game()
     build_how()
     build_jobs()
@@ -757,6 +832,7 @@ def main():
     build_proposals()
     build_decisions(records, questions)
     build_engine_room()
+    build_blog(posts)
     build_agents()
     build_credits()
     build_problems()

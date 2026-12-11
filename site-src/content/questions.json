@@ -1,13 +1,42 @@
 {
   "questions": [
-    {"q": "Engine channels: how do the Unity and Unreal channels run beside the Godot main channel?", "see": "problems/#p18"},
-    {"q": "Where does the story end: the sea or Sinai?", "see": "game/"},
-    {"q": "How is Moses shown?", "see": "game/"},
-    {"q": "Who is on the council?", "see": "problems/#p1"},
-    {"q": "Licences, contributor agreement, legal owner.", "see": "problems/#p10"},
-    {"q": "Who pays for builds and hosting?", "see": "problems/#p15"},
-    {"q": "How strong should identity checks be?", "see": "problems/#p6"},
-    {"q": "The project's public name."},
-    {"q": "First platforms (desktop first?) and first languages."}
+    {
+      "q": "Engine channels: how do the Unity and Unreal channels run beside the Godot main channel?",
+      "see": "problems/#p18"
+    },
+    {
+      "q": "Where does the story end: the sea or Sinai?",
+      "see": "game/"
+    },
+    {
+      "q": "How is Moses shown?",
+      "see": "game/"
+    },
+    {
+      "q": "Who is on the council?",
+      "see": "problems/#p1"
+    },
+    {
+      "q": "Licences, contributor agreement, legal owner.",
+      "see": "problems/#p10"
+    },
+    {
+      "q": "Who pays for builds and hosting?",
+      "see": "problems/#p15"
+    },
+    {
+      "q": "How strong should identity checks be?",
+      "see": "problems/#p6"
+    },
+    {
+      "q": "The project's public name."
+    },
+    {
+      "q": "First platforms (desktop first?) and first languages."
+    },
+    {
+      "q": "Which translation of Exodus does the game quote?",
+      "see": "decisions/0003-the-seed-chapter/"
+    }
   ]
 }

@@ -1,0 +1,39 @@
+# The game
+
+Project Moses, in Godot 4.7. This is the main channel.
+
+So far it is one slice of one chapter: Chapter 4, The Burning Bush, from Exodus 3:1 to 3:12. Why this chapter, and what it assumes, is in [decision record 3](../decisions/0003-the-seed-chapter.md).
+
+## Run it
+
+Install Godot 4.7, then from the repository's root folder:
+
+| To | Run |
+|---|---|
+| Play | `godot --path game` |
+| Test the route, with no screen | `godot --headless --path game -- --route-test` |
+| Let it play itself and save pictures | `godot --path game -- --shots=/some/folder` |
+
+Keys: W A S D to move, the mouse to look, Shift to run, E to act, Esc to quit.
+
+## What is where
+
+| Path | What it is |
+|---|---|
+| `main.gd` | Starts the game. For now it loads the one chapter |
+| `core/player.gd` | The player: movement over the land, and the camera |
+| `core/shepherd.gd` | The shepherd figure, a placeholder made of simple shapes |
+| `core/hud.gd` | Words on the screen: titles, scripture with its verse, prompts |
+| `chapters/burning_bush/chapter.gd` | The story beats of the chapter, in order, with its canon notes |
+| `chapters/burning_bush/world.gd` | The land, the rocks, the bush, the fire, the flock, the sky |
+| `shaders/` | The sky, the ground and the flame |
+| `tests/route_test.gd` | The route test |
+
+Everything is text. There are no models, textures or sounds yet; every shape is made by code.
+
+## Rules a chapter follows
+
+- Every line of scripture on the screen is quoted, not rewritten, and carries its verse.
+- God is a voice and a light, never a figure.
+- Whatever is invented, because the text is silent, is listed at the top of the chapter's file.
+- A chapter can play itself, so that it can be tested with no screen.

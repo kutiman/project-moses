@@ -1,0 +1,66 @@
+extends Node
+## Project Moses: the game.
+##
+## Play:                      godot --path game
+## Test the route, no screen: godot --headless --path game -- --route-test
+## Save pictures and quit:    godot --path game -- --shots=/some/folder
+##
+## For now the game is one chapter, so it is loaded straight away.
+
+const Chapter := preload("res://chapters/burning_bush/chapter.gd")
+const RouteTest := preload("res://tests/route_test.gd")
+
+var chapter: Node3D
+var shot_dir := ""
+var route_test := false
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shots="):
+			shot_dir = a.substr(8)
+		elif a == "--route-test":
+			route_test = true
+
+	chapter = Chapter.new()
+	chapter.name = "BurningBush"
+	chapter.auto = route_test or shot_dir != ""
+	add_child(chapter)
+
+	if route_test:
+		var t := RouteTest.new()
+		add_child(t)
+		t.start(chapter)
+	elif shot_dir != "":
+		_take_pictures()
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+		get_tree().quit()
+
+
+func _take_pictures() -> void:
+	## Plays the chapter by itself and saves a picture at the start of chosen beats.
+	DirAccess.make_dir_recursive_absolute(shot_dir)
+	var wanted := {"the flock": 3.0, "the sight": 2.5, "turning aside": 2.5, "the call": 1.5, "holy ground": 2.0, "the sending": 3.0}
+	var taken := {}
+	var frames := 0
+	var seconds := 0.0
+	while not chapter.done:
+		await get_tree().process_frame
+		frames += 1
+		seconds += get_process_delta_time()
+		var b: String = chapter.beat
+		if wanted.has(b) and not taken.has(b):
+			taken[b] = true
+			var wait: float = wanted[b]
+			await get_tree().create_timer(wait).timeout
+			await RenderingServer.frame_post_draw
+			var path := shot_dir.path_join("%02d_%s.png" % [taken.size(), b.replace(" ", "_")])
+			get_viewport().get_texture().get_image().save_png(path)
+			print("saved ", path, "  fps ", Engine.get_frames_per_second())
+	print("average fps ", frames / maxf(seconds, 0.001))
+	get_tree().quit()

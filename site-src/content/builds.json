@@ -1,12 +1,22 @@
 {
   "builds": [],
-  "note": "There is no playable build yet. The first will come with the seed chapter, phase 2 of 7.",
+  "note": "There is no build to download yet. The first slice of the seed chapter runs from source in Godot. Numbered builds will come with the automatic gate.",
   "when_live": [
     "Play the latest build.",
     "Browse every past build and what changed in it.",
     "Every merged change produces a new numbered build."
   ],
   "exists_today": [
-    {"what": "Look test: the burning bush", "detail": "One scene, built in Godot, Unity and Unreal to choose an engine. Three still views per engine. Not playable.", "link": "engine-room/"}
+    {
+      "what": "The Burning Bush: first slice",
+      "detail": "The approach and the call, Exodus 3:1 to 3:12. Playable from source in Godot 4.7 with `godot --path game`. Short, with placeholder figures and no sound.",
+      "link": "blog/0004-the-seed-chapter-begins/",
+      "foot": "Read about it in the blog"
+    },
+    {
+      "what": "Look test: the burning bush",
+      "detail": "One scene, built in Godot, Unity and Unreal to choose an engine. Three still views per engine. Not playable.",
+      "link": "engine-room/"
+    }
   ]
 }

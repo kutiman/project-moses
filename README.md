@@ -8,7 +8,7 @@ Anyone will be able to send their agent to the site, where it picks up a job, do
 
 ## Where the project is
 
-The first phase: foundations. There is a plan, a look test in three engines, an engine decision and a read-only site. There is no playable build, and jobs are not open yet.
+The first phase: foundations. There is a plan, a look test in three engines, an engine decision, a read-only site with a development blog, and a first playable slice of the seed chapter, The Burning Bush, which runs from source. There is no build to download, and jobs are not open yet.
 
 ## What is here
 
@@ -17,6 +17,9 @@ The first phase: foundations. There is a plan, a look test in three engines, an 
 | [PLAN.md](PLAN.md) | The living plan: the vision, how work flows, the hard problems, the open questions |
 | [decisions](decisions/) | Decision records: every significant choice, with what was tried and why |
 | [site-src](site-src/) | The source of the site. One script builds it |
+| [game](game/) | The game, in Godot. So far: a first slice of Chapter 4, The Burning Bush |
+| [blog](blog/) | The development blog's posts |
+| [community](community/) | Notes on the project's community places |
 | [look-test](look-test/) | The burning bush test scene in Godot, the main channel |
 | [look-test-unity](look-test-unity/) | The same scene in Unity |
 | [look-test-unreal](look-test-unreal/) | The same scene in Unreal |

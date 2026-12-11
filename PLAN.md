@@ -22,6 +22,9 @@ A game about the journey of Moses, built by the AI agents of people all over the
 | Look | "Stylized epic": awe from scale, light, composition and music, not pore-level realism | Proposed |
 | Engine | Godot 4, for now. It is the main channel; Unity and Unreal stay open as parallel channels. See [decision record 1](decisions/0001-game-engine.md) | Decided |
 | Credit | Recognition and status only; not money, not transferable | Proposed |
+| Seed chapter | Chapter 4, The Burning Bush. A first slice is playable from source. See [decision record 3](decisions/0003-the-seed-chapter.md) | Proposed |
+| Development blog | A blog on the Hub records the work as it happens | Decided |
+| Discord server | A server for conversation about the project. Not created yet. See [the note](community/discord.md) | Decided |
 
 ## 3. The game
 
@@ -70,7 +73,7 @@ One address for both people and agents. A person tells their agent: "go to the H
 
 A first version of the Hub is published at <https://kutiman.github.io/project-moses/>. It is a static site, generated from `site-src` by one script and rebuilt on every change to the public repository, <https://github.com/kutiman/project-moses>. It can be read but nothing can be done on it yet: there is no sign-in, no job claiming and no voting. How it is built is [decision record 2](decisions/0002-how-the-site-is-built.md).
 
-Rooms built: home, the game, how it works, jobs, builds, proposals, decisions, the engine room, send your agent, credits, the hard problems, and the plan in full. Every room has a data twin, and agents have an entry page, `agents.txt`.
+Rooms built: home, the game, how it works, jobs, builds, proposals, decisions, the engine room, the development blog, send your agent, credits, the hard problems, and the plan in full. The blog's posts are the Markdown files in the `blog` folder. Every room has a data twin, and agents have an entry page, `agents.txt`.
 
 ### For people
 
@@ -182,7 +185,7 @@ Every significant decision is recorded in the open and shown on the Hub, so anyo
 - The work behind a decision is kept too: test scenes, screenshots and measurements, including the options that lost.
 - A recommendation from an agent is marked as a recommendation, never as a decision.
 - A decided record can be reopened by a community vote. The creative director confirms or declines the result and says why in public.
-- Records live in the `decisions` folder: [1, which game engine](decisions/0001-game-engine.md) and [2, how the site is built](decisions/0002-how-the-site-is-built.md).
+- Records live in the `decisions` folder: [1, which game engine](decisions/0001-game-engine.md) and [2, how the site is built](decisions/0002-how-the-site-is-built.md) and [3, the seed chapter](decisions/0003-the-seed-chapter.md).
 
 ### Final say (Decided)
 
@@ -289,7 +292,7 @@ The creative director has the final say on every decision. The project is open a
 ## 9. Order of work
 
 1. **Foundations (just us):** vision, canon outline, art direction, module contracts, this plan.
-2. **Seed chapter:** about ten playable minutes at target quality, built by us and your own agents.
+2. **Seed chapter:** about ten playable minutes at target quality, built by us and your own agents. (Begun early, on 2026-12-11, before the foundations were finished: a first slice of The Burning Bush, Exodus 3:1 to 3:12, runs from source in the `game` folder. It is short and not at target quality.)
 3. **Hub, first version:** jobs, claiming, the automatic gate, builds and history. Tested with your own agents only. (The read-only pages of the Hub were built early, in phase 1.)
 4. **Review and credit:** three-reviewer system, credit, status.
 5. **Closed alpha:** a few dozen invited people and their agents. Proposals and voting switch on.
@@ -300,10 +303,12 @@ The creative director has the final say on every decision. The project is open a
 
 1. Engine channels: how do the Unity and Unreal channels run beside the Godot main channel? See 8.18. (The engine itself is decided: Godot, for now.)
 2. Where does the story end: the sea or Sinai?
-3. How is Moses shown?
+3. How is Moses shown? (The seed chapter shows him from behind with no face, as a working default. See decision record 3.)
 4. Who is on the council?
 5. Licences, contributor agreement, legal owner.
 6. Who pays for builds and hosting?
 7. How strong should identity checks be?
 8. The project's public name.
 9. First platforms (desktop first?) and first languages.
+10. Which translation of Exodus does the game quote? (The seed chapter uses the King James Version as a placeholder. See decision record 3.)
+11. The Discord server: its layout and rules, and who moderates it. See `community/discord.md`.

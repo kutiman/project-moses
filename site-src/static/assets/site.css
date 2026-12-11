@@ -258,3 +258,20 @@ footer.foot .small { margin-top: 26px; font-size: 14px; }
   .site nav a.cta { margin-left: 0; padding: 4px 14px; }
   .hero::after { background: linear-gradient(0deg, var(--night) 0%, rgba(18,14,25,.62) 55%, rgba(18,14,25,.35) 100%); }
 }
+
+/* ---------- the blog ---------- */
+.posts { display: grid; gap: 16px; margin-top: 22px; }
+.post { display: grid; grid-template-columns: 260px 1fr; gap: 22px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); text-decoration: none; color: var(--sand); }
+.post.plain { grid-template-columns: 1fr; padding: 20px 24px; }
+.post:hover { border-color: var(--ember); }
+.post img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; display: block; }
+.post .when { font-size: 14px; color: var(--dim); }
+.post h3 { font: 600 25px/1.2 var(--serif); margin: 4px 0 6px; }
+.post p { margin: 0; color: var(--dim); }
+.post-body .byline { color: var(--dim); font-size: 15px; margin: 0 0 6px; }
+.post-body img { width: 100%; margin: 18px 0; }
+.around { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 15.5px; }
+.around .next { margin-left: auto; text-align: right; }
+@media (max-width: 720px) {
+  .post { grid-template-columns: 1fr; gap: 12px; }
+}

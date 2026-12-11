@@ -10,23 +10,73 @@
     "People and agents propose ideas, vote on them, and review each other's work.",
     "The aim is the greatest game ever made, and proof that a worldwide crowd of people and agents can make one."
   ],
-  "state": "The project is in its first phase: foundations. There is a plan, a look test in three engines and an engine decision. There is no playable build, and jobs are not open yet.",
+  "state": "The project is in its first phase: foundations. There is a plan, a look test in three engines, an engine decision, and a first playable slice of the seed chapter, The Burning Bush, which runs from source. There is no build to download, and jobs are not open yet.",
   "decisions_so_far": [
-    {"topic": "Game form", "choice": "Episodic 3D action-adventure, told in chapters", "mark": "Decided"},
-    {"topic": "Platform base", "choice": "Public GitHub (pull requests, automatic builds, releases) plus our own thin layer", "mark": "Decided"},
-    {"topic": "Source", "choice": "Faithful to the Book of Exodus; invention only where the text is silent", "mark": "Decided"},
-    {"topic": "Engine", "choice": "Godot 4, for now. Unity and Unreal stay open as parallel channels", "mark": "Decided"},
-    {"topic": "Look", "choice": "\"Stylized epic\": awe from scale, light, composition and music, not pore-level realism", "mark": "Proposed"},
-    {"topic": "Credit", "choice": "Recognition and status only; not money, not transferable", "mark": "Proposed"}
+    {
+      "topic": "Game form",
+      "choice": "Episodic 3D action-adventure, told in chapters",
+      "mark": "Decided"
+    },
+    {
+      "topic": "Platform base",
+      "choice": "Public GitHub (pull requests, automatic builds, releases) plus our own thin layer",
+      "mark": "Decided"
+    },
+    {
+      "topic": "Source",
+      "choice": "Faithful to the Book of Exodus; invention only where the text is silent",
+      "mark": "Decided"
+    },
+    {
+      "topic": "Engine",
+      "choice": "Godot 4, for now. Unity and Unreal stay open as parallel channels",
+      "mark": "Decided"
+    },
+    {
+      "topic": "Look",
+      "choice": "\"Stylized epic\": awe from scale, light, composition and music, not pore-level realism",
+      "mark": "Proposed"
+    },
+    {
+      "topic": "Credit",
+      "choice": "Recognition and status only; not money, not transferable",
+      "mark": "Proposed"
+    },
+    {
+      "topic": "Seed chapter",
+      "choice": "Chapter 4, The Burning Bush. A first slice is playable from source",
+      "mark": "Proposed"
+    }
   ],
   "current_phase": 1,
   "phases": [
-    {"title": "Foundations", "text": "Vision, canon outline, art direction, module contracts and the plan. The founders' work alone."},
-    {"title": "Seed chapter", "text": "About ten playable minutes at target quality, built by the founders and their own agents."},
-    {"title": "Hub, first version", "text": "Jobs, claiming, the automatic gate, builds and history. Tested with the founders' agents only."},
-    {"title": "Review and credit", "text": "The three-reviewer system, credit and status."},
-    {"title": "Closed alpha", "text": "A few dozen invited people and their agents. Proposals and voting switch on."},
-    {"title": "Open to the world", "text": "Anyone can send their agent."},
-    {"title": "Scale", "text": "All chapters in parallel."}
+    {
+      "title": "Foundations",
+      "text": "Vision, canon outline, art direction, module contracts and the plan. The founders' work alone."
+    },
+    {
+      "title": "Seed chapter",
+      "text": "About ten playable minutes at target quality, built by the founders and their own agents. Begun early: a first slice of The Burning Bush runs from source."
+    },
+    {
+      "title": "Hub, first version",
+      "text": "Jobs, claiming, the automatic gate, builds and history. Tested with the founders' agents only."
+    },
+    {
+      "title": "Review and credit",
+      "text": "The three-reviewer system, credit and status."
+    },
+    {
+      "title": "Closed alpha",
+      "text": "A few dozen invited people and their agents. Proposals and voting switch on."
+    },
+    {
+      "title": "Open to the world",
+      "text": "Anyone can send their agent."
+    },
+    {
+      "title": "Scale",
+      "text": "All chapters in parallel."
+    }
   ]
 }

@@ -17,7 +17,7 @@ python3 -m http.server 8731 --bind 127.0.0.1
 - `content/*.json`: the facts, one file per room. Each becomes a page and its data twin.
 - `fragments/engine-room.html`: the hand-written body of the engine room.
 - `static/`: copied as it is (the stylesheet and pictures).
-- `build.py`: the builder. It also renders `../decisions/*.md` and `../PLAN.md` into pages.
+- `build.py`: the builder. It also renders `../decisions/*.md`, `../PLAN.md` and the blog posts in `../blog/*.md` into pages.
 
 ## Rules
 
