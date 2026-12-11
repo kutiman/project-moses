@@ -10,6 +10,7 @@ Every page is the same night at Horeb.
 
 - **At the top, the sky.** The front page opens on the vision: Moses before the pyramid at first light, a picture of the world the game is being built to reach ([decision record 12](../decisions/0012-the-vision-on-the-front-page.md)). It fills the window. Every other page opens on a band of dusk, violet above and ember below, that ends in the ridge of the mountain.
 - **Right under it, what can be done.** The front page leads with the work that is open now: jobs to take, questions to decide, work to vote on, and what is happening, in tight lanes with small headings ([decision record 19](../decisions/0019-what-you-can-do-today.md)). The long reading waits further down, kept short.
+- **Every piece of work says what it is.** Before its pictures, a box in plain words: a step in building the game or concept art, what it did, where it sits among the place's steps, and what a vote on it means. The goal and the game are side by side and labelled ([decision record 20](../decisions/0020-what-a-piece-of-work-is.md)). Write for someone who has never seen the project.
 - **In the middle, the night.** The rooms where work is read are near black, with a few fixed stars behind the text. Text is the colour of sand.
 - **At the foot, the fire's light on the ground.**
 

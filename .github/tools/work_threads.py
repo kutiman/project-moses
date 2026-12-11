@@ -1,4 +1,5 @@
-"""Open a thread on GitHub for each piece of work on the Hub that has none yet (decision record 18).
+"""Open a thread on GitHub for each piece of work on the Hub that has none yet (decision record 18),
+and keep the opening words of each thread in step with the Hub (decision record 20).
 
 A thread is an issue labelled 'work', opened by the publishing workflow, that names its piece in
 a line the Hub looks for. People vote on the piece with the thumbs on it and talk in its comments,
@@ -8,6 +9,9 @@ on GitHub or from the piece's page on the Hub.
 
 It reads the pieces from the Work room's data, which the build has just written, and asks GitHub
 which threads already exist. If GitHub cannot be read, it opens nothing, so that no piece gets two.
+A thread the workflow opened whose opening words differ from what they would be now (what the piece
+is, the question a vote answers, whether it is still the work to judge) has them rewritten. Only the
+workflow's own opening post is touched, never a comment.
 It writes 'opened=<n>' to GITHUB_OUTPUT, so the workflow knows to build the Hub again.
 
 Needs GITHUB_TOKEN with leave to write issues, and GITHUB_REPOSITORY.
@@ -34,17 +38,38 @@ def call(method, path, body=None):
 
 
 def existing():
-    """The pieces that already have a thread opened by the workflow."""
-    have, page = set(), 1
+    """The pieces that already have a thread opened by the workflow: their thread's number and opening words."""
+    have, page = {}, 1
     while True:
         items = call("GET", "/issues?labels=work&state=all&per_page=100&page=%d" % page)
         for x in items:
             m = MARK.search(x.get("body") or "")
-            if m and (x.get("user") or {}).get("login") == OPENER:
-                have.add(m.group(1))
+            if m and (x.get("user") or {}).get("login") == OPENER and "pull_request" not in x:
+                have.setdefault(m.group(1), (x["number"], x.get("body") or ""))
         if len(items) < 100:
             return have
         page += 1
+
+
+def opening(x, site):
+    """A thread's opening words, for someone who has never seen the project."""
+    url = site + x["page"]
+    if x["kind"] == "Concept art":
+        what = "**Concept art, not the game:** a picture of what the game should look like, before any of it is built."
+    else:
+        what = ("**A step in building the game, not concept art.** The pictures are screenshots from the game, "
+                "and on the Hub they are set beside the painting the game is built towards.")
+    q = x.get("question") or {"ask": "Should this work stay as it is?", "for": "Yes.", "against": "No: redo it or take it out."}
+    status = x.get("status") or ""
+    if status:
+        status = "\n\n**No longer the work to judge** (%s). You can still vote, but the newer work is the one to look at." % (status[0].lower() + status[1:])
+    return ("**%s**\n\n%s\n\n%s\n\nSee it on the Hub, with its pictures labelled and where it sits among the other steps: %s%s\n\n"
+            "**The question: %s**\n\n- 👍 **For**: %s\n- 👎 **Against**: %s\n\n"
+            "A vote does not change anything by itself. The votes and comments are shown on the piece's page on the Hub; "
+            "the creative director reads them, decides, and answers here.\n\n"
+            "This thread was opened by the Hub's publishing workflow ([decision record 18](%s/decisions/0018-a-voice-on-the-work/)), "
+            "which keeps these opening words in step with the Hub.\n\n"
+            "<!-- hub-work: %s -->\n") % (x["title"], what, x["summary"], url, status, q["ask"], q["for"], q["against"], site, x["slug"])
 
 
 def say(opened):
@@ -73,15 +98,18 @@ def main():
             raise
     opened = 0
     for x in data.get("pieces", []):
-        if x["slug"] in have or not re.fullmatch(r"[a-z0-9-]+", x["slug"]):
+        if not re.fullmatch(r"[a-z0-9-]+", x["slug"]):
             continue
-        url = site + x["page"]
-        body = ("**%s**\n\n%s\n\n%s\n\nSee it, vote and comment on the Hub: %s\n\n"
-                "A thumbs-up on this thread is a vote **for** the work as it is, a thumbs-down a vote **against** it, "
-                "meaning it should be redone or taken out. Say why in a comment. The votes and comments are shown on "
-                "the piece's page on the Hub. The creative director reads them, decides, and answers here.\n\n"
-                "This thread was opened by the Hub's publishing workflow ([decision record 18](%s/decisions/0018-a-voice-on-the-work/)).\n\n"
-                "<!-- hub-work: %s -->\n") % (x["title"], x["kind"], x["summary"], url, site, x["slug"])
+        body = opening(x, site)
+        if x["slug"] in have:
+            number, now = have[x["slug"]]
+            if now.replace("\r\n", "\n").strip() != body.strip():
+                try:
+                    call("PATCH", "/issues/%d" % number, {"body": body})
+                    print("brought the opening words of #%d in step" % number)
+                except urllib.error.HTTPError as e:
+                    print("could not rewrite the opening words of #%d: %s" % (number, e))
+            continue
         call("POST", "/issues", {"title": "Work: " + x["title"], "body": body, "labels": ["work"]})
         opened += 1
         print("opened the thread for %s" % x["slug"])
