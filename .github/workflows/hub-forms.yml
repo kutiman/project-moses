@@ -1,0 +1,38 @@
+# Proposals and marks sent from the Hub (decision record 11) are opened on GitHub
+# by the person's own account. GitHub drops the label of an issue opened that way
+# unless the person may write to the repository, so this job puts it back, the
+# same label GitHub's own form would have put on, and rebuilds the Hub.
+#
+# Safety: it reads only the issue's title, passed as data, and compares its first
+# word. Nothing from the issue is run or written to a file.
+name: Label what the Hub sends
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  actions: write
+
+jobs:
+  label:
+    if: >-
+      (startsWith(github.event.issue.title, 'Proposal: ') && !contains(github.event.issue.labels.*.name, 'proposal')) ||
+      (startsWith(github.event.issue.title, 'Change: ') && !contains(github.event.issue.labels.*.name, 'change'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add the label and rebuild the Hub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          case "$TITLE" in
+            "Proposal: "*) LABEL=proposal ;;
+            "Change: "*)   LABEL=change ;;
+            *) exit 0 ;;
+          esac
+          gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "$LABEL"
+          # A label added by this job does not start other jobs, so the rebuild is asked for here.
+          gh workflow run publish-site.yml --repo "$GITHUB_REPOSITORY"

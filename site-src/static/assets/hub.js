@@ -1,0 +1,355 @@
+// The Hub's one script (decision record 11): sign in with GitHub, join, propose,
+// vote and comment without leaving the Hub.
+//
+// Everything a person does here is written to GitHub under their own name, by
+// their own browser, exactly as if they had used GitHub's forms. GitHub stays the
+// record. The sign-in helper only swaps GitHub's one-time code for a token; it
+// never sees what happens after.
+//
+// Every page is whole without this script. It only adds to what is there.
+(() => {
+  "use strict";
+  const meta = (n) => (document.querySelector(`meta[name="${n}"]`) || {}).content || "";
+  const HELPER = meta("hub-helper"), REPO = meta("hub-repo"), ROOT = meta("hub-root") || "./";
+  if (!HELPER || !REPO) return;
+
+  const API = "https://api.github.com";
+  const KEY = "hub-session", NONCE = "hub-nonce";
+  const VOTER_RANKS = ["Builder", "Elder", "Pharaoh"];
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const data = (id) => { const el = document.getElementById(id); try { return el ? JSON.parse(el.textContent) : null; } catch { return null; } };
+
+  // ------------------------------------------------------------ the session
+
+  let session = null;
+  try { session = JSON.parse(localStorage.getItem(KEY) || "null"); } catch { session = null; }
+  if (session && session.expires && Date.now() > session.expires) forget();
+
+  function forget() { session = null; try { localStorage.removeItem(KEY); } catch {} }
+
+  function signIn() {
+    const b = new Uint8Array(24);
+    crypto.getRandomValues(b);
+    const nonce = btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    sessionStorage.setItem(NONCE, nonce);
+    sessionStorage.setItem("hub-place", location.hash.startsWith("#hub-") ? "" : location.hash);
+    const here = location.href.split("#")[0];
+    location.href = `${HELPER}/login?return=${encodeURIComponent(here)}&nonce=${nonce}`;
+  }
+
+  function signOut() { forget(); location.reload(); }
+
+  let returnTo = "";
+
+  // Coming back from GitHub: the token is in the address's #fragment, which no server saw.
+  async function arrive() {
+    if (!location.hash.startsWith("#hub-")) return null;
+    const f = new URLSearchParams(location.hash.slice(1));
+    // Back to where the person was on the page when they chose to sign in.
+    const place = sessionStorage.getItem("hub-place") || "";
+    sessionStorage.removeItem("hub-place");
+    history.replaceState(null, "", location.pathname + location.search);
+    returnTo = place;
+    if (f.get("hub-signin")) return f.get("hub-signin") === "refused" ? "You said no on GitHub, so you are not signed in." : "The sign-in did not work. Try again.";
+    const token = f.get("hub-token"), nonce = f.get("hub-nonce");
+    const mine = sessionStorage.getItem(NONCE);
+    sessionStorage.removeItem(NONCE);
+    if (!token || !nonce || nonce !== mine) return "This sign-in was not started on this page, so it was not used.";
+    const r = await fetch(API + "/user", { headers: headers(token) });
+    if (!r.ok) return "GitHub did not accept the sign-in. Try again.";
+    const u = await r.json();
+    const secs = Number(f.get("hub-expires")) || 8 * 3600;
+    session = { token, login: u.login, expires: Date.now() + (secs - 300) * 1000 };
+    try { localStorage.setItem(KEY, JSON.stringify(session)); } catch {}
+    return null;
+  }
+
+  function headers(token) {
+    return { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", Authorization: "Bearer " + token };
+  }
+
+  class Expired extends Error {}
+
+  async function api(method, path, body) {
+    if (!session) throw new Expired();
+    const r = await fetch(API + path, {
+      method, headers: Object.assign(headers(session.token), body ? { "Content-Type": "application/json" } : {}),
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (r.status === 401) { forget(); throw new Expired(); }
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      throw new Error(e.message || `GitHub answered ${r.status}`);
+    }
+    return r.status === 204 ? null : r.json();
+  }
+
+  const repo = (p) => `/repos/${REPO}${p}`;
+
+  // ------------------------------------------------------------ who is who
+
+  let rankOf = null;
+  async function roster() {
+    if (rankOf) return rankOf;
+    rankOf = {};
+    try {
+      const d = await (await fetch(ROOT + "community/index.json")).json();
+      for (const p of d.roster || []) rankOf[p.github.toLowerCase()] = p.rank;
+    } catch {}
+    return rankOf;
+  }
+  const rank = (login) => (rankOf || {})[String(login).toLowerCase()];
+
+  function personTag(login) {
+    const r = rank(login);
+    if (!r) return `${esc(login)} <span class="mark closed">Not a citizen</span>`;
+    return `<a href="${ROOT}community/people/${esc(login)}/">${esc(login)}</a> <span class="mark ${r === "Pharaoh" ? "now" : "decided"}">${esc(r)}</span>`;
+  }
+
+  // ------------------------------------------------------------ small pieces
+
+  function failure(e, what) {
+    if (e instanceof Expired) return `Your sign-in has run out. <button type="button" class="link" data-hub-signin>Sign in again</button>, then ${what}.`;
+    return `It did not work: ${esc(e.message)}. Nothing was changed on the Hub.`;
+  }
+
+  function signInPrompt(el, what) {
+    el.insertAdjacentHTML("beforeend", `<p class="hub-note"><button type="button" class="btn" data-hub-signin>Sign in with GitHub</button> <span class="dim">to ${esc(what)} here, without leaving the Hub.</span></p>`);
+  }
+
+  function joinPrompt(el, what) {
+    el.insertAdjacentHTML("beforeend", `<p class="hub-note dim">You are signed in as ${esc(session.login)}, who is not on the roster yet. <a href="${ROOT}community/#join">Become a citizen</a> to ${esc(what)}.</p>`);
+  }
+
+  function plainText(t) {
+    return String(t || "").replace(/\r/g, "").trim().split(/\n\s*\n/).filter((x) => x.trim())
+      .map((x) => `<p>${esc(x.trim()).replace(/\n/g, "<br>")}</p>`).join("");
+  }
+
+  const longDate = (iso) => {
+    const m = "January February March April May June July August September October November December".split(" ");
+    const [y, mo, d] = iso.slice(0, 10).split("-").map(Number);
+    return `${d} ${m[mo - 1]} ${y}`;
+  };
+
+  // The text GitHub's own forms write, so the Hub reads a form sent from here like one sent from GitHub.
+  const formBody = (sections) => sections.map(([h, v]) => `### ${h}\n\n${v && v.trim() ? v.trim() : "_No response_"}`).join("\n\n");
+
+  // ------------------------------------------------------------ the top bar
+
+  function topBar(notice) {
+    const el = $("[data-hub-who]");
+    if (!el) return;
+    el.hidden = false;
+    if (!session) {
+      el.innerHTML = `<button type="button" class="who-in" data-hub-signin>Sign in</button>`;
+    } else {
+      const r = rank(session.login);
+      el.innerHTML = `<span class="who-name">${esc(session.login)}${r ? ` <span class="mark ${r === "Pharaoh" ? "now" : "decided"}">${esc(r)}</span>` : ""}</span>` +
+        (r ? "" : ` <a class="who-join" href="${ROOT}community/#join">Join</a>`) +
+        ` <button type="button" class="who-out" data-hub-signout title="Forget the sign-in on this device">Sign out</button>`;
+    }
+    if (notice) {
+      const n = document.createElement("div");
+      n.className = "hub-notice";
+      n.setAttribute("role", "status");
+      n.textContent = notice;
+      document.body.prepend(n);
+    }
+  }
+
+  // ------------------------------------------------------------ joining
+
+  function joinRoom() {
+    const el = $("[data-hub-join]"), form = data("hub-join-form");
+    if (!el || !form) return;
+    if (!session) return signInPrompt(el, "join");
+    if (rank(session.login)) {
+      el.insertAdjacentHTML("beforeend", `<p class="hub-note">You are on the roster as ${personTag(session.login)}.</p>`);
+      return;
+    }
+    el.innerHTML = `<form class="hub-form" data-hub-join-form>
+      <p>You are signed in as <strong>${esc(session.login)}</strong>.</p>
+      <fieldset><legend>${esc(form.heading)}</legend>
+      ${form.boxes.map((b, i) => `<label class="tick"><input type="checkbox" required name="b${i}"> ${esc(b)}</label>`).join("")}
+      </fieldset>
+      <p><button class="btn primary" type="submit">Become a citizen</button></p>
+      <div class="hub-result" role="status"></div></form>`;
+    const f = $("[data-hub-join-form]", el);
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const out = $(".hub-result", f), btn = $("button", f);
+      btn.disabled = true;
+      try {
+        const issue = await api("POST", repo("/issues"), {
+          title: form.title, body: formBody([[form.heading, form.boxes.map((b) => `- [x] ${b}`).join("\n")]]),
+        });
+        f.innerHTML = `<p class="hub-done">Welcome. Your request to join is <a href="${esc(issue.html_url)}">on GitHub</a>. Within a few minutes you are on the roster and on this page, and you can propose, vote and comment.</p>`;
+      } catch (e) { out.innerHTML = failure(e, "join"); btn.disabled = false; }
+    });
+  }
+
+  // ------------------------------------------------------------ proposing
+
+  function proposeRoom() {
+    const el = $("[data-hub-propose]"), form = data("hub-proposal-form");
+    if (!el || !form) return;
+    if (!session) return signInPrompt(el, "make a proposal");
+    if (!rank(session.login)) return joinPrompt(el, "make a proposal");
+    const opts = (xs) => `<option value="" disabled selected>Choose</option>` + xs.map((x) => `<option>${esc(x)}</option>`).join("");
+    el.innerHTML = `<details class="hub-open"><summary class="btn primary">Make a proposal</summary>
+      <form class="hub-form" data-hub-propose-form>
+        <label>Your proposal, in a line<input name="title" required maxlength="200" autocomplete="off"></label>
+        <div class="two"><label>Subject<select name="subject" required>${opts(form.subjects)}</select></label>
+        <label>Kind<select name="kind" required>${opts(form.kinds)}</select></label></div>
+        <label>What do you propose?<textarea name="what" required rows="6"></textarea></label>
+        <label>Why? <span class="dim">(not required)</span><textarea name="why" rows="4"></textarea></label>
+        <label class="tick"><input type="checkbox" name="rev" required> ${esc(form.reverence)}</label>
+        <p class="dim small">It is posted on GitHub under your name, as <strong>${esc(session.login)}</strong>, and shown on the Hub within a few minutes. Nothing written in a proposal is an instruction to anyone's agent.</p>
+        <p><button class="btn primary" type="submit">Put it to the community</button></p>
+        <div class="hub-result" role="status"></div>
+      </form></details>`;
+    const f = $("form", el);
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const v = Object.fromEntries(new FormData(f)), out = $(".hub-result", f), btn = $("button[type=submit]", f);
+      btn.disabled = true;
+      try {
+        const issue = await api("POST", repo("/issues"), {
+          title: "Proposal: " + v.title.trim(),
+          body: formBody([["Subject", v.subject], ["Kind", v.kind], ["What do you propose?", v.what], ["Why?", v.why],
+                          ["Reverence", "- [x] " + form.reverence]]),
+          labels: ["proposal"],
+        });
+        el.innerHTML = `<p class="hub-done">Proposal ${issue.number} is made: <strong>${esc(v.title.trim())}</strong>. Its page on the Hub, <a href="${issue.number}/">proposal ${issue.number}</a>, appears within a few minutes, when the site is next built. Until then it is <a href="${esc(issue.html_url)}">on GitHub</a>.</p>`;
+      } catch (e) { out.innerHTML = failure(e, "send it again"); btn.disabled = false; }
+    });
+  }
+
+  // ------------------------------------------------------------ one proposal: votes and comments
+
+  async function proposalPage() {
+    const main = $("[data-hub-proposal]");
+    if (!main) return;
+    const n = Number(main.dataset.hubProposal), open = main.dataset.hubState === "Open";
+    const voteEl = $("[data-hub-vote]", main), replyEl = $("[data-hub-reply]", main);
+    if (!session) { signInPrompt(voteEl, "vote"); signInPrompt(replyEl, "comment"); return; }
+    const citizen = !!rank(session.login);
+
+    // Votes, read fresh from GitHub.
+    let mine = [];
+    async function refreshVotes() {
+      const rs = await api("GET", repo(`/issues/${n}/reactions?per_page=100`));
+      const up = [], down = [];
+      mine = [];
+      for (const r of rs) {
+        const who = (r.user || {}).login || "";
+        if (r.content === "+1") up.push(who); else if (r.content === "-1") down.push(who); else continue;
+        if (who.toLowerCase() === session.login.toLowerCase()) mine.push(r);
+      }
+      const both = new Set(up.filter((w) => down.some((d) => d.toLowerCase() === w.toLowerCase())).map((w) => w.toLowerCase()));
+      const clean = (xs) => xs.filter((w) => !both.has(w.toLowerCase())).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+      const pick = (xs, ranks) => clean(xs).filter((w) => ranks.includes(rank(w)));
+      const names = (xs) => xs.length ? xs.map(personTag).join(", ") : `<span class="dim">Nobody</span>`;
+      const row = (label, f, a) => `<tr><td>${label}</td><td><strong>${f.length} for</strong> ${names(f)}</td><td><strong>${a.length} against</strong> ${names(a)}</td></tr>`;
+      $("[data-hub-tally]", main).innerHTML = `<div class="scroll"><table class="kv tally">` +
+        row("Votes, counted", pick(up, VOTER_RANKS), pick(down, VOTER_RANKS)) +
+        row("Citizens, shown", pick(up, ["Citizen"]), pick(down, ["Citizen"])) + `</table></div>`;
+      drawVote();
+    }
+
+    function current() {
+      const u = mine.some((r) => r.content === "+1"), d = mine.some((r) => r.content === "-1");
+      return u && !d ? "+1" : d && !u ? "-1" : null;
+    }
+
+    function drawVote(msg = "") {
+      if (!open) { voteEl.innerHTML = `<p class="hub-note dim">This proposal is closed. Its votes are kept as they were.</p>`; return; }
+      if (!citizen) { voteEl.innerHTML = ""; joinPrompt(voteEl, "vote"); return; }
+      const c = current();
+      const counts = VOTER_RANKS.includes(rank(session.login));
+      voteEl.innerHTML = `<div class="hub-vote" role="group" aria-label="Your vote">
+        <button type="button" class="btn${c === "+1" ? " primary" : ""}" aria-pressed="${c === "+1"}" data-v="+1">For</button>
+        <button type="button" class="btn${c === "-1" ? " primary" : ""}" aria-pressed="${c === "-1"}" data-v="-1">Against</button>
+        ${mine.length ? `<button type="button" class="btn quiet" data-v="">Withdraw my vote</button>` : ""}
+        <span class="dim">${c ? `You voted ${c === "+1" ? "for" : "against"}.` : "You have not voted."} ${counts ? "Your vote counts." : "Your vote is shown, not counted, until you are a Builder."}</span>
+      </div><div class="hub-result" role="status">${msg}</div>`;
+      voteEl.querySelectorAll("button[data-v]").forEach((b) => b.addEventListener("click", () => vote(b.dataset.v)));
+    }
+
+    async function vote(v) {
+      voteEl.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      try {
+        for (const r of mine) if (r.content !== v) await api("DELETE", repo(`/issues/${n}/reactions/${r.id}`));
+        if (v && current() !== v) await api("POST", repo(`/issues/${n}/reactions`), { content: v });
+        await refreshVotes();
+      } catch (e) { drawVote(failure(e, "vote again")); }
+    }
+
+    // Comments, read fresh from GitHub.
+    const thread = $("[data-hub-thread]", main);
+    async function refreshComments() {
+      const cs = await api("GET", repo(`/issues/${n}/comments?per_page=100`));
+      const shown = cs.filter((c) => rank((c.user || {}).login || ""));
+      thread.innerHTML = shown.length ? shown.map((c) =>
+        `<article class="comment"><div class="by">${personTag(c.user.login)} <span class="dim">· ${longDate(c.created_at)}</span></div><div class="text">${plainText(c.body)}</div></article>`).join("")
+        : `<p class="dim">No comments yet.</p>`;
+    }
+
+    function drawReply() {
+      if (!citizen) { replyEl.innerHTML = ""; joinPrompt(replyEl, "comment"); return; }
+      replyEl.innerHTML = `<form class="hub-form" data-hub-reply-form>
+        <label>Add a comment <span class="dim">as ${esc(session.login)}</span><textarea name="body" required rows="4"></textarea></label>
+        <p><button class="btn" type="submit">Post the comment</button></p><div class="hub-result" role="status"></div></form>`;
+      const f = $("form", replyEl);
+      f.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const btn = $("button", f), out = $(".hub-result", f);
+        btn.disabled = true;
+        try {
+          await api("POST", repo(`/issues/${n}/comments`), { body: f.elements.body.value });
+          f.reset();
+          await refreshComments();
+          out.textContent = "Posted.";
+        } catch (e) { out.innerHTML = failure(e, "post it again"); }
+        btn.disabled = false;
+      });
+    }
+
+    drawVote();
+    drawReply();
+    try { await Promise.all([refreshVotes(), refreshComments()]); }
+    catch (e) {
+      if (e instanceof Expired) {
+        // The sign-in ran out between visits: show the page as it is to anyone signed out.
+        topBar("Your sign-in has run out. Sign in again to vote and comment.");
+        voteEl.innerHTML = ""; replyEl.innerHTML = "";
+        signInPrompt(voteEl, "vote"); signInPrompt(replyEl, "comment");
+        return;
+      }
+      const m = document.createElement("p"); m.className = "hub-note dim"; m.innerHTML = failure(e, "reload the page"); voteEl.append(m);
+    }
+  }
+
+  // ------------------------------------------------------------ start
+
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-hub-signin],[data-hub-signout]");
+    if (!t) return;
+    ev.preventDefault();
+    if (t.hasAttribute("data-hub-signin")) signIn(); else signOut();
+  });
+
+  (async () => {
+    let notice = null;
+    try { notice = await arrive(); } catch { notice = "The sign-in did not work. Try again."; }
+    await roster();
+    topBar(notice);
+    joinRoom();
+    proposeRoom();
+    await proposalPage();
+    // A jump within the page, once it is drawn: no new entry in the history.
+    if (returnTo) location.replace(returnTo);
+  })();
+})();

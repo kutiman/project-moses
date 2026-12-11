@@ -637,3 +637,48 @@ footer.foot .small + .small { margin-top: 6px; }
 .record[id] { scroll-margin-top: calc(var(--bar) + 24px); }
 footer.foot .small.change a:first-of-type { color: var(--gold); }
 @media (max-width: 700px) { .flag { margin-left: 0; margin-top: 8px; } }
+
+/* ---------- acting on the Hub (hub.js, decision record 11) ----------
+   Only the script puts these parts on a page. Without it the page is whole. */
+.site .who { display: flex; align-items: center; gap: 10px; font-size: 14px; white-space: nowrap; flex: none; }
+.site .who[hidden] { display: none; }
+.who button, .hub-note button.link, .hub-result button.link {
+  font: inherit; color: var(--main); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.who .who-in { color: var(--sand); text-decoration: none; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 3px; }
+.who .who-in:hover { border-color: var(--gold); color: #fff; }
+.who .who-name { color: var(--sand); }
+.who .who-out { color: var(--dim); }
+.who .who-join { color: var(--gold); }
+.hub-notice { position: relative; z-index: 60; padding: 12px 20px; text-align: center; font-size: 14.5px; color: var(--sand); background: var(--panel-2); border-bottom: 1px solid var(--line-strong); }
+.hub-note { margin: 14px 0; }
+.hub-done { padding: 16px 20px; border: 1px solid var(--line-strong); border-left: 2px solid var(--good); border-radius: 4px; background: rgba(8, 6, 12, .4); }
+.hub-result:empty { display: none; }
+.hub-result { margin-top: 10px; color: var(--sand); }
+.hub-open > summary { list-style: none; display: inline-block; }
+.hub-open > summary::-webkit-details-marker { display: none; }
+.hub-open[open] > summary { display: none; }
+.hub-form { display: grid; gap: 16px; max-width: 760px; margin: 6px 0 10px; }
+.hub-form label { display: grid; gap: 7px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.hub-form label .dim { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.hub-form label.tick { display: flex; gap: 10px; align-items: flex-start; font: 400 15.5px/1.45 var(--sans); letter-spacing: 0; text-transform: none; color: var(--sand); }
+.hub-form label.tick input { margin-top: 3px; accent-color: var(--ember); }
+.hub-form fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px 16px; display: grid; gap: 10px; margin: 0; }
+.hub-form legend { padding: 0 6px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.hub-form input:not([type]), .hub-form select, .hub-form textarea {
+  font: 400 16px/1.5 var(--sans); letter-spacing: 0; text-transform: none; color: var(--sand); background: var(--night-2);
+  border: 1px solid var(--line-strong); border-radius: 3px; padding: 10px 12px; width: 100%; box-sizing: border-box;
+}
+.hub-form textarea { resize: vertical; font-family: var(--serif); font-size: 17px; }
+.hub-form input:focus, .hub-form select:focus, .hub-form textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 170, 90, .15); }
+.hub-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.hub-form p { margin: 0; }
+.hub-vote { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 18px 0 6px; }
+.btn.quiet { border-style: dashed; color: var(--dim); }
+table.tally td { vertical-align: top; }
+table.tally td strong { display: block; font: 400 20px/1.3 var(--serif); margin-bottom: 4px; }
+.told { font: 400 19px/1.65 var(--serif); }
+.comment { padding: 16px 0 14px; border-top: 1px solid var(--line); max-width: 800px; }
+.comment .by { font-size: 14px; margin-bottom: 6px; }
+.comment .text p { margin: 0 0 10px; font: 400 18px/1.6 var(--serif); }
+@media (max-width: 720px) { .hub-form .two { grid-template-columns: 1fr; } .site .who .who-name .mark { display: none; } }

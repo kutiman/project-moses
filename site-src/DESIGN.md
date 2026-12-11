@@ -2,7 +2,7 @@
 
 **Status: decided.** The creative director chose this design on 2026-12-11. The choice, the other direction that was made, and what was and was not checked are in [decision record 8](../decisions/0008-the-look-of-the-hub.md). The rules below are Claude's wording of the design.
 
-All of it lives in one file, [`static/assets/site.css`](static/assets/site.css). There are no scripts and no downloaded lettering.
+All of it lives in one file, [`static/assets/site.css`](static/assets/site.css). Nothing is downloaded from other sites. Since [decision record 11](../decisions/0011-acting-on-the-hub.md) there is one script, [`static/assets/hub.js`](static/assets/hub.js), sent only when the sign-in helper is switched on. It lets a person sign in and act. It adds to a page and takes nothing away, as rule 7 asks.
 
 ## The idea
 
@@ -75,7 +75,8 @@ Nothing is downloaded, so the look differs a little between devices. A family of
 4. **An empty room is an unlit lamp.** A dashed frame, a small empty ring, and a plain sentence. It must look deliberate and never broken.
 5. **Marks say the state in a word.** Decided, proposed, open, done, now. Only "now" is filled.
 6. **Sections are numbered like chapters,** in roman numerals, on pages made of sections.
-7. **Every part works with no script and no motion.** Motion is added on top, and taken away without loss.
+7. **Every part works with no script and no motion.** Motion is added on top, and taken away without loss. The same holds for acting: where the script adds a form, the page already has a link to the same form on GitHub.
+8. **Forms are the night with a gold label.** A field is a dark well with a hairline that turns gold when it is in use. Its label is in small gold capitals. The one button that sends the form is lit; nothing else on the form is.
 
 ## Adding a part
 

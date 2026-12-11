@@ -68,6 +68,11 @@
       "mark": "Proposed"
     },
     {
+      "topic": "Acting on the Hub",
+      "choice": "Sign in on the Hub with a GitHub account, then join, propose, vote and comment there. GitHub keeps the record",
+      "mark": "Proposed"
+    },
+    {
       "topic": "Licence",
       "choice": "Open under the GPL 3.0 (code) and CC BY-SA 4.0 (everything else); work is given under a contributor agreement",
       "mark": "Decided"
@@ -114,5 +119,6 @@
       "text": "All chapters in parallel."
     }
   ],
-  "discord_url": "https://discord.gg/3RfKa6x2YF"
+  "discord_url": "https://discord.gg/3RfKa6x2YF",
+  "signin_helper": ""
 }

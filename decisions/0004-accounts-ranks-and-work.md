@@ -86,3 +86,4 @@ The strongest argument against waiting: a person who does not write code, and ha
 ## History
 
 - 2026-12-11: The creative director set the direction by voice: the Hub is the main project; ranks, a constitution and a full community. Claude built option A the same day and opened this record.
+- 2026-12-11: [Decision record 11](0011-acting-on-the-hub.md) adds sign-in on the Hub itself, still with a GitHub account. Joining, proposals, votes and comments can be done on the Hub and are kept on GitHub as before.
