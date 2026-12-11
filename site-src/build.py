@@ -1142,7 +1142,7 @@ def build_piece(x, people):
                      past=('<p class="dim">%s. You can still vote, but the newer work is the one to judge.</p>' % E(piece_status(x))) if piece_status(x) else "",
                      tally=tally_html(x, people, r), link=E(t["link"]),
                      thread="".join(comment_html(c, people, r) for c in x["comments"]) or '<p class="dim" data-hub-none>No comments yet.</p>',
-                     unshown=('<p class="dim">%d more on GitHub, from people who have not joined.</p>' % x["comments_not_shown"]) if x["comments_not_shown"] else "")
+                     unshown=('<p class="dim" data-hub-unshown>%d more on GitHub, from people who have not joined.</p>' % x["comments_not_shown"]) if x["comments_not_shown"] else "")
     else:
         talk = """
 <section id="votes">
@@ -1652,7 +1652,7 @@ def build_proposal(x, people, cls):
              ("Kind", E(x["kind"]) or '<span class="dim">Not given</span>'), ("Subject", subject_chips(x["filed"], r)),
              ("On GitHub", '<a href="%s">#%d</a>' % (E(x["link"]), x["number"]))]
     thread = "".join(comment_html(c, people, r) for c in x["comments"])
-    unshown = ('<p class="dim">%d more on GitHub, from people who have not joined.</p>' % x["comments_not_shown"]) if x["comments_not_shown"] else ""
+    unshown = ('<p class="dim" data-hub-unshown>%d more on GitHub, from people who have not joined.</p>' % x["comments_not_shown"]) if x["comments_not_shown"] else ""
     body = head_block(r, "Proposal %d" % x["number"], x["title"], "A proposal to the community, put forward by %s on %s." % (x["by"], long_date(x["opened"])),
                       [("proposal", "The proposal"), ("votes", "Votes"), ("comments", "Comments")])
     body += """
