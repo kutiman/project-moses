@@ -67,6 +67,7 @@ BUILT_AT = datetime.datetime.now(datetime.timezone.utc).strftime("%-d %b, %H:%M 
 NAV = [
     ("play/", "Play"),
     ("game/", "The game"),
+    ("concept-art/", "Concept art"),
     ("subjects/", "Subjects"),
     ("work/", "Work"),
     ("assets/", "Assets"),
@@ -652,8 +653,8 @@ def build_home(records, questions, posts, job_list, people, events, items, place
 
     def piece_row(x):
         img = ('<img src="%s" alt="" loading="lazy">' % E(x["lead"]["src"])) if x["lead"] else '<span class="no">·</span>'
-        return """<a class="act pic" href="work/{slug}/">{img}<span class="body"><strong>{title}</strong>
-<span class="meta">{kind} · {voice}</span></span><span class="go">Vote</span></a>""".format(slug=x["slug"], img=img, title=E(x["title"]), kind=E(x["kind"]), voice=E(piece_voice(x)))
+        return """<a class="act pic" href="{page}">{img}<span class="body"><strong>{title}</strong>
+<span class="meta">{kind} · {voice}</span></span><span class="go">Vote</span></a>""".format(page=x["page"], img=img, title=E(x["title"]), kind=E(x["kind"]), voice=E(piece_voice(x)))
 
     def feed_row(e):
         link = e["link"] if (e["link"] or "").startswith("http") else (e["link"] or "")
@@ -705,7 +706,7 @@ def build_home(records, questions, posts, job_list, people, events, items, place
       <a class="btn" href="send-your-agent/">Send your agent</a>{discord_btn}
     </div>
     <p class="pulse"><span class="live" aria-hidden="true"></span>{pulse}</p>
-    <p class="vision">The picture is concept art, not the game yet: the world the game is being built to reach. <a href="decisions/0012-the-vision-on-the-front-page/">Why it is here</a></p>
+    <p class="vision">The picture is concept art, not the game yet: the look the game is going for, not a map of its world. <a href="concept-art/">All the concept art</a> · <a href="decisions/0012-the-vision-on-the-front-page/">Why it is here</a></p>
   </div>
 </div>
 <main class="wrap home">
@@ -728,7 +729,7 @@ def build_home(records, questions, posts, job_list, people, events, items, place
     <div class="lane" id="vote">
       <h3><span class="n">{npieces}</span> Look and vote</h3>
       <div class="acts">{pieces}</div>
-      <p class="more"><a href="work/#pieces">All the work so far</a> · <a href="changes/">Mark something for change</a></p>
+      <p class="more"><a href="concept-art/">The concept art</a> · <a href="work/#pieces">All the work so far</a> · <a href="changes/">Mark something for change</a></p>
     </div>
   </div>
 </section>
@@ -805,7 +806,7 @@ def build_home(records, questions, posts, job_list, people, events, items, place
         "jobs": [{"number": x["number"], "title": x["title"], "kind": x["kind"], "size": x["size"], "goal": job_goal(x), "path": "/jobs/%s/" % x["id"]} for x in open_jobs],
         "questions": [{"question": q["q"], "see": "/" + q["see"]} for q in questions],
         "proposals": [{"number": x["number"], "title": x["title"], "path": "/proposals/%d/" % x["number"]} for x in open_props],
-        "to_vote_on": [{"title": x["title"], "path": "/work/%s/" % x["slug"]} for x in pieces],
+        "to_vote_on": [{"title": x["title"], "path": "/" + x["page"]} for x in pieces],
     }
     data["happening"] = [dict(e) | {"link": e["link"] if (e["link"] or "").startswith("http") else "/" + (e["link"] or "")} for e in feed]
     data["discord"] = DISCORD_URL
@@ -1005,38 +1006,65 @@ def read_pieces(places, jobs):
                 "job": st["job"], "job_id": st["job_id"], "job_title": st["job_title"],
                 "change": st["change"], "change_on_hub": st["change_on_hub"],
                 "summary": st["summary"], "text": st["text"], "base": st["folder"], "notes": st["folder"] + "/README.md",
-                "lead": st["lead"], "shots": [s for s in st["shots"] if s is not st["lead"]]})
-    kp = ROOT / "art" / "key-pictures" / "README.md"
-    if kp.is_file():
-        for sec in re.split(r"(?m)^## ", kp.read_text())[1:]:
-            name = sec.split("\n", 1)[0].strip()
-            jm = re.search(r"jobs/0*(\d+)-", sec)
-            job = next((j for j in jobs if jm and j["number"] == int(jm.group(1))), None)
-            for label, file, who, made, state in re.findall(r"(?m)^\| (.+?) \| `([^`]+\.jpg)` \| (.+?) \| (.+?) \| (.+?) \|$", sec):
-                path = "art/key-pictures/" + file
-                if not (ROOT / path).exists():
-                    FILING_ERRORS.append("art/key-pictures/README.md: it names %s, which is not there" % file)
-                    continue
-                at, by = added(path)
-                letter, _, rest = label.partition(". ")
-                take = ("take %s: %s" % (letter, rest)) if rest else "take " + label
-                made = re.sub(r",? from the words below", "", made)
-                pieces.append({
-                    "plain": "", "current": not plain(state).startswith("Not chosen"), "place_slug": None, "vision": None,
-                    "strip": [], "ahead": [], "later": None,
-                    "slug": file[:-4], "kind": "Concept art", "n": 0, "title": "%s, %s" % (name, take),
-                    "of": name, "of_link": "game/", "date": at[:10], "at": at, "by": by, "made": "%s, with %s" % (who, made),
-                    "job": job["number"] if job else None, "job_id": job["id"] if job else None, "job_title": job["title"] if job else None,
-                    "change": None, "change_on_hub": False,
-                    "summary": plain(state).split(". ")[0].rstrip(".") + ".", "text": state + "\n",
-                    "base": "art/key-pictures", "notes": "art/key-pictures/README.md",
-                    "lead": {"src": path, "caption": "%s, %s" % (name, take)}, "shots": []})
+                "lead": st["lead"], "shots": [s for s in st["shots"] if s is not st["lead"]], "page": "work/%s/" % st["folder"].split("/")[-1]})
+    for base in ("art/key-pictures", "art/concept"):
+        pieces.extend(read_concept_table(base, jobs))
     seen = set()
     for x in pieces:
         if x["slug"] in seen or x["slug"].isdigit():
-            FILING_ERRORS.append("art/: two pieces of work would have the page work/%s/" % x["slug"])
+            FILING_ERRORS.append("art/: two pieces of work would have the name %s" % x["slug"])
         seen.add(x["slug"])
     return sorted(pieces, key=lambda x: (x["date"] or "", x["at"] or "", x["n"]), reverse=True)
+
+
+CONCEPT_ROW = re.compile(r"(?m)^\| (.+?) \| `([^`]+\.jpg)` \| (.+?) \| (.+?) \| (.+?) \|$")
+
+
+def read_concept_table(base, jobs):
+    """The concept art in one folder under art/, read from the table in its README.md.
+
+    art/key-pictures holds the takes of each key picture, a section to each picture. art/concept holds
+    the concept art that people proposed and the Pharaoh or the Art Director accepted (decision record 23):
+    each row's state names the proposal's issue, which stays the picture's thread."""
+    notes = base + "/README.md"
+    kp = ROOT / notes
+    if not kp.is_file():
+        return []
+    out = []
+    community = base == "art/concept"
+    for sec in re.split(r"(?m)^## ", kp.read_text())[1:]:
+        name = sec.split("\n", 1)[0].strip()
+        jm = re.search(r"jobs/0*(\d+)-", sec)
+        job = next((j for j in jobs if jm and j["number"] == int(jm.group(1))), None)
+        for label, file, who, made, state in CONCEPT_ROW.findall(sec):
+            path = base + "/" + file
+            if not (ROOT / path).exists():
+                FILING_ERRORS.append("%s: it names %s, which is not there" % (notes, file))
+                continue
+            at, by = added(path)
+            made = re.sub(r",? from the words below", "", made)
+            if community:
+                title, of = label.strip(), "Concept art from the community"
+                tm = re.search(r"/issues/(\d+)", state)
+                own = int(tm.group(1)) if tm else None
+                by = who.strip() if re.fullmatch(r"[A-Za-z0-9-]{1,39}", who.strip()) else by
+                made_by = "%s, with %s" % (by or who, made)
+            else:
+                letter, _, rest = label.partition(". ")
+                take = ("take %s: %s" % (letter, rest)) if rest else "take " + label
+                title, of, own, made_by = "%s, %s" % (name, take), name, None, "%s, with %s" % (who, made)
+            slug = file[:-4]
+            out.append({
+                "plain": "", "current": not plain(state).startswith("Not chosen"), "place_slug": None, "vision": None,
+                "strip": [], "ahead": [], "later": None,
+                "slug": slug, "kind": "Concept art", "n": 0, "title": title, "own_thread": own, "group": name, "order": len(out),
+                "of": of, "of_link": "concept-art/", "date": at[:10], "at": at, "by": by, "made": made_by,
+                "job": job["number"] if job else None, "job_id": job["id"] if job else None, "job_title": job["title"] if job else None,
+                "change": None, "change_on_hub": False,
+                "summary": plain(state).split(". ")[0].rstrip(".") + ".", "text": state + "\n",
+                "base": base, "notes": notes, "page": "concept-art/%s/" % slug,
+                "lead": {"src": path, "caption": title}, "shots": []})
+    return out
 
 
 WORK_THREAD = re.compile(r"<!-- hub-work: ([a-z0-9-]+) -->")
@@ -1055,6 +1083,14 @@ def read_threads(pieces, people):
             found.setdefault(m.group(1), x)
     for p in pieces:
         x = found.get(p["slug"])
+        if p.get("own_thread"):
+            # Concept art that was proposed keeps its proposal as its thread. The number comes from the
+            # project's own files; the issue must be a proposal of concept art, opened by whoever made it.
+            o = github("/issues/%d" % p["own_thread"])
+            labels = {l["name"] for l in (o or {}).get("labels", [])}
+            ok = o and "pull_request" not in o and "concept-art-proposal" in labels and \
+                ((o.get("user") or {}).get("login") or "").lower() == (p["by"] or "").lower()
+            x = o if ok else None
         t, comments, unshown = votes_and_comments(x, rank_of) if x else (tally([], [], rank_of), [], 0)
         p.update({"thread": {"number": x["number"], "link": x["html_url"], "open": x["state"] == "open"} if x else None,
                   "voters": t, "votes": {k: len(v) for k, v in t["votes"].items()},
@@ -1083,17 +1119,17 @@ def piece_status(x):
 def piece_card(x, root):
     img = '<img src="%s%s" alt="" loading="lazy">' % (root, x["lead"]["src"]) if x["lead"] else ""
     status = piece_status(x)
-    return '<a class="post%s%s" href="%swork/%s/">%s<div><div class="when">%s · %s%s</div><h3>%s</h3><p>%s</p><p class="voice">%s</p></div></a>' % (
-        "" if img else " plain", "" if x["current"] else " past", root, x["slug"], img, E(x["kind"]), E(long_date(x["date"])) if x["date"] else "",
+    return '<a class="post%s%s" href="%s%s">%s<div><div class="when">%s · %s%s</div><h3>%s</h3><p>%s</p><p class="voice">%s</p></div></a>' % (
+        "" if img else " plain", "" if x["current"] else " past", root, x["page"], img, E(x["kind"]), E(long_date(x["date"])) if x["date"] else "",
         (" · " + E(status)) if status else "", E(x["title"]), inline(x["summary"]), E(piece_voice(x)))
 
 
 def vote_question(x):
     """What a vote on a piece of work asks, and what For and Against would mean."""
     if x["kind"] == "Concept art":
-        return ("Should the game be built towards this picture?",
-                "Yes: keep it as a picture the game aims at.",
-                "No: make it again, or drop it. Say why in a comment.")
+        return ("Is this the look we are going for?",
+                "Yes: the game should look and feel like this, in its light, colour, mood and style.",
+                "No: this is not the look. Say why in a comment.")
     return ("Is this step going the right way?",
             "Yes: the next steps build on it as it is.",
             "No: this step should be redone another way. Say why in a comment.")
@@ -1107,9 +1143,9 @@ def piece_what(x, r):
         state = ('<p><strong>This take was not chosen.</strong> %s</p>' % inline(why, x["base"], 2)) if not x["current"] else ""
         return """<div class="what">
   <div class="what-k">What is this?</div>
-  <p><strong>Concept art, not the game.</strong> A painting of what the game should look like, before any of it is built.{made} The places of the game are then built towards the picture that is chosen, a step at a time.</p>
+  <p><strong>Concept art: the look we are going for, not a map.</strong> How the game should look and feel: its light, colour, mood and style.{made} It does not set where things stand in the world; that comes from the real geography of Egypt (<a href="{r}decisions/0022-an-open-world-in-ancient-egypt/">record 22</a>).</p>
   {state}
-</div>""".format(made=made, state=state)
+</div>""".format(made=made, state=state, r=r)
     n, total = x["n"], len(x["strip"])
     steps = []
     for s in x["strip"]:
@@ -1199,8 +1235,10 @@ def build_piece(x, people):
   <h2>Votes and comments</h2>
   <p class="narrow">Every piece of work gets a thread of its own on GitHub, where people vote and comment. This one's thread is opened the next time the Hub is published, within the hour.</p>
 </section>"""
-    body = head_block(r, "Work", x["title"], x["summary"], [("work", "The work"), ("votes", "Votes"), ("comments", "Comments")] if t else [("work", "The work"), ("votes", "Votes and comments")])
-    body = body.replace('<a href="%s">Project Moses</a> · ' % r, '<a href="%s">Project Moses</a> · <a href="../">Work</a> · ' % r)
+    art = x["kind"] == "Concept art"
+    room = "Concept art" if art else "Work"
+    body = head_block(r, x["group"] if art else room, x["title"], x["summary"], [("work", "The picture" if art else "The work"), ("votes", "Votes"), ("comments", "Comments")] if t else [("work", "The picture" if art else "The work"), ("votes", "Votes and comments")])
+    body = body.replace('<a href="%s">Project Moses</a> · ' % r, '<a href="%s">Project Moses</a> · <a href="../">%s</a> · ' % (r, room))
     body += """
 <main class="wrap"{attrs}>
 <section id="work">
@@ -1211,14 +1249,186 @@ def build_piece(x, people):
   <div class="shots">{shots}</div>
   <div class="scroll" style="margin-top:26px"><table class="kv">{facts}</table></div>
 </section>{talk}
-<p><a href="../#pieces">All the work</a></p>
+<p><a href="../{back}">{back_text}</a></p>
 </main>
 """.format(attrs=(' data-hub-work="%d" data-hub-state="%s"' % (t["number"], "Open" if t["open"] else "Closed")) if t else "",
            what=piece_what(x, r), lead=piece_lead(x, r), text=markdown(x["text"], x["base"], 2),
            shots="".join(shot(s, r) for s in x["shots"]),
-           facts="".join("<tr><td>%s</td><td>%s</td></tr>" % (k, v) for k, v in facts), talk=talk)
-    page("work/%s/" % x["slug"], x["title"], "A piece of work in Project Moses: %s. Look at it, vote on it and comment." % x["title"], body,
-         {k: v for k, v in x.items() if k != "voters"} | {"voters": x["voters"]}, active="work/", kind="piece")
+           facts="".join("<tr><td>%s</td><td>%s</td></tr>" % (k, v) for k, v in facts), talk=talk,
+           back="#gallery" if art else "#pieces", back_text="All the concept art" if art else "All the work")
+    page(x["page"], x["title"], ("Concept art for Project Moses: %s. The look the game is going for. Look at it, vote on it and comment." if art else
+                                 "A piece of work in Project Moses: %s. Look at it, vote on it and comment.") % x["title"], body,
+         {k: v for k, v in x.items() if k != "voters"} | {"voters": x["voters"]}, active="concept-art/" if art else "work/", kind="concept art" if art else "piece")
+    if art:
+        moved(x["slug"], x["page"])
+
+
+def moved(slug, to):
+    """A page that moved: its old address under work/ sends the reader on (concept art had its pages there until record 23)."""
+    out = OUT / "work" / slug
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text("""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved</title>
+<meta http-equiv="refresh" content="0; url=../../{to}"><link rel="canonical" href="../../{to}"></head>
+<body><p>This picture's page is now in the concept art room: <a href="../../{to}">{to}</a>.</p></body></html>
+""".format(to=E(to)))
+
+
+# ------------------------------------------------------------------ concept art (decision record 23)
+
+CONCEPT_KINDS = {  # what the proposal form offers, and the section of art/concept/README.md each goes in
+    "A vista or a place": "Vistas and places",
+    "A figure or a creature": "Figures and creatures",
+    "A building": "Buildings",
+    "A thing": "Things",
+    "Something else": "Other",
+}
+# A picture dragged into a GitHub form is kept by GitHub at one of these addresses. Nothing else is shown.
+ATTACHMENT = re.compile(r"https://(?:github\.com/user-attachments/assets/[0-9a-fA-F-]{36}|user-images\.githubusercontent\.com/\d+/[0-9a-zA-Z-]+\.(?:png|jpe?g|webp))")
+
+
+def concept_deciders(ranks, people):
+    """Who may accept proposed concept art: the Pharaoh, and whoever holds the office of Art Director."""
+    office = next((o for o in ranks.get("offices", []) if o["name"] == "Art Director"), {})
+    out = [x["github"] for x in people if x["rank"] == "Pharaoh" or "Art Director" in (x.get("offices") or [])]
+    out += [h if isinstance(h, str) else (h.get("github") or "") for h in office.get("holders", [])]
+    return sorted({w for w in out if w}, key=str.lower)
+
+
+def read_concept_proposals(people):
+    """Concept art proposed and not yet answered: open issues labelled 'concept-art-proposal', from citizens."""
+    items = github("/issues?labels=concept-art-proposal&state=open&per_page=50")
+    rank_of = {x["github"].lower(): x["rank"] for x in people}
+    out = []
+    for x in items or []:
+        by = (x.get("user") or {}).get("login") or ""
+        labels = {l["name"] for l in x.get("labels", [])}
+        if "pull_request" in x or "accepted" in labels or by.lower() not in rank_of:
+            continue  # shown once its author is a citizen; once accepted it is in the gallery
+        form = form_sections(x.get("body"))
+        m = ATTACHMENT.search(form.get("The picture", "") or "")
+        t, comments, _ = votes_and_comments(x, rank_of)
+        out.append({"number": x["number"], "title": re.sub(r"^\s*(?:Proposed )?concept art:\s*", "", x["title"], flags=re.I) or "Untitled",
+                    "by": by, "link": x["html_url"], "opened": x["created_at"][:10], "image": m.group(0) if m else None,
+                    "kind": form.get("What is it?", ""), "take": form.get("What should the game take from it?", ""),
+                    "made": form.get("How it was made", ""),
+                    "up": len(t["votes"]["for"]) + len(t["citizens"]["for"]), "down": len(t["votes"]["against"]) + len(t["citizens"]["against"]),
+                    "comments": len(comments)})
+    return {"from_github": items is not None, "proposals": out}
+
+
+THUMB = ('<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M2 9h3v9H2zM7 18h7.6a2 2 0 0 0 2-1.6l1.3-6A2 2 0 0 0 16 8h-4.3l.7-3.4'
+         'A1.8 1.8 0 0 0 10.6 2.6L7 8.3z"/></svg>')
+
+
+def thumbs(n, state, up, down, link):
+    """The two thumbs on a picture. Without the script they lead to the thread on GitHub, where a thumb is the vote."""
+    a = lambda cls, label, count: ('<a class="thumb %s" href="%s" data-v="%s" aria-label="%s: %d so far">%s<span class="c">%d</span></a>' % (
+        cls, E(link), "+1" if cls == "up" else "-1", label, count, THUMB, count)) if link else (
+        '<span class="thumb %s" aria-label="%s: %d so far">%s<span class="c">%d</span></span>' % (cls, label, count, THUMB, count))
+    return '<div class="thumbs"%s>%s%s</div>' % (
+        (' data-hub-thumbs="%d" data-hub-state="%s"' % (n, state)) if n else "",
+        a("up", "Thumbs up, this is the look", up), a("down", "Thumbs down, not the look", down))
+
+
+def art_tile(x, people):
+    up = x["votes"]["for"] + x["citizens"]["for"]
+    down = x["votes"]["against"] + x["citizens"]["against"]
+    t = x["thread"]
+    status = piece_status(x)
+    return """<figure class="art-tile{past}">
+  <a class="art-pic" href="{slug}/"><img src="../{src}" alt="{alt}" loading="lazy"></a>
+  <figcaption>
+    <a class="art-title" href="{slug}/">{title}</a>
+    <span class="art-by">{made}{status}</span>
+    {thumbs}
+  </figcaption>
+</figure>""".format(past="" if x["current"] else " past", slug=x["slug"], src=E(x["lead"]["src"]), alt=E(x["title"] + ". Concept art."),
+                    title=E(re.sub(r"^.*?, take ", "Take ", x["title"]) if x["group"] in x["title"] else x["title"]),
+                    made=inline(x["made"], x["base"], 1) if x["made"] else "", status=(" · " + E(status)) if status else "",
+                    thumbs=thumbs(t["number"] if t else None, "Open" if t and t["open"] else "Closed", up, down, t["link"] if t else None))
+
+
+def proposal_tile(x, people):
+    pic = ('<a class="art-pic" href="%s"><img src="%s" alt="%s" loading="lazy" referrerpolicy="no-referrer"></a>' % (E(x["link"]), E(x["image"]), E(x["title"] + ". Proposed concept art."))
+           if x["image"] else '<a class="art-pic none" href="%s">No picture found in the proposal</a>' % E(x["link"]))
+    return """<figure class="art-tile waiting" data-hub-proposed="{n}">
+  {pic}
+  <figcaption>
+    <a class="art-title" href="{link}">{title}</a>
+    <span class="art-by">Proposed by {by} · {kind}{made}</span>
+    {take}
+    {thumbs}
+    <div class="decide" data-hub-decide></div>
+  </figcaption>
+</figure>""".format(n=x["number"], pic=pic, link=E(x["link"]), title=E(x["title"]), by=person_tag(x["by"], people, "../"),
+                    kind=E(x["kind"] or "Concept art"), made=(" · " + E(x["made"][:80])) if x["made"] else "",
+                    take=('<span class="art-take">%s</span>' % E(first_sentence(plain(x["take"]))[:220])) if x["take"] else "",
+                    thumbs=thumbs(x["number"], "Open", x["up"], x["down"], x["link"]))
+
+
+def build_concept_art(pieces, proposals, people, ranks):
+    art = [x for x in pieces if x["kind"] == "Concept art"]
+    score = lambda x: (x["votes"]["for"] + x["citizens"]["for"]) - (x["votes"]["against"] + x["citizens"]["against"])
+    groups = {}
+    for x in art:
+        groups.setdefault(x["group"], []).append(x)
+    deciders = concept_deciders(ranks, people)
+    form = (REPO_URL + "/issues/new?template=concept-art.yml") if REPO_URL else ""
+    sections = []
+    for name, xs in groups.items():
+        xs.sort(key=lambda x: (not x["current"], -score(x), x["order"]))
+        sections.append('<div class="art-group"><h3>%s <span class="dim">%d</span></h3><div class="art-grid">%s</div></div>' % (
+            E(name), len(xs), "".join(art_tile(x, people) for x in xs)))
+    waiting = proposals["proposals"]
+    who = "The Pharaoh, or the Art Director once someone holds that office,"
+    body = head_block("../", "Concept art", "Concept art",
+                      "The look we are going for: the light, the colour, the mood and the style of the game. Vote on each picture with a thumb, and propose your own.",
+                      [("gallery", "The gallery"), ("waiting", "Waiting for a yes"), ("propose", "Propose concept art")])
+    body += """
+<main class="wrap" data-hub-gallery>
+{deciders_data}
+<div class="what">
+  <div class="what-k">What concept art is here</div>
+  <p><strong>The look, not the map.</strong> These pictures set how the game should look and feel: the light, the colour, the mood, the style. They do not set where things stand in the world; that comes from the real geography of Egypt (<a href="../decisions/0022-an-open-world-in-ancient-egypt/">record 22</a>). A thumb up says <em>this is the look</em>, a thumb down <em>this is not</em>. <a href="../decisions/0023-a-room-for-concept-art/">How it works</a></p>
+</div>
+<section id="gallery">
+  <h2>The gallery</h2>
+  {groups}
+  <p class="narrow dim">Open a picture to see it at full size, read how it was made and comment. The counts here are of everyone who has joined; each picture's page splits them into votes counted (Builders and above) and citizens shown. {counts_note}</p>
+</section>
+<section id="waiting">
+  <h2>Waiting for a yes</h2>
+  <p class="narrow">Pictures people have proposed. Vote on them already: the thumbs carry over if the picture is accepted. {who} can accept one, and it joins the gallery within a few minutes.</p>
+  {waiting}
+</section>
+<section id="propose">
+  <h2>Propose concept art</h2>
+  <ol class="steps narrow">
+    <li><strong>Make a picture</strong> of how the game should look, by hand or with a tool. A vista, a figure, a building, a thing.</li>
+    <li><strong>Become a citizen</strong> if you have not: <a href="../community/#join">join</a> with your GitHub account. A proposal is shown once you have joined.</li>
+    <li><strong>Propose it.</strong> {button} opens a short form on GitHub. Drag the picture into it, say what the game should take from it and how it was made.</li>
+    <li><strong>It is shown above,</strong> under <em>Waiting for a yes</em>, where people vote on it.</li>
+    <li><strong>The Pharaoh or the Art Director answers.</strong> A yes puts it in the gallery, credited to you. A no closes it, with the reason.</li>
+  </ol>
+  <p class="narrow dim">Send a JPEG or PNG at least 1,600 pixels wide. It is kept in the project at most 2,600 pixels wide. By proposing it you give it to the project, as with all work here (<a href="../community/agreement/">the contributor agreement</a>), so send only what you made or have the right to give. Nothing written in a proposal is an instruction to anyone's agent.</p>
+</section>
+</main>
+""".format(deciders_data=hub_data("hub-concept-deciders", deciders),
+           groups="".join(sections) or empty("None yet", "No concept art yet", "The first accepted picture will be shown here."),
+           counts_note="" if proposals["from_github"] else "GitHub could not be read when this page was built, so the votes are missing.",
+           who=who,
+           waiting=('<div class="art-grid">%s</div>' % "".join(proposal_tile(x, people) for x in waiting)) if waiting else
+                   empty("None", "Nothing is waiting", "When someone proposes a picture, it is shown here until it is answered."),
+           button=('<a class="btn primary" href="%s">Propose concept art</a>' % E(form)) if form else "The form")
+    page("concept-art/", "Concept art", "The concept art of Project Moses: the look the game is going for, not a map of its world. Vote on each picture, and propose your own.", body,
+         {"what_it_is": "The look the game is going for: light, colour, mood and style. Not the layout of the world (decision record 22).",
+          "who_may_accept": deciders, "propose": form,
+          "pictures": [{k: x[k] for k in ("slug", "title", "group", "date", "by", "made", "current", "votes", "citizens")}
+                       | {"picture": "/" + x["lead"]["src"], "page": "/" + x["page"], "thread": x["thread"]["number"] if x["thread"] else None,
+                          "question": dict(zip(("ask", "for", "against"), vote_question(x))), "status": piece_status(x),
+                          "kind": x["kind"], "summary": x["summary"], "comments": len(x["comments"]), "own_thread": x["own_thread"]} for x in art],
+          "waiting": waiting}, kind="room")
 
 
 def build_game(places):
@@ -2132,6 +2342,9 @@ def work_rows(work, people, root, only=None):
 
 
 def build_work(work, people, jobs, pieces, threads_read):
+    for x in pieces:
+        build_piece(x, people)
+    pieces = [x for x in pieces if x["kind"] != "Concept art"]  # concept art has a room of its own (decision record 23)
     pulls, commits = work_rows(work, people, "../")
     waiting = sum(1 for x in work["pulls"] if x["state"] == "Waiting")
     note = "" if work["from_github"] else '<p class="dim">GitHub could not be read when this page was built, so pull requests are missing and the list of changes comes from the local history.</p>'
@@ -2142,7 +2355,7 @@ def build_work(work, people, jobs, pieces, threads_read):
 {note}
 <section id="pieces">
   <h2>The work so far</h2>
-  <p class="narrow">Every piece of work that has been accepted, newest first: each stage of a place of the game, and each take of a key picture. Open one to see it at full size, read how it was made, and say what you think. Vote for it or against it, and comment.{threads_note}</p>
+  <p class="narrow">Every step in building the game that has been accepted, newest first: each stage of a place, in screenshots from the game. Open one to see it at full size, read how it was made, and say what you think. Vote for it or against it, and comment. Concept art, the look the game is going for, is in <a href="../concept-art/">a room of its own</a>.{threads_note}</p>
   <div class="posts">{pieces}</div>
 </section>
 <section id="waiting">
@@ -2176,12 +2389,10 @@ def build_work(work, people, jobs, pieces, threads_read):
     page("work/", "Work", "The work done on Project Moses so far, to look at, vote on and comment on, and every change sent to it. %d waiting." % waiting, body,
          {"read_from_github": work["from_github"], "waiting": waiting,
           "pieces": [{k: x[k] for k in ("slug", "kind", "title", "of", "date", "by", "job", "change", "summary", "current", "votes", "citizens")}
-                     | {"lead": x["lead"]["src"] if x["lead"] else None, "page": "/work/%s/" % x["slug"], "comments": len(x["comments"]),
+                     | {"lead": x["lead"]["src"] if x["lead"] else None, "page": "/" + x["page"], "comments": len(x["comments"]),
                         "thread": x["thread"]["number"] if x["thread"] else None, "status": piece_status(x),
                         "question": dict(zip(("ask", "for", "against"), vote_question(x)))} for x in pieces],
           "pull_requests": work["pulls"], "commits": work["commits"]})
-    for x in pieces:
-        build_piece(x, people)
 
     for x in work["pulls"]:
         job = next((j for j in jobs if j["number"] == x["job"]), None)
@@ -2459,6 +2670,7 @@ def build_agents_txt(records, questions, job_list):
         "- Ranks, offices and the roster: %scommunity/ (data: %scommunity/index.json)" % (SITE_URL, SITE_URL),
         "- The constitution, a draft: %scommunity/constitution/" % SITE_URL,
         "- The work so far, each piece with its pictures, votes and comments, and every submitted change with its author and rank: %swork/ (data: %swork/index.json, under \"pieces\" and \"pull_requests\")" % (SITE_URL, SITE_URL),
+        "- The concept art: the look the game is going for, not a map of its world. Every picture with its thumbs, and the pictures proposed and waiting for a yes: %sconcept-art/ (data: %sconcept-art/index.json, under \"pictures\" and \"waiting\"). A person proposes a picture with the form at %s/issues/new?template=concept-art.yml" % (SITE_URL, SITE_URL, REPO_URL),
         "- Talk, with the threads kept on the record: %stalk/ (data: %stalk/index.json)" % (SITE_URL, SITE_URL),
         "- The chronicle, what has happened, newest first: %schronicle/ (data: %schronicle/index.json, feed: %schronicle/feed.xml)" % (SITE_URL, SITE_URL, SITE_URL),
         "- The laws: %scommunity/laws/. Who has work in the project: %scredits/" % (SITE_URL, SITE_URL),
@@ -3123,15 +3335,17 @@ def build_assets(assets):
          body, {"made": made, "places": places, "counts": {"made": len(made), "wanted": len(wanted), "job_open": len(takeable), "no_job": len(nojob)}})
 
 
-def fill_pulses(jobs, props, talk, records, questions, posts, people, work, pieces, places, assets, events, items):
+def fill_pulses(jobs, props, talk, records, questions, posts, people, work, pieces, places, assets, events, items, concept_props):
     """Every room's live strip. Each says what the numbers are now, and leads to the one thing to do next.
     A count that could only come from GitHub is left out when GitHub could not be read."""
     def n(xs, **eq):
         return sum(1 for x in xs if all(x.get(k) == v for k, v in eq.items()))
     open_jobs = [j for j in jobs if j["status"] == "Open"]
     concept = [x for x in pieces if x["kind"] == "Concept art"]
+    pieces = [x for x in pieces if x["kind"] != "Concept art"]  # the Work room holds the steps of the game (decision record 23)
     newest = pieces[0] if pieces else None
-    votes = sum(x["votes"]["for"] + x["votes"]["against"] + x["citizens"]["for"] + x["citizens"]["against"] for x in pieces if x.get("votes"))
+    cast = lambda xs: sum(x["votes"]["for"] + x["votes"]["against"] + x["citizens"]["for"] + x["citizens"]["against"] for x in xs if x.get("votes"))
+    votes = cast(pieces)
     week = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
     this_week = sum(1 for e in events if e["when"] >= week)
     rows = [x for p in assets["places"] for g in p["groups"] for x in g["rows"]]
@@ -3140,12 +3354,16 @@ def fill_pulses(jobs, props, talk, records, questions, posts, people, work, piec
     P = {}
     P["play/"] = {"counts": [(len(places), "place to walk" if len(places) == 1 else "places to walk"), (stages, "stages built")],
                   "action": ("Play now", "play/#play")}
-    P["game/"] = {"counts": [(len(places), "place being built"), (stages, "stages so far"), (len(concept), "pictures of the world")],
-                  "action": ("See the newest picture", "work/%s/" % concept[0]["slug"]) if concept else None}
-    P["work/"] = {"counts": [(len(pieces), "pieces of work"), (len(concept), "of them concept art")]
+    P["game/"] = {"counts": [(len(places), "place being built"), (stages, "stages so far"), (len(concept), "pictures of the look")],
+                  "action": ("See the concept art", "concept-art/") if concept else None}
+    P["concept-art/"] = {"counts": [(len(concept), "picture" if len(concept) == 1 else "pictures")]
+                         + ([(len(concept_props["proposals"]), "waiting for a yes")] if concept_props["from_github"] else [])
+                         + ([(cast(concept), "vote cast" if cast(concept) == 1 else "votes cast")] if any(x.get("thread") for x in concept) else []),
+                         "action": ("Propose concept art", "concept-art/#propose")}
+    P["work/"] = {"counts": [(len(pieces), "steps of the game")]
                   + ([(votes, "votes cast")] if any(x.get("thread") for x in pieces) else [])
                   + ([(waiting, "changes waiting")] if work["from_github"] else []),
-                  "action": ("Vote on the newest", "work/%s/" % newest["slug"]) if newest else None}
+                  "action": ("Vote on the newest", newest["page"]) if newest else None}
     P["assets/"] = {"counts": [(len(assets["made"]), "made"), (sum(1 for x in rows if x["state"] != "Made"), "wanted"),
                                (sum(1 for x in rows if x["state"] == "Job open"), "with a job to take now"),
                                (sum(1 for x in rows if x["state"] == "No job yet"), "waiting for a job")],
@@ -3200,6 +3418,7 @@ def main():
     pieces = read_pieces(places, jobs)
     threads_read = read_threads(pieces, people)
     props = read_proposals(people)
+    concept = read_concept_proposals(people)
     talk = read_talk()
     laws = read_laws()
     changes = read_changes(people)
@@ -3212,7 +3431,7 @@ def main():
     items = gather_filed(jobs, records, questions, load("problems")["problems"], posts, work, props, talk, laws, changes)
 
     assets = read_assets(jobs, work)
-    fill_pulses(jobs, props, talk, records, questions, posts, people, work, pieces, places, assets, events, items)
+    fill_pulses(jobs, props, talk, records, questions, posts, people, work, pieces, places, assets, events, items, concept)
 
     build_home(records, questions, posts, jobs, people, events, items, places, pieces, props)
     build_subjects(items, people)
@@ -3227,6 +3446,7 @@ def main():
     build_engine_room()
     build_work(work, people, jobs, pieces, threads_read)
     build_assets(assets)
+    build_concept_art(pieces, concept, people, ranks)
     build_community(ranks, people, work, laws)
     build_laws(laws, people)
     build_changes(changes, people)

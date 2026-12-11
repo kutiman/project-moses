@@ -1,6 +1,7 @@
 // The Hub's one script (decision record 11): sign in with GitHub, join, propose,
 // vote, comment and mark a passage for change without leaving the Hub. Votes and
-// comments on a piece of work came with decision record 18.
+// comments on a piece of work came with decision record 18, the thumbs on the
+// concept art with decision record 23.
 //
 // Everything a person does here is written to GitHub under their own name, by
 // their own browser, exactly as if they had used GitHub's forms. GitHub stays the
@@ -390,6 +391,106 @@
     }
   }
 
+  // ------------------------------------------------------------ the concept art room: a thumb on each picture
+
+  // Each picture's thumbs are the thumbs on its thread on GitHub (decision record 23). Without the
+  // script they lead there. With it, a citizen votes in place, and a vote just made shows at once.
+  // The counts are of everyone on the roster; each picture's page splits them by rank.
+  async function gallery() {
+    const main = $("[data-hub-gallery]");
+    if (!main) return;
+    const citizen = !!(session && rank(session.login));
+    const say = (box, html) => {
+      let r = box.nextElementSibling;
+      if (!r || !r.classList.contains("hub-result")) { r = document.createElement("div"); r.className = "hub-result"; r.setAttribute("role", "status"); box.after(r); }
+      r.innerHTML = html;
+    };
+    let warned = false;
+    const jobs = [...main.querySelectorAll("[data-hub-thumbs]")].map(async (box) => {
+      const n = Number(box.dataset.hubThumbs), open = box.dataset.hubState === "Open";
+      const btns = [...box.querySelectorAll(".thumb")].map((a) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = a.className; b.dataset.v = a.dataset.v; b.innerHTML = a.innerHTML;
+        b.setAttribute("aria-label", a.getAttribute("aria-label") || ""); b.setAttribute("aria-pressed", "false");
+        a.replaceWith(b);
+        return b;
+      });
+      let mine = [];
+      const current = () => {
+        const u = mine.some((r) => r.content === "+1"), d = mine.some((r) => r.content === "-1");
+        return u && !d ? "+1" : d && !u ? "-1" : null;
+      };
+      function draw(rs) {
+        const who = (r) => (r.user || {}).login || "";
+        mine = rs.filter((r) => (r.content === "+1" || r.content === "-1") && who(r).toLowerCase() === session.login.toLowerCase());
+        const up = new Set(), down = new Set();
+        for (const r of rs) {
+          const w = who(r).toLowerCase();
+          if (!rank(w)) continue;
+          if (r.content === "+1") up.add(w); else if (r.content === "-1") down.add(w);
+        }
+        const both = [...up].filter((w) => down.has(w));
+        both.forEach((w) => { up.delete(w); down.delete(w); });
+        const c = current();
+        for (const b of btns) {
+          const k = b.dataset.v === "+1" ? up.size : down.size;
+          $(".c", b).textContent = k;
+          b.setAttribute("aria-pressed", String(b.dataset.v === c));
+          b.setAttribute("aria-label", `${b.dataset.v === "+1" ? "Thumbs up, this is the look" : "Thumbs down, not the look"}: ${k} so far${b.dataset.v === c ? ", your vote" : ""}`);
+        }
+      }
+      const refresh = async () => draw(await api("GET", repo(`/issues/${n}/reactions?per_page=100`)));
+      for (const b of btns) b.addEventListener("click", async () => {
+        if (!session) { history.replaceState(null, "", "#gallery"); return signIn(); }
+        if (!citizen) return say(box, `You are signed in as ${esc(session.login)}, who is not on the roster yet. <a href="${ROOT}community/#join">Become a citizen</a> to vote.`);
+        if (!open) return say(box, "This picture's thread is closed. Its votes are kept as they were.");
+        const v = b.dataset.v === current() ? "" : b.dataset.v;  // the thumb you already gave takes your vote back
+        btns.forEach((x) => (x.disabled = true));
+        try {
+          for (const r of mine) if (r.content !== v) await api("DELETE", repo(`/issues/${n}/reactions/${r.id}`));
+          if (v && current() !== v) await api("POST", repo(`/issues/${n}/reactions`), { content: v });
+          await refresh();
+          say(box, v ? (VOTER_RANKS.includes(rank(session.login)) ? "Voted. Your vote counts." : "Voted. Your vote is shown, and counted once you are a Builder.") : "Your vote is taken back.");
+        } catch (e) { say(box, failure(e, "vote again")); }
+        btns.forEach((x) => (x.disabled = false));
+      });
+      if (citizen) {
+        try { await refresh(); }
+        catch (e) {
+          if (e instanceof Expired && !warned) { warned = true; topBar("Your sign-in has run out. Sign in again to vote."); }
+        }
+      }
+    });
+
+    // Whoever may accept concept art (the Pharaoh, the Art Director) answers a proposal from here.
+    // The answer is a comment on the proposal; a workflow on GitHub checks who wrote it and does the rest.
+    const deciders = (data("hub-concept-deciders") || []).map((w) => w.toLowerCase());
+    if (session && deciders.includes(session.login.toLowerCase())) {
+      main.querySelectorAll("[data-hub-proposed]").forEach((tile) => {
+        const n = Number(tile.dataset.hubProposed), el = $("[data-hub-decide]", tile);
+        el.innerHTML = `<button type="button" class="btn" data-a="accept">Accept</button>
+          <button type="button" class="btn quiet" data-a="decline">Turn down</button><div class="hub-result" role="status"></div>`;
+        const out = $(".hub-result", el);
+        el.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
+          let text = "/accept";
+          if (b.dataset.a === "decline") {
+            const why = prompt("Why is it turned down? The reason is posted on the proposal.");
+            if (why === null) return;
+            text = "/decline " + why.trim();
+          }
+          el.querySelectorAll("button").forEach((x) => (x.disabled = true));
+          try {
+            await api("POST", repo(`/issues/${n}/comments`), { body: text });
+            out.innerHTML = b.dataset.a === "accept"
+              ? "Accepted. The picture joins the gallery within a few minutes, and the proposal says so."
+              : "Turned down. The proposal is closed within a minute, with your reason.";
+          } catch (e) { out.innerHTML = failure(e, "try again"); el.querySelectorAll("button").forEach((x) => (x.disabled = false)); }
+        }));
+      });
+    }
+    await Promise.all(jobs);
+  }
+
   // ------------------------------------------------------------ marking a passage for change
 
   // Every "Mark for change" link on the Hub opens GitHub's form with the passage filled in.
@@ -492,6 +593,7 @@
     joinRoom();
     proposeRoom();
     await proposalPage();
+    await gallery();
     // A jump within the page, once it is drawn: no new entry in the history.
     if (returnTo) location.replace(returnTo);
     // Back from signing in to mark a passage: open the mark where it was left.
