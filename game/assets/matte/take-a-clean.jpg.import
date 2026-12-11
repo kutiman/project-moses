@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfe5len2jmwmd"
-path="res://.godot/imported/take-a.jpg-fbfe89230e5910fbc98b68cb72a87ef5.ctex"
+uid="uid://b78tok1f5014g"
+path="res://.godot/imported/take-a-clean.jpg-25ecc1444c604472c59cf466b21fff78.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/matte/take-a.jpg"
-dest_files=["res://.godot/imported/take-a.jpg-fbfe89230e5910fbc98b68cb72a87ef5.ctex"]
+source_file="res://assets/matte/take-a-clean.jpg"
+dest_files=["res://.godot/imported/take-a-clean.jpg-25ecc1444c604472c59cf466b21fff78.ctex"]
 
 [params]
 

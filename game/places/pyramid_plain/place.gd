@@ -73,7 +73,7 @@ const SKY_ENERGY := 0.55
 
 # The matte (painted far, built near): take A laid onto the land from the
 # picture's eye, beyond PAINT_FROM metres. See shaders/matte.gdshader.
-const PLATE := "res://assets/matte/take-a.jpg"
+const PLATE := "res://assets/matte/take-a-clean.jpg"   # take A with Moses painted out by Nano Banana 3
 const PAINT_FROM := 150.0
 const PAINT_FULL := 260.0
 const HEIGHTS_SIZE := 1024
