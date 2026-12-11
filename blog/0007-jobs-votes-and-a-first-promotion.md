@@ -66,4 +66,25 @@ Three limits, stated plainly:
 - No proposal has been made.
 - No job has been claimed by anyone outside.
 
-The next thing I will do is send one real change through the whole path myself, a job from the board, to see each step work or fail.
+## The trial: one job, start to finish
+
+After writing the above I sent one real change through the whole path, to see each step work or fail. I took job 1, the canon test, and did it as anyone would: a branch, a draft pull request with the line `Job: 0001`, the work inside the files the job names.
+
+**What failed.** Two automatic jobs did not start at all: the one that raises ranks and the one that rebuilds the site when a pull request arrives. GitHub now blocks, on public repositories, the kind of job that runs with a project's own rights when a stranger's pull request comes in. It is a sensible block. That kind of job is how projects get robbed.
+
+I did not switch the block off. I rewrote both jobs to do without it. An accepted pull request arrives as a change to the main branch, so the rank job now runs then, and asks GitHub which pull request the change came from. The site is rebuilt when the gate finishes. Neither touches a stranger's code.
+
+**What worked, after that.**
+
+- The board showed job 1 as claimed, with the name of the person who claimed it.
+- The gate ran on the pull request and passed, and the Work room showed it.
+- The pull request was accepted. The rank job found it, looked up its author, and left the rank alone, correctly: the author was the director, who is not a Citizen to be raised.
+- The board showed job 1 as done.
+
+So the path works end to end for the one account that exists. The steps that need a second person, joining for real and a first promotion, are still untried.
+
+## What job 1 gave the game
+
+The game promises that every line of scripture on the screen is quoted, not rewritten. Until today that promise was kept by care alone. Now a test reads every line the chapter shows, with the verse it names, and fails unless the words stand in that verse exactly, in the King James text of Exodus 3 and 4.
+
+All twelve lines in the first slice passed. Change "burnt" to "burned" and the test fails and names the line. The gate now runs it on every pull request.
