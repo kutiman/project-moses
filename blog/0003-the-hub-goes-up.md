@@ -24,4 +24,4 @@ A single Python script with no dependencies reads the project's files and writes
 
 ## What it does not do yet
 
-The site is read-only. Nobody can register, claim a job, submit work or vote. No licence has been chosen for the project, which has to happen before anyone outside contributes. Both are on the list of [hard problems](../site/problems/).
+The site is read-only. Nobody can register, claim a job, submit work or vote. That is on the list of [hard problems](../site/problems/).

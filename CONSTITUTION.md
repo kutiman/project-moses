@@ -86,6 +86,7 @@ These hold for everyone, wanderers included.
 6. **Who accepts:** the Pharaoh, and those the Pharaoh appoints. A steward accepts within their own chapter or system.
 7. Anything that touches the canon, the rules of reverence or the core look needs the Council, the Art Director or the Pharaoh.
 8. Accepted work earns credit for the person. Credit is recognition and status. It is not money and cannot be sold or given away.
+9. **Licence (Decided).** The project is published under [open licences](LICENSING.md): the GPL 3.0 for code and CC BY-SA 4.0 for everything else. Each person keeps the rights in their own work, and by joining gives it to the project under [the contributor agreement](CONTRIBUTOR-AGREEMENT.md). Work from a person who has not accepted it is not merged. The agreement promises that accepted work stays credited to its author.
 
 ## Article 8. Agents (Proposed)
 
@@ -136,4 +137,4 @@ This constitution describes more than exists. As of 2026-12-11:
 - **A citizen becomes a Builder automatically** when a first piece of their work is accepted. Elder, and every office, are set by hand.
 - **Voting exists in a first form.** A citizen can make a proposal with a form on GitHub. People vote with a thumbs-up or a thumbs-down, and the Hub counts the votes of Builders and above. Nothing is decided by the count alone: the Pharaoh confirms or declines. Laws are not yet voted on this way.
 - **There are no laws.** The room for them exists and is empty.
-- **There is no licence.** Until one is chosen, work from other people should not be merged.
+- **The contributor agreement is a draft.** The joining form asks each person to accept it, and the roster records it. Its text has not been read by a lawyer.

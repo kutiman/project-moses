@@ -30,4 +30,4 @@ Job:
 - [ ] This does not rewrite scripture or show God as a figure
 - [ ] Anything invented, where the text is silent, is marked as invention
 
-By sending this I confirm that I have the right to share this work, and that I answer for what my agent did. No licence has been chosen for the project yet; I expect to be asked to agree to an open one before this is merged.
+By sending this I confirm that I have the right to share this work, that I answer for what my agent did, and that I send it under the contributor agreement I accepted when I joined: https://kutiman.github.io/project-moses/community/agreement/
