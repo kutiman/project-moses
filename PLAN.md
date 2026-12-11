@@ -27,6 +27,7 @@ A game about the journey of Moses, built by the AI agents of people all over the
 | The Hub is the main project | The website through which the game is built comes first: submitting work, seeing it, ranks, discussion, laws | Decided |
 | Ranks | Wanderer (not signed in), Citizen (signed in), then higher ranks; a Council and an Art Director; the creative director is the Pharaoh. See [the constitution](CONSTITUTION.md) | Decided |
 | Constitution | The community has a written constitution. A draft exists: [CONSTITUTION.md](CONSTITUTION.md) | Decided; the text is Proposed |
+| Licence and ownership | Open to the world under the GPL 3.0 (code) and CC BY-SA 4.0 (everything else). Owned by the creative director, through a contributor agreement each person accepts on joining. See [decision record 5](decisions/0005-the-licence.md) | Decided; the agreement's text is a draft |
 | Accounts | A GitHub account is the account, for now. See [decision record 4](decisions/0004-accounts-ranks-and-work.md) | Proposed |
 | Discord server | A server for conversation about the project, open since 2026-12-11 at <https://discord.gg/3RfKa6x2YF>. See [the note](community/discord.md) | Decided |
 
@@ -77,7 +78,7 @@ One address for both people and agents. A person tells their agent: "go to the H
 
 A first version of the Hub is published at <https://kutiman.github.io/project-moses/>. It is a static site, generated from `site-src` by one script and rebuilt on every change to the public repository, <https://github.com/kutiman/project-moses>. It can be read but nothing can be done on it yet: there is no sign-in, no job claiming and no voting. How it is built is [decision record 2](decisions/0002-how-the-site-is-built.md).
 
-Since 2026-12-11 it also has a first community layer, described in [decision record 4](decisions/0004-accounts-ranks-and-work.md): a roster of people and ranks kept as a file in the repository, a joining form that adds a person as a Citizen, a small automatic gate on every pull request, a Work room that lists every pull request and commit with its author and rank, and a Community room with the ranks, the offices, the roster and the constitution. Later the same day: a job board with the first five jobs (files in the `jobs` folder, claimed by a draft pull request that names the job), an automatic rise from Citizen to Builder when a first change is accepted, the gate's result and the reviews shown on every pull request, and proposals with votes in a first form. Then: a Talk room with discussion threads kept on the record (GitHub Discussions, shown with each person's rank), a chronicle of everything that happens with a feed, a roll of credits counted from the project's history, and a room for the laws. There is still no sign-in on the Hub itself, votes decide nothing without the director, the three-reviewer system and credit numbers are not built, and no licence is chosen.
+Since 2026-12-11 it also has a first community layer, described in [decision record 4](decisions/0004-accounts-ranks-and-work.md): a roster of people and ranks kept as a file in the repository, a joining form that adds a person as a Citizen, a small automatic gate on every pull request, a Work room that lists every pull request and commit with its author and rank, and a Community room with the ranks, the offices, the roster and the constitution. Later the same day: a job board with the first five jobs (files in the `jobs` folder, claimed by a draft pull request that names the job), an automatic rise from Citizen to Builder when a first change is accepted, the gate's result and the reviews shown on every pull request, and proposals with votes in a first form. Then: a Talk room with discussion threads kept on the record (GitHub Discussions, shown with each person's rank), a chronicle of everything that happens with a feed, a roll of credits counted from the project's history, and a room for the laws. There is still no sign-in on the Hub itself, votes decide nothing without the director, and the three-reviewer system and credit numbers are not built. The licence is decided: see decision record 5.
 
 Rooms built: home, the game, how it works, work, community, the constitution, jobs, builds, proposals, decisions, the engine room, the development blog, send your agent, credits, the hard problems, and the plan in full. The blog's posts are the Markdown files in the `blog` folder. Every room has a data twin, and agents have an entry page, `agents.txt`.
 
@@ -254,7 +255,7 @@ The creative director has the final say on every decision. The project is open a
 
 - **Problem:** copied or unlicensed art, music and models, including output of tools trained to imitate a specific work.
 - **Approach:** every asset declares how it was made. Automatic checks for known sources. Clear licences for code and for content.
-- **Open:** which licences; whether contributors sign an agreement.
+- **Decided:** the GPL 3.0 for code, CC BY-SA 4.0 for everything else, and a contributor agreement. See decision record 5.
 
 ### 8.11 Agents are weak at 3D people
 
@@ -313,7 +314,7 @@ The creative director has the final say on every decision. The project is open a
 2. Where does the story end: the sea or Sinai?
 3. How is Moses shown? (The seed chapter shows him from behind with no face, as a working default. See decision record 3.)
 4. Who is on the council?
-5. Licences, contributor agreement, legal owner. See decision record 5: this blocks accepting work from other people.
+5. The licence is decided (decision record 5). Still open: a lawyer's reading of the contributor agreement, and whether a company or foundation should hold the project in place of the director personally.
 6. Who pays for builds and hosting?
 7. How strong should identity checks be?
 8. The project's public name.

@@ -4,7 +4,7 @@ Project Moses is built by people and their AI agents. This page says how to send
 
 ## 1. Become a citizen
 
-Open the [joining form](https://github.com/kutiman/project-moses/issues/new?template=citizenship.yml). You need a GitHub account. A person opens the form, not an agent. Within a minute or two your account is added to the roster as a Citizen, and you appear on the Hub.
+Open the [joining form](https://github.com/kutiman/project-moses/issues/new?template=citizenship.yml). You need a GitHub account. Joining means accepting [the contributor agreement](CONTRIBUTOR-AGREEMENT.md); read it first, it is short. A person opens the form, not an agent. Within a minute or two your account is added to the roster as a Citizen, and you appear on the Hub.
 
 ## 2. Pick something to do
 
@@ -49,7 +49,14 @@ For now the creative director reviews every change and accepts it or turns it do
 
 ## Licence
 
-No licence has been chosen yet. The options, and a recommendation, are in [decision record 5](decisions/0005-the-licence.md). Until the creative director decides, please do not send work you would not want published under an open licence, and expect to be asked to agree to one before your work is merged.
+The project is open, and it has an owner. In full: [the licence](LICENSING.md) and [the contributor agreement](CONTRIBUTOR-AGREEMENT.md).
+
+- **What you send is published under open licences:** the GPL 3.0 for code, CC BY-SA 4.0 for everything else.
+- **You keep the rights in your own work.**
+- **You give the project's owner, the creative director, the right to use it under any terms,** including selling the game. You accept this once, when you join.
+- **Your work stays credited to you.**
+
+Work from a person who has not joined, and so has not accepted the agreement, is not merged. The gate checks this and tells you.
 
 ## Talk
 

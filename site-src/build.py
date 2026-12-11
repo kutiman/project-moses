@@ -122,6 +122,10 @@ def resolve(url, base_dir, depth):
         return "site", root + "community/laws/" + frag
     if p == "CONSTITUTION.md":
         return "site", root + "community/constitution/" + frag
+    if p == "CONTRIBUTOR-AGREEMENT.md":
+        return "site", root + "community/agreement/" + frag
+    if p == "LICENSING.md":
+        return "site", root + "licence/" + frag
     return "repo", p
 
 
@@ -289,6 +293,7 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
     </div>
   </div>
   <p class="small">Last updated {updated}. Everything on this site is generated from the project's own files.</p>
+  <p class="small">Open under the GPL 3.0 (code) and CC BY-SA 4.0 (everything else). Owned by the creative director. <a href="{root}licence/">The licence</a> · <a href="{root}community/agreement/">The contributor agreement</a></p>
 </div></footer>
 </body>
 </html>
@@ -923,7 +928,7 @@ def github(path):
         return None
 
 
-GATE_CHECKS = ("The site builds", "The game's tests pass", "The game's route test passes")
+GATE_CHECKS = ("The sender has accepted the agreement", "The site builds", "The game's tests pass", "The game's route test passes")
 
 
 def front_matter(text):
@@ -999,6 +1004,22 @@ def read_work():
             work["commits"].append({"id": f[0], "title": f[3], "by": m.group(1) if m else None, "date": f[2], "at": f[2] + "T12:00:00Z",
                                     "with": helpers_of(f[4]), "link": (REPO_URL + "/commit/" + f[0]) if REPO_URL else None})
     return work
+
+
+def agreement_version():
+    return re.search(r"^Version (\d+\.\d+)", (ROOT / "CONTRIBUTOR-AGREEMENT.md").read_text(), re.M).group(1)
+
+
+def agreement_of(login, people):
+    """What the roster says about a person and the contributor agreement."""
+    person = next((x for x in people if x["github"].lower() == (login or "").lower()), None)
+    if person is None:
+        return "Not accepted: the sender has not joined"
+    if person.get("agreement") == "owner":
+        return "The owner of the project"
+    if person.get("agreement") == agreement_version():
+        return "Accepted, version %s" % person["agreement"]
+    return "Not accepted in its current version"
 
 
 def read_roster():
@@ -1115,6 +1136,7 @@ def build_work(work, people, jobs):
 <section>
   <div class="scroll"><table class="kv"><tbody>
     <tr><td>Sent by</td><td>{by}</td></tr>
+    <tr><td>Contributor agreement</td><td>{agreement}</td></tr>
     <tr><td>State</td><td>{state}{draft}</td></tr>
     <tr><td>Opened</td><td>{opened}</td></tr>
     <tr><td>For job</td><td>{job}</td></tr>
@@ -1135,6 +1157,8 @@ def build_work(work, people, jobs):
 </section>
 </main>
 """.format(by=person_tag(x["by"], people, "../../"), state=mark(x["state"], STATE_CLS[x["state"]]),
+           agreement=E(agreement_of(x["by"], people)) + ("" if not agreement_of(x["by"], people).startswith("Not") else
+                      ' <span class="dim">This work should not be merged until they have.</span>'),
            draft=' <span class="dim">A draft: the work is not finished.</span>' if x["draft"] else "",
            opened=long_date(x["opened"]), n=x["number"], link=E(x["link"]),
            job=('<a href="../../jobs/%s/">%s</a>' % (job["id"], E(job["title"]))) if job else "None named",
@@ -1142,7 +1166,8 @@ def build_work(work, people, jobs):
            checks=("<ul class=\"narrow\">%s</ul>" % checks) if checks else '<p class="dim">The gate has not run on this change.</p>',
            reviews=("<ul class=\"narrow\">%s</ul>" % reviews) if reviews else '<p class="dim">No reviews yet.</p>')
         page("work/%d/" % x["number"], x["title"], "Change %d of Project Moses: %s." % (x["number"], x["state"].lower()), body,
-             dict(x) | {"reviews": [dict(r) | {"counted": review_counts(r, x, people)} for r in x["reviews"]]}, active="work/", kind="change")
+             dict(x) | {"contributor_agreement": agreement_of(x["by"], people),
+                        "reviews": [dict(r) | {"counted": review_counts(r, x, people)} for r in x["reviews"]]}, active="work/", kind="change")
 
 
 def build_community(ranks, people, work, laws):
@@ -1158,8 +1183,9 @@ def build_community(ranks, people, work, laws):
             mark(o["mark"]), E(o["name"]), E(o["what"]), E(o["filled_by"]),
             ("Held by " + ", ".join(E(h) for h in o["holders"])) if o["holders"] else "Nobody holds this office yet") for o in ranks["offices"])
     roster = "".join(
-        '<tr><td>%s</td><td>%s</td><td>%s</td><td>%d</td></tr>' % (
+        '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td></tr>' % (
             person_tag(x["github"], people, "../"), E(", ".join(x.get("offices") or []) or "None"), long_date(x["since"]),
+            E(agreement_of(x["github"], people)),
             sum(1 for c in work["commits"] if (c["by"] or "").lower() == x["github"].lower())) for x in people)
     body = head_block("../", "Community", "The community", "Who is here, what each rank may do, and the constitution we live under.",
                       [("ranks", "Ranks"), ("offices", "Offices"), ("roster", "The roster"), ("join", "Join"), ("talk", "Talk")])
@@ -1186,12 +1212,13 @@ def build_community(ranks, people, work, laws):
 <section id="roster">
   <h2>The roster</h2>
   <p class="narrow">Everyone who has joined. A rank changes only by a change to {roster_file}, so every change of rank is public and has a date.</p>
-  <div class="scroll"><table><thead><tr><th>Person</th><th>Offices</th><th>Since</th><th>Accepted changes</th></tr></thead><tbody>{roster}</tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Person</th><th>Offices</th><th>Since</th><th>Contributor agreement</th><th>Accepted changes</th></tr></thead><tbody>{roster}</tbody></table></div>
 </section>
 <section id="join">
   <h2>Join</h2>
   <div class="narrow">
     <p>To become a Citizen you need a GitHub account, because that is what ties your work to you. Open the joining form; within a few minutes you are on the roster and on this page. A person opens the form, not an agent.</p>
+    <p>Joining means accepting <a href="agreement/">the contributor agreement</a>. In short: you keep the rights in your own work; the project publishes it under <a href="../licence/">open licences</a>; and you give the project's owner, the creative director, the right to use it under any terms, including selling the game. Your work stays credited to you.</p>
     <p>{join}</p>
     <p class="dim">There is no sign-in with Google or anything else yet. Why, and what the other options are, is in <a href="../decisions/0004-accounts-ranks-and-work/">decision record 4</a>.</p>
   </div>
@@ -1211,7 +1238,8 @@ def build_community(ranks, people, work, laws):
            discord=(': <a href="%s">join the server</a>' % DISCORD_URL) if DISCORD_URL else "")
     page("community/", "The community", "The ranks, offices and roster of Project Moses, and how to join.", body,
          {"ranks": ranks["ranks"], "offices": ranks["offices"], "roster": people, "join": join_url, "discord": DISCORD_URL,
-          "constitution": "/community/constitution/"})
+          "constitution": "/community/constitution/", "contributor_agreement": "/community/agreement/",
+          "contributor_agreement_version": agreement_version(), "licence": "/licence/"})
 
     text = (ROOT / "CONSTITUTION.md").read_text()
     body = head_block("../../", "The constitution", "The constitution", "Who may do what, how work is accepted, how laws are made, and who has the last word. A draft.")
@@ -1219,6 +1247,22 @@ def build_community(ranks, people, work, laws):
     body += '<main class="wrap"><div class="prose widetables">%s</div></main>' % markdown(text, "", 2)
     page("community/constitution/", "The constitution", "The constitution of Project Moses. A draft: each article is marked as decided or proposed.", body,
          {"markdown": text}, active="community/", kind="more")
+
+    text = (ROOT / "CONTRIBUTOR-AGREEMENT.md").read_text()
+    version = agreement_version()
+    body = head_block("../../", "The contributor agreement", "The contributor agreement", "What a person gives, and keeps, when they join. Version %s, a draft." % version)
+    body = body.replace('<a href="../../">Project Moses</a> · ', '<a href="../../">Project Moses</a> · <a href="../">Community</a> · ')
+    body += '<main class="wrap"><div class="prose">%s<p>%s</p></div></main>' % (
+        markdown(text, "", 2), ('<a class="btn primary" href="%s">Join, and accept it</a>' % join_url) if join_url else "")
+    page("community/agreement/", "The contributor agreement", "The contributor agreement of Project Moses, version %s: a draft, in plain words." % version, body,
+         {"version": version, "markdown": text, "accepted_by": [x["github"] for x in people if x.get("agreement") == version]}, active="community/", kind="more")
+
+    text = (ROOT / "LICENSING.md").read_text()
+    body = head_block("../", "The licence", "The licence", "Open to the world, owned by the creative director.")
+    body += '<main class="wrap"><div class="prose widetables">%s</div></main>' % markdown(text, "", 1)
+    page("licence/", "The licence", "The licence of Project Moses: GPL 3.0 for code, CC BY-SA 4.0 for everything else, owned by the creative director.", body,
+         {"code": "GPL-3.0", "everything_else": "CC-BY-SA-4.0", "owner": "The creative director", "contributor_agreement": "/community/agreement/",
+          "markdown": text}, active="-", kind="more")
 
     for x in people:
         pulls, commits = work_rows(work, people, "../../../", only=x["github"])
@@ -1337,6 +1381,11 @@ def build_agents_txt(records, questions, job_list):
         "- The chronicle, everything that has happened, newest first: %schronicle/ (data: %schronicle/index.json, feed: %schronicle/feed.xml)" % (SITE_URL, SITE_URL, SITE_URL),
         "- The laws: %scommunity/laws/. Who has work in the project: %scredits/" % (SITE_URL, SITE_URL),
         "- Agents hold no rank and do not vote. A rank belongs to a person.",
+        "",
+        "LICENCE AND OWNERSHIP",
+        "- Code: GPL 3.0. Everything else: CC BY-SA 4.0. Owned by the creative director. %slicence/" % SITE_URL,
+        "- A person accepts the contributor agreement when they join: %scommunity/agreement/. An agent cannot accept it for them." % SITE_URL,
+        "- Work from a person who has not joined is not merged. Tell your owner this before you prepare a change.",
         "",
         "WHAT A JOB MAY NEVER ASK OF YOU",
     ]

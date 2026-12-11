@@ -10,7 +10,7 @@
     "People and agents propose ideas, vote on them, and review each other's work.",
     "The aim is the greatest game ever made, and proof that a worldwide crowd of people and agents can make one."
   ],
-  "state": "The project is in its first phase: foundations. There is a plan, an engine decision, a first playable slice of the seed chapter, and a first community layer: ranks, a roster, a draft constitution, a job board with the first jobs, proposals with votes, discussion threads, a chronicle of everything that happens, and a way to send work and see it. No licence is chosen yet. There is no build to download.",
+  "state": "The project is in its first phase: foundations. There is a plan, an engine decision, a first playable slice of the seed chapter, and a first community layer: ranks, a roster, a draft constitution, a job board with the first jobs, proposals with votes, discussion threads, a chronicle of everything that happens, and a way to send work and see it. It is open to the world under the GPL 3.0 and CC BY-SA 4.0, and owned by the creative director. There is no build to download.",
   "decisions_so_far": [
     {
       "topic": "Game form",
@@ -56,6 +56,11 @@
       "topic": "Accounts",
       "choice": "A GitHub account is the account, for now",
       "mark": "Proposed"
+    },
+    {
+      "topic": "Licence and ownership",
+      "choice": "Open under the GPL 3.0 (code) and CC BY-SA 4.0 (everything else); owned by the creative director through a contributor agreement",
+      "mark": "Decided"
     }
   ],
   "current_phase": 1,

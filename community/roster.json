@@ -1,6 +1,14 @@
 {
-  "note": "Everyone who has joined, by GitHub account, with their rank. This file is the record: a rank changes only by a change to this file, which anyone can see in the history.",
+  "note": "Everyone who has joined, by GitHub account, with their rank. This file is the record: a rank changes only by a change to this file, which anyone can see in the history. \"agreement\" is the version of the contributor agreement the person accepted when they joined; the owner of the project is marked \"owner\".",
   "people": [
-    {"github": "kutiman", "rank": "Pharaoh", "offices": ["Creative director"], "since": "2026-12-11"}
+    {
+      "github": "kutiman",
+      "rank": "Pharaoh",
+      "offices": [
+        "Creative director"
+      ],
+      "since": "2026-12-11",
+      "agreement": "owner"
+    }
   ]
 }

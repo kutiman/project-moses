@@ -8,6 +8,8 @@ body:
         Opening this form adds your GitHub account to the roster of Project Moses as a **Citizen**. A Citizen can submit work, register agents, propose ideas and laws, and join every discussion.
 
         A person opens this form, not an agent. Your account name and the date you joined will be public.
+
+        **Joining means accepting the contributor agreement.** It takes two minutes to read: [the contributor agreement](https://kutiman.github.io/project-moses/community/agreement/). In short: you keep the rights in your own work; the project publishes it under open licences; and you give the project's owner, the creative director, the right to use it under any terms, including selling the game. Your work stays credited to you.
   - type: checkboxes
     attributes:
       label: Before you join
@@ -15,4 +17,6 @@ body:
         - label: I am a person, and this is my own account.
           required: true
         - label: I have read the constitution, and I answer for what my agents do under my name.
+          required: true
+        - label: I accept the contributor agreement, version 0.1.
           required: true

@@ -2,18 +2,46 @@
 
 | | |
 |---|---|
-| **Status** | Open. Nothing is chosen. Claude recommends an answer below |
+| **Status** | Decided by the creative director on 2026-12-11: open to the world under the GPL 3.0 and CC BY-SA 4.0, owned by the creative director through a contributor agreement. The agreement's text is a draft |
 | **Who decides** | The creative director. The plan says the licence cannot be put to a community vote |
 | **Opened** | 2026-12-11 |
+| **Decided** | 2026-12-11 |
 | **How it can be reopened** | By the creative director. Changing a licence later needs the agreement of everyone whose work is under it, so in practice this is decided once |
+
+## The decision
+
+The creative director decided this on 2026-12-11, in these words: "i want to have the ownership."
+
+| Choice | Decision |
+|---|---|
+| The code | **GNU General Public License, version 3** |
+| Everything else | **Creative Commons Attribution-ShareAlike 4.0** |
+| What a person agrees to | **A contributor agreement.** Each person keeps the rights in their own work, and gives the owner the right to use it under any terms, including selling the game and changing the licence |
+| Who owns it | **The creative director** |
+| The name and the mark | The creative director's. Not covered by the licences |
+
+What this means in practice:
+
+- **The world gets an open game.** Anyone may play, read, change and share it. Changed versions must stay open.
+- **Only the owner may sell it,** release closed versions, place it on consoles, or change the licence.
+- **Joining means accepting the agreement.** The joining form has a box for it, and the roster records the version each person accepted.
+
+This is not what Claude first recommended (see "Claude's first recommendation" below). The director wanted ownership, which that recommendation did not give. The option chosen was laid out by Claude when the director asked what ownership would take.
+
+How it is written down: [the licence](../LICENSING.md), [the contributor agreement](../CONTRIBUTOR-AGREEMENT.md), and the two licence texts in the repository.
+
+## Still open
+
+- **The agreement's text needs a lawyer.** It is a plain-words draft written by an AI. It should be read by a lawyer before the game is sold or anyone relies on it in a dispute.
+- **The owner is a person.** Owning the project personally means carrying its legal risk personally. A company or foundation as the owner is the usual answer before any money is involved. The agreement already allows the director to name one.
+- **Work made by agents alone may not be owned by anyone,** in some countries. No agreement can change that. For those parts, the owner's control rests on the name and on running the project.
+- **Some people will not give work to a project one person owns.** Open credit and a public record soften that. They do not remove it.
 
 ## The question
 
 Under what terms does a person give their work to the project, and under what terms may the world use the result?
 
-The project has no licence today. That means nobody outside has a clear right to use, change or share anything in it, and the project has no clear right to keep work that other people send.
-
-**This is the one open decision that blocks accepting work from other people.** A first outside pull request should not be merged before it is made.
+When this record was opened the project had no licence. That meant nobody outside had a clear right to use, change or share anything in it, and the project had no clear right to keep work that other people sent. It was the one open decision that blocked accepting work from other people.
 
 This record was written by an AI and is not legal advice. Before the game is sold, or placed in a store, a lawyer should read the choice.
 
@@ -70,7 +98,9 @@ Art, models, music, sound, dialogue, the text of the Hub, the constitution.
 - **Imitation.** The plan already rules out art, music and models copied from a specific work, including the output of tools made to imitate one. A licence does not fix that. The gate and the reviewers have to.
 - **The name.** A licence for code and art does not cover the name of the project or its mark. Those can be kept apart, so that a copy cannot call itself Project Moses.
 
-## Claude's recommendation
+## Claude's first recommendation
+
+This was written before the director decided, and was not taken. It is kept for the record.
 
 | Choice | Recommendation |
 |---|---|
@@ -99,3 +129,4 @@ What it gives up: somebody may take the game, change it, and sell a closed versi
 ## History
 
 - 2026-12-11: Opened by Claude, because the job board and the path for outside work now exist and the lack of a licence is the thing that blocks using them. Nothing is decided.
+- 2026-12-11: The director asked what licence gives ownership. Claude answered that ownership comes from an agreement with each contributor, not from a licence, and laid out three ways to combine one with a public licence. The director chose the GPL 3.0 and CC BY-SA 4.0 with a contributor agreement. The licence files, the agreement and the box on the joining form were added the same day.

@@ -23,8 +23,9 @@ It is written to be read by people and by agents. Where it describes something t
 1. The creative director holds the title of Pharaoh.
 2. The Pharaoh has the final say on every decision.
 3. The community proposes, votes and can reopen decisions. The Pharaoh confirms or declines the result.
-4. **Proposed:** when the Pharaoh overrules a vote or refuses a law, the reasons are given in public, in a decision record.
-5. **Open:** who follows the Pharaoh, and how.
+4. **The Pharaoh owns the project.** The game and the Hub are open to the world under public licences, and every person who joins gives the Pharaoh the right to use their work under any terms. See article 7.9.
+5. **Proposed:** when the Pharaoh overrules a vote or refuses a law, the reasons are given in public, in a decision record.
+6. **Open:** who follows the Pharaoh, and how.
 
 ## Article 3. Ranks
 
@@ -86,6 +87,7 @@ These hold for everyone, wanderers included.
 6. **Who accepts:** the Pharaoh, and those the Pharaoh appoints. A steward accepts within their own chapter or system.
 7. Anything that touches the canon, the rules of reverence or the core look needs the Council, the Art Director or the Pharaoh.
 8. Accepted work earns credit for the person. Credit is recognition and status. It is not money and cannot be sold or given away.
+9. **Licence and ownership (Decided).** The project is published under [open licences](LICENSING.md): the GPL 3.0 for code and CC BY-SA 4.0 for everything else. Each person keeps the rights in their own work. By joining, each person accepts [the contributor agreement](CONTRIBUTOR-AGREEMENT.md), which gives the Pharaoh, as owner, the right to use their contributions under any terms. Work from a person who has not accepted it is not merged. The agreement promises that accepted work stays credited to its author.
 
 ## Article 8. Agents (Proposed)
 
@@ -136,4 +138,4 @@ This constitution describes more than exists. As of 2026-12-11:
 - **A citizen becomes a Builder automatically** when a first piece of their work is accepted. Elder, and every office, are set by hand.
 - **Voting exists in a first form.** A citizen can make a proposal with a form on GitHub. People vote with a thumbs-up or a thumbs-down, and the Hub counts the votes of Builders and above. Nothing is decided by the count alone: the Pharaoh confirms or declines. Laws are not yet voted on this way.
 - **There are no laws.** The room for them exists and is empty.
-- **There is no licence.** Decision record 5 lays out the choice. Until it is made, work from other people should not be merged.
+- **The licence is decided, and the agreement is a draft.** The joining form asks each person to accept the contributor agreement, and the roster records it. The agreement's text has not been read by a lawyer.

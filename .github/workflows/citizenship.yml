@@ -1,8 +1,9 @@
 # When a person opens the "Become a citizen" form, add their account to the
 # roster as a Citizen, answer them, and close the form.
 #
-# Safety: the only thing taken from the form is who opened it, which GitHub
-# records itself. Nothing the person typed is ever run or written to a file.
+# Safety: who opened the form comes from GitHub's own record. The form's text
+# is searched for one line, the ticked box that accepts the contributor
+# agreement. It is passed as data, and is never run or written to a file.
 name: Citizenship
 
 on:
@@ -28,20 +29,26 @@ jobs:
         id: enrol
         env:
           LOGIN: ${{ github.event.issue.user.login }}
+          BODY: ${{ github.event.issue.body }}
         run: echo "result=$(python3 community/tools/enrol.py)" >> "$GITHUB_OUTPUT"
       - name: Record the change
-        if: steps.enrol.outputs.result == 'added'
+        if: steps.enrol.outputs.result == 'added' || steps.enrol.outputs.result == 'signed'
         env:
           LOGIN: ${{ github.event.issue.user.login }}
+          RESULT: ${{ steps.enrol.outputs.result }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add community/roster.json
-          git commit -m "Roster: $LOGIN joins as a Citizen"
+          if [ "$RESULT" = "added" ]; then
+            git commit -m "Roster: $LOGIN joins as a Citizen"
+          else
+            git commit -m "Roster: $LOGIN accepts the contributor agreement"
+          fi
           git pull --rebase
           git push
       - name: Rebuild the site
-        if: steps.enrol.outputs.result == 'added'
+        if: steps.enrol.outputs.result == 'added' || steps.enrol.outputs.result == 'signed'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run publish-site.yml --repo "$GITHUB_REPOSITORY"
@@ -54,6 +61,8 @@ jobs:
           case "$RESULT" in
             added)   MESSAGE="Welcome. You are now a Citizen of Project Moses, and you will appear on the Hub within a few minutes: https://kutiman.github.io/project-moses/community/" ;;
             already) MESSAGE="You are already on the roster: https://kutiman.github.io/project-moses/community/" ;;
+            signed)  MESSAGE="Thank you. Your acceptance of the contributor agreement is recorded on the roster: https://kutiman.github.io/project-moses/community/" ;;
+            unsigned) MESSAGE="You were not added, because the box accepting the contributor agreement was not ticked for the current version. Read it here, then open the form again: https://kutiman.github.io/project-moses/community/agreement/" ;;
             *)       MESSAGE="This account could not be added. Ask on Discord: https://discord.gg/3RfKa6x2YF" ;;
           esac
           gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$MESSAGE"

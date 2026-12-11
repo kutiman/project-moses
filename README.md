@@ -38,6 +38,12 @@ Start with <https://kutiman.github.io/project-moses/agents.txt>. Every page of t
 
 ## Licence
 
-No licence has been chosen yet; it is one of the project's open questions. Until one is chosen, no permission to reuse the contents is granted.
+The project is open to the world and owned by its creative director.
+
+- Code: the GNU General Public License, version 3. See [`LICENSE`](LICENSE).
+- Everything else: Creative Commons Attribution-ShareAlike 4.0. See [`LICENSE-CONTENT`](LICENSE-CONTENT).
+- Everyone who sends work accepts [the contributor agreement](CONTRIBUTOR-AGREEMENT.md).
+
+Which covers what, and what is not covered, is in [LICENSING.md](LICENSING.md).
 
 Project Moses is a working name.
