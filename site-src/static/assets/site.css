@@ -863,3 +863,39 @@ a.act:hover .go { opacity: 1; }
   .what { padding: 16px 16px 14px; }
   .goal-now { grid-template-columns: 1fr; }
 }
+
+/* The concept art room (decision record 23): a grid of pictures, each with a thumb up and a thumb down. */
+.art-group { margin-top: 30px; }
+.art-group h3 { font: 500 24px/1.2 var(--serif); margin: 0 0 14px; }
+.art-group h3 .dim { font: 600 12px/1 var(--sans); letter-spacing: .14em; color: var(--gold); vertical-align: middle; margin-left: 6px; }
+.art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 14px; }
+.art-tile { margin: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 228, 196, .035), rgba(255, 228, 196, .01)); transition: border-color .3s, transform .4s var(--ease); }
+.art-tile:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.art-pic { display: block; overflow: hidden; aspect-ratio: 16/9; background: var(--night-2); }
+.art-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s var(--ease), filter .6s; filter: saturate(.94) brightness(.94); }
+.art-tile:hover .art-pic img { transform: scale(1.04); filter: none; }
+.art-pic.none { display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 14px; text-decoration: none; border-bottom: 1px dashed var(--line-strong); }
+.art-tile.past .art-pic img { filter: saturate(.55) brightness(.75); }
+.art-tile figcaption { padding: 14px 16px 14px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.art-title { font: 500 19px/1.25 var(--serif); color: var(--sand); text-decoration: none; text-wrap: balance; }
+.art-title:hover { color: #fff; }
+.art-by, .art-take { font-size: 13px; color: var(--dim); }
+.art-take { font-style: italic; }
+.thumbs { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; }
+.thumb { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 4px;
+  color: var(--dim); background: transparent; font: 600 14px/1 var(--sans); text-decoration: none; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+.thumb svg { width: 16px; height: 16px; }
+.thumb.down svg { transform: scaleY(-1); }
+.thumb:hover { border-color: var(--gold); color: var(--sand); }
+.thumb[aria-pressed="true"] { border-color: var(--ember); color: var(--gold); background: rgba(255, 143, 51, .12); }
+.thumb:disabled { opacity: .6; cursor: wait; }
+span.thumb { cursor: default; }
+.thumbs + .hub-result, .art-tile .hub-result { font-size: 12.5px; color: var(--dim); min-height: 0; }
+.art-tile.waiting { border-style: dashed; }
+.decide { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.decide:empty { display: none; }
+.decide .btn { padding: 6px 12px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) {
+  .art-tile, .art-tile:hover, .art-pic img, .art-tile:hover .art-pic img { transition: none; transform: none; }
+}

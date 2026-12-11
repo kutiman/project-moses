@@ -1,0 +1,54 @@
+# Answers a proposal of concept art (decision record 23). When the Pharaoh or the
+# Art Director comments `/accept` on a proposal, the picture is saved into
+# art/concept/ and pushed to the main branch, credited to whoever proposed it,
+# and the Hub is rebuilt. `/decline <reason>` closes the proposal with the reason.
+#
+# Safety: it runs only the main branch's own code (.github/tools/concept_art.py),
+# which checks who wrote the comment against community/ before doing anything.
+# Nothing from the issue is run or passed to a shell: the tool reads the event
+# as data, fetches the picture only from GitHub's address for pictures dropped
+# into a form, and saves it again as a JPEG.
+name: Answer a proposal of concept art
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  # One answer at a time, so two acceptances never race to push.
+  group: concept-art
+  cancel-in-progress: false
+
+jobs:
+  answer:
+    if: >-
+      !github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'concept-art-proposal') &&
+      (startsWith(github.event.comment.body, '/accept') || startsWith(github.event.comment.body, '/decline'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Get the picture library
+        run: python3 -m pip install --quiet "pillow>=10"
+      - name: Answer the proposal
+        id: answer
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/tools/concept_art.py
+      # A push or a label made with this workflow's token starts no other workflow,
+      # so the Hub's rebuild is asked for here.
+      - name: Rebuild the Hub
+        if: steps.answer.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish-site.yml --repo "$GITHUB_REPOSITORY"

@@ -90,7 +90,7 @@ jobs:
         id: threads
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 .github/tools/work_threads.py site/work/index.json
+        run: python3 .github/tools/work_threads.py site/work/index.json site/concept-art/index.json
       - name: Build the site again, with the new threads
         if: steps.threads.outputs.opened != '0'
         env:

@@ -5,10 +5,12 @@ A thread is an issue labelled 'work', opened by the publishing workflow, that na
 a line the Hub looks for. People vote on the piece with the thumbs on it and talk in its comments,
 on GitHub or from the piece's page on the Hub.
 
-    python3 .github/tools/work_threads.py site/work/index.json
+    python3 .github/tools/work_threads.py site/work/index.json site/concept-art/index.json
 
-It reads the pieces from the Work room's data, which the build has just written, and asks GitHub
+It reads the pieces from the Work room's data and the pictures from the concept art room's data
+(decision record 23), which the build has just written, and asks GitHub
 which threads already exist. If GitHub cannot be read, it opens nothing, so that no piece gets two.
+Concept art that was proposed keeps its proposal as its thread, and gets no other.
 A thread the workflow opened whose opening words differ from what they would be now (what the piece
 is, the question a vote answers, whether it is still the work to judge) has them rewritten. Only the
 workflow's own opening post is touched, never a comment.
@@ -55,7 +57,8 @@ def opening(x, site):
     """A thread's opening words, for someone who has never seen the project."""
     url = site + x["page"]
     if x["kind"] == "Concept art":
-        what = "**Concept art, not the game:** a picture of what the game should look like, before any of it is built."
+        what = ("**Concept art: the look we are going for, not a map.** A picture of how the game should look and feel, "
+                "its light, colour, mood and style. It does not fix where things stand in the world.")
     else:
         what = ("**A step in building the game, not concept art.** The pictures are screenshots from the game, "
                 "and on the Hub they are set beside the painting the game is built towards.")
@@ -84,18 +87,25 @@ def main():
     if not TOKEN or not os.environ.get("GITHUB_REPOSITORY"):
         print("no token or repository: no threads opened")
         return say(0)
-    data = json.load(open(sys.argv[1]))
+    data = {"pieces": []}
+    for path in sys.argv[1:]:
+        if os.path.exists(path):
+            d = json.load(open(path))
+            data["pieces"] += [x for x in d.get("pieces", []) + d.get("pictures", []) if not x.get("own_thread")]
     site = json.load(open(os.path.join(os.path.dirname(os.path.dirname(sys.argv[1])), "site.json")))["address"].rstrip("/")
     try:
         have = existing()
     except Exception as e:
         print("could not read the threads from GitHub, so none were opened: %s" % e)
         return say(0)
-    try:
-        call("POST", "/labels", {"name": "work", "color": "ff8f33", "description": "A piece of work on the Hub: vote on it with the thumbs, and comment"})
-    except urllib.error.HTTPError as e:
-        if e.code != 422:  # 422: the label is there already
-            raise
+    for label in ({"name": "work", "color": "ff8f33", "description": "A piece of work on the Hub: vote on it with the thumbs, and comment"},
+                  {"name": "concept-art-proposal", "color": "f6c87a", "description": "Concept art proposed for the gallery on the Hub (decision record 23)"},
+                  {"name": "declined", "color": "6e6259", "description": "Turned down, with the reason given"}):
+        try:
+            call("POST", "/labels", label)
+        except urllib.error.HTTPError as e:
+            if e.code != 422:  # 422: the label is there already
+                raise
     opened = 0
     for x in data.get("pieces", []):
         if not re.fullmatch(r"[a-z0-9-]+", x["slug"]):
