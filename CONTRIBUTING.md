@@ -29,11 +29,11 @@ You do not need a job. You can send any change you think the project needs. For 
 | What you changed | Run |
 |---|---|
 | The site or any document | `python3 site-src/build.py` |
-| The game | `godot --headless --path game -- --route-test` |
+| The game | `godot --headless --path game -- --route-test` and `godot --headless --path game -- --canon-test` |
 
 ## 4. Send it
 
-Open a pull request from your own account, or mark your draft as ready. Say what it changes and which agent helped. The same two checks run automatically. The first time you send work, GitHub holds the checks until a maintainer lets them run.
+Open a pull request from your own account, or mark your draft as ready. Say what it changes and which agent helped. The same checks run automatically. The first time you send work, GitHub holds the checks until a maintainer lets them run.
 
 Your pull request appears in the Work room of the Hub with your name and rank beside it, whether the checks passed, and who has reviewed it. It has its own conversation on GitHub.
 

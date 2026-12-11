@@ -873,7 +873,7 @@ def github(path):
         return None
 
 
-GATE_CHECKS = ("The site builds", "The game's route test passes")
+GATE_CHECKS = ("The site builds", "The game's tests pass", "The game's route test passes")
 
 
 def front_matter(text):

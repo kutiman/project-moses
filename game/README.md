@@ -12,6 +12,7 @@ Install Godot 4.7, then from the repository's root folder:
 |---|---|
 | Play | `godot --path game` |
 | Test the route, with no screen | `godot --headless --path game -- --route-test` |
+| Test every line of scripture against the source | `godot --headless --path game -- --canon-test` |
 | Let it play itself and save pictures | `godot --path game -- --shots=/some/folder` |
 
 Keys: W A S D to move, the mouse to look, Shift to run, E to act, Esc to quit.
@@ -28,6 +29,8 @@ Keys: W A S D to move, the mouse to look, Shift to run, E to act, Esc to quit.
 | `chapters/burning_bush/world.gd` | The land, the rocks, the bush, the fire, the flock, the sky |
 | `shaders/` | The sky, the ground and the flame |
 | `tests/route_test.gd` | The route test |
+| `tests/canon_test.gd` | The canon test: every quoted line must stand word for word in its verse |
+| `canon/exodus-kjv.txt` | Exodus 3 and 4 in the King James Version, the text the canon test checks against |
 
 Everything is text. There are no models, textures or sounds yet; every shape is made by code.
 

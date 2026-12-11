@@ -1,5 +1,5 @@
 # The automatic gate: every pull request must build the site and pass the
-# game's route test. It runs with read-only access and no secrets.
+# game's tests: the route test and the canon test. It runs with read-only access and no secrets.
 name: Gate
 
 on:
@@ -18,7 +18,7 @@ jobs:
       - run: python3 site-src/build.py
 
   game:
-    name: The game's route test passes
+    name: The game's tests pass
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,5 +29,7 @@ jobs:
           mv Godot_v4.7.2-stable_linux.x86_64 godot
       - name: Import the project
         run: ./godot --headless --path game --import
+      - name: Run the canon test
+        run: ./godot --headless --path game -- --canon-test
       - name: Run the route test
         run: ./godot --headless --path game -- --route-test
