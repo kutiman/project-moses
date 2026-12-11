@@ -27,6 +27,7 @@ var keep_out := Vector3.ZERO
 var use_auto := false
 var auto_target := Vector2.ZERO
 var mouse_look := true
+var world_radius := WORLD_RADIUS   # how far from the middle of the world the player may go
 var speed := 0.0
 var closest_to_keep_out := INF
 
@@ -108,8 +109,8 @@ func _process(delta: float) -> void:
 			p = c2 + (off2.normalized() if off2.length() > 0.001 else Vector2.DOWN) * keep_out.z
 		closest_to_keep_out = minf(closest_to_keep_out, (p - c2).length())
 
-	if p.length() > WORLD_RADIUS:
-		p = p.normalized() * WORLD_RADIUS
+	if p.length() > world_radius:
+		p = p.normalized() * world_radius
 
 	position = Vector3(p.x, world.ground_height(p.x, p.y), p.y)
 	figure.rotation.y = _facing
