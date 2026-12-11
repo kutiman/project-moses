@@ -13,6 +13,12 @@ What is made, in the collection "Moses", under the empty "Moses":
   body (skin modifier), head, beard, tunic, sleeves, belt, pouch,
   cloak, head cloth, head rope, sandals, and the staff as its own piece.
 The cloak and the head cloth are shaped as if a wind blew from his right.
+
+Then a skeleton, "Moses skeleton", moves him. Each part is weighted to the
+bones near it; the staff hangs from its own bone in his right hand. Two
+actions: "Moses stand" (a slow breath, four seconds) and "Moses walk" (one
+cycle of two steps, in place, 28 frames at 24 a second). The legs are driven
+by IK to foot controls in Blender; the game file has the result baked in.
 """
 
 import math
@@ -354,8 +360,8 @@ def beard_mesh():
     for v in bm.verts:
         x, y, z = v.co
         taper = 1.0 - 0.45 * max(0.0, -z)
-        v.co = Vector((x * 0.058 * taper, y * 0.045 * taper - 0.015 * max(0.0, -z),
-                       z * 0.08)) + Vector((0, -0.088, 1.62))
+        v.co = Vector((x * 0.058 * taper, y * 0.042 * taper + 0.01 * max(0.0, -z),
+                       z * 0.08)) + Vector((0, -0.082, 1.62))
     me = bpy.data.meshes.new("Moses beard")
     bm.to_mesh(me)
     bm.free()
@@ -508,7 +514,7 @@ def rope_mesh():
         path = ring_path((0, -0.012 + 0.006, z), rx, ry, n=32)
         rows.append(tube_rows(path, [0.0105] * len(path), seg=8,
                               ref=Vector((0, 0, 1)), transport=False, closed=True))
-    meshes = [grid_mesh("Moses head rope", r, closed_u=True, closed_v=True) for r in rows]
+    meshes = [grid_mesh("tmp", r, closed_u=True, closed_v=True) for r in rows]
     bm = bmesh.new()
     for me in meshes:
         bm.from_mesh(me)
@@ -582,9 +588,17 @@ def clear_old():
             if me and me.users == 0:
                 bpy.data.meshes.remove(me)
         bpy.data.collections.remove(coll)
+    # what no object uses any more, so that new parts keep their plain names
+    used = {o.data for o in bpy.data.objects}
     for me in list(bpy.data.meshes):
-        if me.name.startswith("Moses") and me.users == 0:
+        if me.name.startswith("Moses") and me not in used:
             bpy.data.meshes.remove(me)
+    for arm in list(bpy.data.armatures):
+        if arm.name.startswith("Moses") and arm not in used:
+            bpy.data.armatures.remove(arm)
+    for act in list(bpy.data.actions):
+        if act.name.startswith("Moses"):
+            bpy.data.actions.remove(act)
 
 
 def build():
@@ -641,6 +655,320 @@ def build():
     part("Moses staff", staff_me, "wood", [sub1], origin=base)
     return coll
 
+# ---------------------------------------------------------------- skeleton
+
+def _leg(side, s):
+    hip, knee = (0.09 * s, 0.0, 0.90), (0.105 * s, -0.015, 0.50)
+    ankle, ball, toe = (0.115 * s, 0.02, 0.085), (0.125 * s, -0.10, 0.035), (0.135 * s, -0.165, 0.03)
+    return [
+        ("thigh." + side, hip, knee, "hips", True),
+        ("shin." + side, knee, ankle, "thigh." + side, True),
+        ("foot." + side, ankle, ball, "shin." + side, True),
+        ("toe." + side, ball, toe, "foot." + side, True),
+        # controls, not in the game file: where the foot is, and where the knee points
+        ("foot_ik." + side, ankle, ball, "root", False),
+        ("knee_pole." + side, (0.105 * s, -0.60, 0.50), (0.105 * s, -0.70, 0.50), "root", False),
+    ]
+
+
+BONES = [  # name, head, tail, parent, deforms
+    ("root", (0, 0, 0), (0, 0.25, 0), None, False),
+    ("hips", (0, 0, 0.95), (0, 0, 1.08), "root", True),
+    ("spine", (0, 0, 1.08), (0, 0, 1.25), "hips", True),
+    ("chest", (0, 0, 1.25), (0, 0.005, 1.43), "spine", True),
+    ("neck", (0, 0.005, 1.43), (0, -0.012, 1.62), "chest", True),
+    ("head", (0, -0.012, 1.62), (0, -0.012, 1.86), "neck", True),
+    ("shoulder.L", (0.03, 0.0, 1.44), (0.17, 0.0, 1.445), "chest", True),
+    ("upper_arm.L", (0.17, 0.0, 1.445), (0.245, 0.02, 1.18), "shoulder.L", True),
+    ("forearm.L", (0.245, 0.02, 1.18), (0.275, -0.06, 0.94), "upper_arm.L", True),
+    ("hand.L", (0.275, -0.06, 0.94), (0.29, -0.08, 0.79), "forearm.L", True),
+    ("shoulder.R", (-0.03, 0.0, 1.44), (-0.17, 0.0, 1.445), "chest", True),
+    ("upper_arm.R", (-0.17, 0.0, 1.445), (-0.255, 0.03, 1.18), "shoulder.R", True),
+    ("forearm.R", (-0.255, 0.03, 1.18), (-0.315, -0.15, 1.10), "upper_arm.R", True),
+    ("hand.R", (-0.315, -0.15, 1.10), (-0.36, -0.25, 1.10), "forearm.R", True),
+    # the staff hangs from this bone; take the staff off it to put it down
+    ("staff", (-0.338, -0.208, 1.10), (-0.338, -0.208, 1.30), "hand.R", True),
+] + _leg("L", 1) + _leg("R", -1)
+
+LEGS = ["thigh.L", "shin.L", "thigh.R", "shin.R"]
+ARMS_L = ["shoulder.L", "upper_arm.L", "forearm.L", "hand.L"]
+ARMS_R = ["shoulder.R", "upper_arm.R", "forearm.R", "hand.R"]
+TRUNK = ["hips", "spine", "chest", "neck"]
+
+# Which bones move each part, and how. power: how sharply a vertex keeps to
+# its nearest bone. legs: the most the legs may carry, the rest goes to the hips,
+# so that long cloth sways with the stride and does not tear between the legs.
+WEIGHTS = {
+    "Moses body": dict(bones=TRUNK + ["head"] + ARMS_L + ARMS_R + LEGS
+                       + ["foot.L", "toe.L", "foot.R", "toe.R"], power=6),
+    "Moses head": dict(bones=["head"]),
+    "Moses beard": dict(bones=["head"]),
+    "Moses head rope": dict(bones=["head"]),
+    "Moses head cloth": dict(bones=["head", "neck", "chest"], power=4),
+    "Moses tunic": dict(bones=TRUNK + ["shoulder.L", "shoulder.R"] + LEGS, power=4,
+                        legs=0.75),
+    "Moses sleeve L": dict(bones=ARMS_L, power=4),
+    "Moses sleeve R": dict(bones=ARMS_R, power=4),
+    "Moses belt": dict(bones=["hips", "spine"], power=4),
+    "Moses belt end": dict(bones=["hips"]),
+    "Moses pouch": dict(bones=["hips"]),
+    "Moses cloak": dict(bones=TRUNK + ["shoulder.L", "shoulder.R", "upper_arm.L",
+                                       "upper_arm.R"] + LEGS, power=4, legs=0.45),
+    "Moses sandal L": dict(bones=["foot.L", "toe.L"], power=4),
+    "Moses sandal R": dict(bones=["foot.R", "toe.R"], power=4),
+}
+
+
+def make_armature(coll, root):
+    arm_data = bpy.data.armatures.new("Moses skeleton")
+    arm_data.display_type = "STICK"
+    arm = bpy.data.objects.new("Moses skeleton", arm_data)
+    coll.objects.link(arm)
+    arm.parent = root
+    arm.show_in_front = True
+    view = bpy.context.view_layer
+    for ob in view.objects:
+        ob.select_set(False)
+    view.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name, head, tail, parent, deform in BONES:
+        eb = arm_data.edit_bones.new(name)
+        eb.head, eb.tail, eb.roll = head, tail, 0.0
+        eb.use_deform = deform
+        if parent:
+            eb.parent = arm_data.edit_bones[parent]
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "XYZ"
+    for side in "LR":
+        ik = arm.pose.bones["shin." + side].constraints.new("IK")
+        ik.target, ik.subtarget = arm, "foot_ik." + side
+        ik.pole_target, ik.pole_subtarget = arm, "knee_pole." + side
+        ik.chain_count = 2
+        cr = arm.pose.bones["foot." + side].constraints.new("COPY_ROTATION")
+        cr.target, cr.subtarget = arm, "foot_ik." + side
+        tune_pole(arm, side)
+    return arm
+
+
+def tune_pole(arm, side):
+    """Turn the knee's pole until the leg at rest is the leg as modelled."""
+    pb = arm.pose.bones["shin." + side]
+    ik = pb.constraints[0]
+    rest = arm.data.bones["shin." + side].head_local.copy()
+    best = None
+    for deg in range(-180, 180, 3):
+        ik.pole_angle = math.radians(deg)
+        bpy.context.view_layer.update()
+        d = (pb.head - rest).length
+        if best is None or d < best[0]:
+            best = (d, deg)
+    ik.pole_angle = math.radians(best[1])
+
+
+def seg_dist(p, a, b):
+    ab = b - a
+    t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+    return (a + ab * t - p).length
+
+
+def weigh(ob, arm, bones, power=4, legs=None, top=3):
+    segs = {n: (arm.data.bones[n].head_local, arm.data.bones[n].tail_local) for n in bones}
+    names = set(bones) | ({"hips"} if legs else set())
+    groups = {n: ob.vertex_groups.new(name=n) for n in names}
+    mw = ob.matrix_world
+    for v in ob.data.vertices:
+        p = mw @ v.co
+        ws = sorted(((1.0 / (seg_dist(p, *segs[n]) + 0.015) ** power, n) for n in bones),
+                    reverse=True)[:top]
+        tot = sum(w for w, _ in ws)
+        res = {n: w / tot for w, n in ws}
+        if legs is not None:
+            share = sum(res.get(n, 0.0) for n in LEGS)
+            if share > legs:
+                for n in LEGS:
+                    if n in res:
+                        res[n] *= legs / share
+                res["hips"] = res.get("hips", 0.0) + share - legs
+        for n, w in res.items():
+            groups[n].add([v.index], w, "REPLACE")
+
+
+def bake_skin(ob):
+    """The body is drawn by a skin modifier; make it a real mesh so it can be weighted."""
+    sub = ob.modifiers.get("Subsurf")
+    sub.show_viewport = sub.show_render = False
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    old = ob.data
+    ob.modifiers.remove(ob.modifiers["Skin"])
+    sub.show_viewport = sub.show_render = True
+    ob.data = me
+    if not me.materials:
+        me.materials.append(old.materials[0])
+    bpy.data.meshes.remove(old)
+    me.name = "Moses body"
+
+
+def rig(coll):
+    root = bpy.data.objects[FIGURE]
+    arm = make_armature(coll, root)
+    bake_skin(bpy.data.objects["Moses body"])
+    for name, spec in WEIGHTS.items():
+        ob = bpy.data.objects[name]
+        ob.parent = arm
+        weigh(ob, arm, **spec)
+        m = ob.modifiers.new("Armature", "ARMATURE")
+        m.object = arm
+        ob.modifiers.move(len(ob.modifiers) - 1, 0)
+    staff = bpy.data.objects["Moses staff"]
+    world = staff.matrix_world.copy()
+    staff.parent, staff.parent_type, staff.parent_bone = arm, "BONE", "staff"
+    bpy.context.view_layer.update()
+    staff.matrix_world = world
+    return arm
+
+
+# ---------------------------------------------------------------- movement
+
+WALK_FRAMES = 28     # one cycle, two steps, at 24 frames a second
+STRIDE = 0.50        # how far a foot travels under him in one cycle, in metres
+STANCE = 0.6         # the part of the cycle a foot is on the ground
+TOE = 0.19           # from the ankle to the tip of the sandal, along the ground
+HEEL_OFF = math.radians(25)
+WALK_SPEED = STRIDE / (STANCE * WALK_FRAMES / 24.0)  # m/s, for the game to move him at
+
+
+def smooth(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def foot_at(t):
+    """Offset and pitch of one ankle at phase t: (y, z, pitch). -y is forward,
+    + pitch lifts the toe."""
+    if t < STANCE:
+        q = t / STANCE
+        y = -STRIDE / 2 + STRIDE * q
+        z, pitch = 0.0, 0.0
+        if q < 0.15:                      # heel strike, the toe still up
+            pitch = math.radians(15) * (1 - q / 0.15)
+            z = 0.05 * math.sin(pitch)    # keep the heel above the ground
+        elif q > 0.7:                     # the heel leaves the ground
+            a = HEEL_OFF * smooth((q - 0.7) / 0.3)
+            pitch = -a
+            z = TOE * math.sin(a)         # the foot rolls over the tip of the sandal
+            y -= TOE * (1 - math.cos(a))
+        return y, z, pitch
+    q = (t - STANCE) / (1 - STANCE)       # the foot swings through
+    y = STRIDE / 2 - STRIDE * smooth(q) - TOE * (1 - math.cos(HEEL_OFF)) * (1 - q)
+    pitch = lerp(-HEEL_OFF, math.radians(15), smooth(q))
+    z = (TOE * math.sin(HEEL_OFF) * (1 - q) + 0.075 * math.sin(math.pi * q)
+         + 0.05 * math.sin(max(0.0, pitch)))
+    return y, z, pitch
+
+
+def clear_pose(arm):
+    for pb in arm.pose.bones:
+        pb.location = (0, 0, 0)
+        pb.rotation_euler = (0, 0, 0)
+
+
+def key_all(arm, frame):
+    for pb in arm.pose.bones:
+        if pb.name in ("root",) or pb.name.startswith("knee_pole"):
+            continue
+        pb.keyframe_insert("location", frame=frame)
+        pb.keyframe_insert("rotation_euler", frame=frame)
+
+
+def set_foot(arm, side, y, z, pitch):
+    bone = arm.data.bones["foot_ik." + side]
+    rest = bone.matrix_local
+    ankle = rest.to_translation()
+    m = (Matrix.Translation(ankle + Vector((0, y, z))) @ Matrix.Rotation(-pitch, 4, "X")
+         @ Matrix.Translation(-ankle) @ rest)
+    arm.pose.bones["foot_ik." + side].matrix = m
+
+
+def new_action(arm, name):
+    act = bpy.data.actions.new(name)
+    act.use_fake_user = True
+    if arm.animation_data is None:
+        arm.animation_data_create()
+    arm.animation_data.action = act
+    return act
+
+
+def walk(arm):
+    """A slow shepherd's walk, in place: the game moves him at WALK_SPEED."""
+    new_action(arm, "Moses walk")
+    P = arm.pose.bones
+    for f in range(0, WALK_FRAMES + 1, 2):
+        t = f / WALK_FRAMES
+        w = 2 * math.pi * t
+        clear_pose(arm)
+        # Hips: low, bobbing up over each planted foot, swaying to it, turning with the stride.
+        # The hips bone points up: its local x is the world's x, its y is up, its z is back.
+        bob = -0.045 + 0.016 * math.cos(2 * w - 2 * math.pi * 0.6)
+        sway = 0.018 * math.cos(w - 2 * math.pi * 0.3)
+        P["hips"].location = (sway, bob, 0.0)
+        P["hips"].rotation_euler = (math.radians(2), math.radians(-5) * math.cos(w), 0)
+        P["spine"].rotation_euler = (math.radians(3), math.radians(2.5) * math.cos(w), 0)
+        P["chest"].rotation_euler = (math.radians(1), math.radians(3) * math.cos(w), 0)
+        P["neck"].rotation_euler = (math.radians(-2), math.radians(-0.5) * math.cos(w), 0)
+        P["head"].rotation_euler = (math.radians(-3) + math.radians(1) * math.cos(2 * w), 0, 0)
+        # Arms swing against the legs. The free left arm more, the staff arm less.
+        P["upper_arm.L"].rotation_euler = (math.radians(14) * math.cos(w), 0, 0)
+        P["forearm.L"].rotation_euler = (math.radians(-10) + math.radians(8) * math.cos(w), 0, 0)
+        P["upper_arm.R"].rotation_euler = (math.radians(-6) * math.cos(w), 0, 0)
+        for side, phase in (("L", 0.0), ("R", 0.5)):
+            y, z, pitch = foot_at((t + phase) % 1.0)
+            set_foot(arm, side, y, z, pitch)
+        # The staff is carried, not planted: held upright in the hand whatever
+        # the arm does, lifted clear of the ground, its foot swinging a little.
+        bpy.context.view_layer.update()
+        grip = P["staff"].head.copy()
+        upright = arm.data.bones["staff"].matrix_local.to_3x3().to_4x4()
+        P["staff"].matrix = (Matrix.Translation(grip + Vector((0, 0, 0.12)))
+                             @ Matrix.Rotation(math.radians(4) * math.cos(w), 4, "X")
+                             @ upright)
+        key_all(arm, f)
+
+
+STAND_FRAMES = 96    # four seconds, one slow breath
+
+
+def stand(arm):
+    """Standing on the ledge, breathing."""
+    new_action(arm, "Moses stand")
+    P = arm.pose.bones
+    for f in range(0, STAND_FRAMES + 1, 4):
+        b = math.sin(2 * math.pi * f / STAND_FRAMES)
+        clear_pose(arm)
+        P["hips"].location = (0, -0.003 * (1 + b), 0)
+        P["spine"].rotation_euler = (math.radians(-0.6) * b, 0, 0)
+        P["chest"].rotation_euler = (math.radians(-1.2) * b, 0, 0)
+        P["neck"].rotation_euler = (math.radians(0.8) * b, 0, 0)
+        P["head"].rotation_euler = (math.radians(0.6) * b, math.radians(1.5) * math.sin(
+            2 * math.pi * f / STAND_FRAMES / 2), 0)
+        P["upper_arm.L"].rotation_euler = (math.radians(1.0) * b, 0, 0)
+        P["upper_arm.R"].rotation_euler = (math.radians(0.5) * b, 0, 0)
+        for side in "LR":
+            set_foot(arm, side, 0.0, 0.0, 0.0)
+        key_all(arm, f)
+
+
+def animate(arm):
+    stand(arm)
+    walk(arm)
+    sc = bpy.context.scene
+    sc.render.fps = 24
+    sc.frame_start, sc.frame_end = 0, WALK_FRAMES - 1
+    sc.frame_set(0)
+
 
 def stats():
     dg = bpy.context.evaluated_depsgraph_get()
@@ -672,14 +1000,16 @@ def export_glb(path):
         for ob in bpy.context.view_layer.objects:
             ob.select_set(ob.name in bpy.data.collections[FIGURE].all_objects)
         bpy.ops.export_scene.gltf(filepath=path, use_selection=True,
-                                  export_apply=True, export_yup=True)
+                                  export_apply=True, export_yup=True,
+                                  export_animation_mode="ACTIONS",
+                                  export_def_bones=True, export_force_sampling=True)
     finally:
         for mat, a, b in saved:
             mat.node_tree.links.new(a, b)
 
 
 if __name__ == "__main__":
-    build()
+    animate(rig(build()))
     total, lines = stats()
     print("Moses built:", total, "triangles")
     print("\n".join(lines))
