@@ -7,7 +7,7 @@ compatibility_date = "2026-12-01"
 # Where a token may be sent back to: the Hub, and nothing else.
 HUB_RETURNS = "https://kutiman.github.io/project-moses/"
 # Filled in once the GitHub App exists. It is not a secret.
-GITHUB_CLIENT_ID = ""
+GITHUB_CLIENT_ID = "Iv23li4T5meMZeADEuAm"
 
 # The client secret is never written here. Set it with:
 #   npx wrangler secret put GITHUB_CLIENT_SECRET
