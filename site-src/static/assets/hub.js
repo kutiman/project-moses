@@ -213,6 +213,14 @@
         <div class="hub-result" role="status"></div>
       </form></details>`;
     const f = $("form", el);
+    // Come from a question on the front page: the form opens with the question in it.
+    const ask = new URLSearchParams(location.search);
+    if (ask.get("answer")) {
+      f.title.value = ask.get("answer").slice(0, 200);
+      const s = [...f.subject.options].find((o) => o.text === ask.get("subject"));
+      if (s) s.selected = true;
+      $("details", el).open = true;
+    }
     f.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const v = Object.fromEntries(new FormData(f)), out = $(".hub-result", f), btn = $("button[type=submit]", f);
@@ -411,6 +419,23 @@
     ev.preventDefault();
     if (t.hasAttribute("data-hub-signin")) signIn(); else signOut();
   });
+
+  // ------------------------------------------------------------ times, said the way a person says them
+
+  // A <time data-ago> holds a date; here it becomes "2 hours ago", and the date stays in its title.
+  function ago() {
+    const now = Date.now();
+    document.querySelectorAll("time[data-ago]").forEach((t) => {
+      const s = Math.max(0, (now - Date.parse(t.getAttribute("datetime"))) / 1000);
+      if (isNaN(s)) return;
+      const say = (n, w) => `${n} ${w}${n === 1 ? "" : "s"} ago`;
+      t.title = t.title || t.textContent;
+      t.textContent = s < 60 ? "just now" : s < 3600 ? say(Math.floor(s / 60), "minute") : s < 86400 ? say(Math.floor(s / 3600), "hour")
+        : s < 86400 * 30 ? say(Math.floor(s / 86400), "day") : t.title;
+    });
+  }
+  ago();
+  setInterval(ago, 60000);
 
   (async () => {
     let notice = null;
