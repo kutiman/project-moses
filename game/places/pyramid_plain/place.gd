@@ -1,0 +1,607 @@
+extends Node3D
+## The pyramid plain, in grey (job 11).
+##
+## The place of the key picture, take A, First light, built from plain grey
+## shapes with no textures, to find out whether it works at its true size.
+##
+## Walk it:            godot --path game -- --place=pyramid_plain
+## The picture's view: godot --path game -- --place=pyramid_plain --view
+## Save pictures:      godot --path game -- --place=pyramid_plain --shots=/some/folder
+## Another pyramid:    add --pyramid=146 (its height in metres; 230 is the default)
+##
+## How it is laid out. The key picture is 2,565 by 1,439 pixels. A camera is
+## matched to it: 60 degrees across, tilted 3.6 degrees down so that the horizon
+## falls where the picture's does, standing 2.1 metres above the rock. Every
+## feature below (the river, the towns, the boats, the sun, Moses' feet, the
+## pyramid's tip and base) is written as the pixel where the picture shows it,
+## and is traced from the camera back onto the ground. So the grey view lines up
+## with the picture by construction, and what is measured is the size the world
+## must have for it to look so. The numbers are printed when the place is built.
+##
+## The river plain is at height 0. Metres throughout. -Z is towards the pyramid.
+
+const Player := preload("res://core/player.gd")
+
+# ---------------------------------------------------------------- the picture
+const PIC := Vector2(2565.0, 1439.0)
+const FOCAL := 2221.0                      # pixels: 60 degrees across the picture
+const PITCH := -3.6                        # degrees: the horizon at pixel row 580
+const LEDGE := 90.0                        # the top of the rock, above the river plain
+const EYE := 2.1                           # the picture's eye, above the rock
+
+const P_APEX := Vector2(1830, 232)         # the tip of the capstone
+const P_BASE := Vector2(1808, 652)         # the middle of the pyramid's base
+const P_SUN := Vector2(2160, 510)
+const P_MOSES := Vector2(690, 1175)        # his feet
+
+# The river, from far upstream (left) to where it leaves the picture (right),
+# with its width in metres at each point.
+const P_RIVER := [
+	[Vector2(1050, 618), 70.0], [Vector2(760, 632), 80.0], [Vector2(470, 655), 90.0],
+	[Vector2(230, 700), 110.0], [Vector2(260, 760), 120.0], [Vector2(480, 805), 130.0],
+	[Vector2(760, 845), 150.0], [Vector2(1050, 880), 170.0], [Vector2(1350, 912), 190.0],
+	[Vector2(1750, 952), 200.0], [Vector2(2150, 985), 210.0], [Vector2(2565, 1002), 210.0],
+]
+# Towns, as outlines in the picture.
+const P_NEAR_TOWN := [Vector2(1440, 1439), Vector2(1460, 1185), Vector2(1800, 1120), Vector2(2300, 1085), Vector2(2565, 1095), Vector2(2565, 1439)]
+const P_FAR_BANK_TOWN := [Vector2(1790, 880), Vector2(2020, 845), Vector2(2470, 852), Vector2(2480, 945), Vector2(1830, 958)]
+const P_FAR_TOWN := [Vector2(1000, 628), Vector2(1310, 636), Vector2(1310, 662), Vector2(1000, 656)]
+const P_BOATS := [Vector2(1140, 905), Vector2(2195, 1080), Vector2(395, 768), Vector2(1880, 985), Vector2(1780, 968)]
+
+# The rock Moses stands on, as an outline on its top, in metres around the eye.
+# Its front edge runs just beyond his feet, as in the picture.
+const ROCK := [Vector2(3.0, -1.5), Vector2(-0.4, -5.6), Vector2(-1.6, -9.0), Vector2(-9.0, -21.0),
+	Vector2(-26.0, -40.0), Vector2(-62.0, -34.0), Vector2(-90.0, 15.0), Vector2(-30.0, 40.0), Vector2(8.0, 22.0)]
+# The way down: a spur that falls gently from the back of the rock to the plain.
+const RAMP_FROM := Vector2(-70.0, 10.0)
+const RAMP_TO := Vector2(-480.0, 260.0)
+
+const GIZA_RATIO := 146.6 / 230.3          # height to side, of the largest pyramid of Giza
+const TERRAIN_HALF := 7000.0
+const TERRAIN_N := 420
+const WATER_Y := -0.8
+
+var pyramid_h := 230.0
+
+var eye := Vector3(0.0, LEDGE + EYE, 0.0)
+var river: Array[Vector2] = []
+var river_w: Array[float] = []
+var pyramid_at := Vector2.ZERO
+var pyramid_side := 0.0
+var plateau_h := 0.0
+var moses_at := Vector2.ZERO
+var ford := Vector2.ZERO
+var sun_dir := Vector3.ZERO
+var route: Array[Vector2] = []
+
+var obstacles: Array[Vector3] = []          # the player's interface: none here
+var grid_xs := PackedFloat32Array()
+var grid_h := PackedFloat32Array()
+var noise := FastNoiseLite.new()
+var noise_fine := FastNoiseLite.new()
+var player: Node3D
+var view_cam: Camera3D
+var env: Environment
+var sun: DirectionalLight3D
+
+
+# ---------------------------------------------------------------- tracing the picture
+
+func ray(px: Vector2) -> Vector3:
+	## The direction from the eye through a pixel of the key picture.
+	var d := Vector3((px.x - PIC.x * 0.5) / FOCAL, (PIC.y * 0.5 - px.y) / FOCAL, -1.0)
+	return Basis(Vector3.RIGHT, deg_to_rad(PITCH)) * d
+
+
+func on_ground(px: Vector2, ground_y: float = 0.0) -> Vector2:
+	## Where the ray through a pixel meets level ground at a height.
+	var d := ray(px)
+	var t := (ground_y - eye.y) / d.y
+	return Vector2(eye.x + d.x * t, eye.z + d.z * t)
+
+
+func _lay_out() -> void:
+	noise.seed = 7
+	noise.frequency = 0.0016
+	noise.fractal_octaves = 4
+	noise_fine.seed = 8
+	noise_fine.frequency = 0.02
+	noise_fine.fractal_octaves = 3
+
+	# The pyramid: the tip and the middle of the base lie on two rays, one
+	# above the other. Its height fixes how far away it must stand.
+	var a := ray(P_APEX)
+	var b := ray(P_BASE)
+	var slope_a := a.y / Vector2(a.x, a.z).length()
+	var slope_b := b.y / Vector2(b.x, b.z).length()
+	var dist := pyramid_h / (slope_a - slope_b)
+	var flat := Vector2(b.x, b.z).normalized()
+	pyramid_at = Vector2(eye.x, eye.z) + flat * dist
+	plateau_h = eye.y + slope_b * dist
+	pyramid_side = pyramid_h / GIZA_RATIO
+
+	for p: Array in P_RIVER:
+		river.append(on_ground(p[0], 0.0))
+		river_w.append(p[1])
+	# Carry the river on past both ends of the picture.
+	var n := river.size()
+	river.insert(0, river[0] + (river[0] - river[1]).normalized() * 6000.0)
+	river_w.insert(0, river_w[0])
+	river.append(river[n] + (river[n] - river[n - 1]).normalized() * 6000.0)
+	river_w.append(river_w[n])
+
+	moses_at = on_ground(P_MOSES, LEDGE)
+	var s := ray(P_SUN)
+	sun_dir = s.normalized()
+
+	# The ford: where the river comes nearest the line from the rock to the pyramid.
+	var best := INF
+	for i in range(1, river.size() - 2):
+		var q := Geometry2D.get_closest_points_between_segments(river[i], river[i + 1], RAMP_TO, pyramid_at)
+		var dd := q[0].distance_to(q[1])
+		if dd < best:
+			best = dd
+			ford = q[0]
+
+	var foot := pyramid_at + (ford - pyramid_at).normalized() * (pyramid_side * 0.5 + 8.0)
+	route = [moses_at, RAMP_FROM, RAMP_TO, ford, foot]
+
+
+# ---------------------------------------------------------------- the shape of the land
+
+func _river_distance(p: Vector2) -> Vector2:
+	## The distance to the river's middle, and the river's half-width there.
+	var best := INF
+	var half := 50.0
+	for i in river.size() - 1:
+		var c := Geometry2D.get_closest_point_to_segment(p, river[i], river[i + 1])
+		var d := p.distance_to(c)
+		if d < best:
+			best = d
+			var seg := river[i + 1] - river[i]
+			var t := clampf((c - river[i]).dot(seg) / maxf(seg.length_squared(), 0.001), 0.0, 1.0)
+			half = lerpf(river_w[i], river_w[i + 1], t) * 0.5
+	return Vector2(best, half)
+
+
+func _rock_height(p: Vector2) -> float:
+	var poly := PackedVector2Array(ROCK)
+	var inside := Geometry2D.is_point_in_polygon(p, poly)
+	var edge := INF
+	for i in poly.size():
+		var c := Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()])
+		edge = minf(edge, p.distance_to(c))
+	var top := LEDGE + noise_fine.get_noise_2d(p.x * 3.0, p.y * 3.0) * 0.6
+	if inside:
+		# A rise towards the back and the left, so the ledge reads as a ledge.
+		return top + clampf(edge - 6.0, 0.0, 20.0) * 0.12 * smoothstep(-10.0, -60.0, p.x)
+	# The cliff: a sheer fall, broken by noise, with a skirt of scree at its foot.
+	var fall := 1.0 - smoothstep(0.0, 16.0 + noise.get_noise_2d(p.x * 8.0, p.y * 8.0) * 6.0, edge)
+	var scree := 14.0 * smoothstep(4.0, 18.0, edge) * (1.0 - smoothstep(18.0, 70.0, edge))
+	var cliff := maxf(top * pow(fall, 0.35), scree)
+	# The way down, a spur from the back of the rock to the plain.
+	var c2 := Geometry2D.get_closest_point_to_segment(p, RAMP_FROM, RAMP_TO)
+	var t := RAMP_FROM.distance_to(c2) / RAMP_FROM.distance_to(RAMP_TO)
+	var spur_top := lerpf(LEDGE - 2.0, 0.0, t)
+	var spur := spur_top * (1.0 - smoothstep(14.0, 70.0, p.distance_to(c2)))
+	return maxf(cliff, spur)
+
+
+func height(x: float, z: float) -> float:
+	var p := Vector2(x, z)
+	var h := noise.get_noise_2d(x, z) * 2.0
+	# The desert the pyramid stands on, above the river plain, with dunes.
+	var r := p.distance_to(pyramid_at)
+	var plateau := plateau_h * (1.0 - smoothstep(pyramid_side * 0.9 + 120.0, pyramid_side * 0.9 + 420.0, r))
+	plateau += (noise.get_noise_2d(x * 4.0, z * 4.0) * 5.0) * smoothstep(pyramid_side * 0.8, pyramid_side * 1.4, r) * smoothstep(0.0, 10.0, plateau)
+	# The pyramid's own court is level.
+	plateau = lerpf(plateau, plateau_h, 1.0 - smoothstep(pyramid_side * 0.6, pyramid_side * 0.9, r))
+	h = maxf(h, plateau)
+	# Far hills, so the horizon is a ridge line.
+	var d := p.length()
+	h += 260.0 * smoothstep(3500.0, 6500.0, d) * (0.6 + 0.6 * noise.get_noise_2d(x * 0.6, z * 0.6))
+	# The rock and its way down.
+	if absf(x) < 700.0 and absf(z) < 700.0:
+		h = maxf(h, _rock_height(p))
+	# The river cuts through everything.
+	var rv := _river_distance(p)
+	if rv.x < rv.y + 60.0:
+		var bed := -4.0 * (1.0 - smoothstep(rv.y * 0.4, rv.y, rv.x))
+		if p.distance_to(ford) < 24.0:
+			bed = maxf(bed, -0.4)            # the ford: shallow enough to wade
+		var bank := smoothstep(rv.y, rv.y + 60.0, rv.x)
+		h = lerpf(minf(bed, 0.0), h, bank)
+	return h
+
+
+func _warp(u: float) -> float:
+	# Grid lines dense near the rock and the way across, sparse far away.
+	return TERRAIN_HALF * (0.07 * u + 0.93 * u * u * u)
+
+
+func ground_height(x: float, z: float) -> float:
+	## The height of the drawn land at a point, so feet meet the ground exactly.
+	var n := TERRAIN_N
+	var i := clampi(grid_xs.bsearch(x) - 1, 0, n - 1)
+	var j := clampi(grid_xs.bsearch(z) - 1, 0, n - 1)
+	var fx := clampf((x - grid_xs[i]) / (grid_xs[i + 1] - grid_xs[i]), 0.0, 1.0)
+	var fz := clampf((z - grid_xs[j]) / (grid_xs[j + 1] - grid_xs[j]), 0.0, 1.0)
+	var side := n + 1
+	var h00 := grid_h[j * side + i]
+	var h10 := grid_h[j * side + i + 1]
+	var h01 := grid_h[(j + 1) * side + i]
+	var h11 := grid_h[(j + 1) * side + i + 1]
+	return lerpf(lerpf(h00, h10, fx), lerpf(h01, h11, fx), fz)
+
+
+# ---------------------------------------------------------------- building
+
+func grey(v: float, rough: float = 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(v, v, v)
+	m.roughness = rough
+	return m
+
+
+func build() -> void:
+	_lay_out()
+	_build_terrain()
+	_build_water()
+	_build_pyramid()
+	_build_towns()
+	_build_palms()
+	_build_boats()
+	_build_environment()
+
+
+func _build_terrain() -> void:
+	var n := TERRAIN_N
+	var side := n + 1
+	var xs := PackedFloat32Array()
+	xs.resize(side)
+	for i in side:
+		xs[i] = _warp(float(i) / n * 2.0 - 1.0)
+	var hs := PackedFloat32Array()
+	hs.resize(side * side)
+	for j in side:
+		for i in side:
+			hs[j * side + i] = height(xs[i], xs[j])
+	grid_xs = xs
+	grid_h = hs
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in side:
+		for i in side:
+			st.add_vertex(Vector3(xs[i], hs[j * side + i], xs[j]))
+	for j in n:
+		for i in n:
+			var a := j * side + i
+			st.add_index(a)
+			st.add_index(a + 1)
+			st.add_index(a + side)
+			st.add_index(a + 1)
+			st.add_index(a + side + 1)
+			st.add_index(a + side)
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = "Land"
+	mi.mesh = st.commit()
+	mi.material_override = grey(0.5)
+	add_child(mi)
+
+
+func _build_water() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(TERRAIN_HALF * 2.0, TERRAIN_HALF * 2.0)
+	var mi := MeshInstance3D.new()
+	mi.name = "Water"
+	mi.mesh = plane
+	mi.position.y = WATER_Y
+	mi.material_override = grey(0.3, 0.08)
+	mi.material_override.metallic_specular = 0.9
+	add_child(mi)
+
+
+func _build_pyramid() -> void:
+	# Four faces and a capstone, turned so that two faces show, as in the picture.
+	var cap := 0.07
+	var body := _pyramid_mesh(pyramid_side, pyramid_h, 0.0, 1.0 - cap)
+	var top := _pyramid_mesh(pyramid_side, pyramid_h, 1.0 - cap, 1.0)
+	var node := Node3D.new()
+	node.name = "Pyramid"
+	node.position = Vector3(pyramid_at.x, plateau_h, pyramid_at.y)
+	var to_eye := Vector2(eye.x, eye.z) - pyramid_at
+	node.rotation.y = atan2(to_eye.x, to_eye.y) + deg_to_rad(15.0)
+	add_child(node)
+	for pair in [[body, grey(0.78)], [top, grey(0.95, 0.4)]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = pair[0]
+		mi.material_override = pair[1]
+		node.add_child(mi)
+	# The door, as a dark notch on the near face.
+	var door := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(pyramid_side * 0.06, pyramid_h * 0.035, 3.0)
+	door.mesh = bm
+	door.material_override = grey(0.12)
+	door.position = Vector3(0.0, pyramid_h * 0.0175, pyramid_side * 0.5 - 1.0)
+	node.add_child(door)
+
+
+func _pyramid_mesh(base: float, h: float, from: float, to: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var c := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	for k in 4:
+		var a: Vector2 = c[k] * base * 0.5
+		var b: Vector2 = c[(k + 1) % 4] * base * 0.5
+		var a0 := Vector3(a.x * (1.0 - from), h * from, a.y * (1.0 - from))
+		var b0 := Vector3(b.x * (1.0 - from), h * from, b.y * (1.0 - from))
+		var a1 := Vector3(a.x * (1.0 - to), h * to, a.y * (1.0 - to))
+		var b1 := Vector3(b.x * (1.0 - to), h * to, b.y * (1.0 - to))
+		for v in [a0, a1, b0, b0, a1, b1]:
+			st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
+
+
+func _scatter_boxes(outline: Array, count: int, near_m: Vector2, tall_m: Vector2, rng: RandomNumberGenerator) -> Array[Transform3D]:
+	var poly := PackedVector2Array()
+	for px: Vector2 in outline:
+		poly.append(on_ground(px, 0.0))
+	var lo := poly[0]
+	var hi := poly[0]
+	for q in poly:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	var out: Array[Transform3D] = []
+	var tries := 0
+	while out.size() < count and tries < count * 30:
+		tries += 1
+		var p := Vector2(rng.randf_range(lo.x, hi.x), rng.randf_range(lo.y, hi.y))
+		if not Geometry2D.is_point_in_polygon(p, poly):
+			continue
+		var rv := _river_distance(p)
+		if rv.x < rv.y + 12.0:
+			continue
+		var g := height(p.x, p.y)
+		if g > 6.0:
+			continue
+		var w := rng.randf_range(near_m.x, near_m.y)
+		var d := rng.randf_range(near_m.x, near_m.y)
+		var t := rng.randf_range(tall_m.x, tall_m.y)
+		var basis := Basis(Vector3.UP, rng.randf() * 0.25).scaled(Vector3(w, t, d))
+		out.append(Transform3D(basis, Vector3(p.x, g + t * 0.5 - 0.3, p.y)))
+	return out
+
+
+func _multimesh(mesh: Mesh, xforms: Array[Transform3D], mat: Material, name_: String) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		mm.set_instance_transform(i, xforms[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = name_
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	add_child(mmi)
+
+
+func _build_towns() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	var houses: Array[Transform3D] = []
+	houses.append_array(_scatter_boxes(P_NEAR_TOWN, 700, Vector2(5.0, 12.0), Vector2(3.0, 8.0), rng))
+	houses.append_array(_scatter_boxes(P_FAR_BANK_TOWN, 500, Vector2(6.0, 14.0), Vector2(3.0, 9.0), rng))
+	houses.append_array(_scatter_boxes(P_FAR_TOWN, 500, Vector2(8.0, 18.0), Vector2(4.0, 10.0), rng))
+	_multimesh(box, houses, grey(0.62), "Houses")
+
+
+func _build_palms() -> void:
+	# A grey palm: a trunk and a flat crown, made once and drawn many times.
+	var st := SurfaceTool.new()
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.22
+	trunk.bottom_radius = 0.35
+	trunk.height = 11.0
+	trunk.radial_segments = 6
+	var crown := SphereMesh.new()
+	crown.radius = 3.4
+	crown.height = 2.2
+	crown.radial_segments = 8
+	crown.rings = 4
+	st.append_from(trunk, 0, Transform3D(Basis(), Vector3(0, 5.5, 0)))
+	st.append_from(crown, 0, Transform3D(Basis(), Vector3(0, 11.2, 0)))
+	var palm := st.commit()
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 33
+	var xforms: Array[Transform3D] = []
+	for i in range(1, river.size() - 2):
+		var a := river[i]
+		var b := river[i + 1]
+		var len := a.distance_to(b)
+		var dir := (b - a) / maxf(len, 0.001)
+		var side := Vector2(-dir.y, dir.x)
+		var steps := int(len / 9.0)
+		for k in steps:
+			var t := float(k) / steps
+			var c := a.lerp(b, t)
+			var half := lerpf(river_w[i], river_w[i + 1], t) * 0.5
+			for sgn in [-1.0, 1.0]:
+				if rng.randf() > 0.55:
+					continue
+				var p: Vector2 = c + side * sgn * (half + rng.randf_range(6.0, 110.0)) + dir * rng.randf_range(-5.0, 5.0)
+				if _river_distance(p).x < _river_distance(p).y + 4.0:
+					continue
+				var g := height(p.x, p.y)
+				if g > 5.0:
+					continue
+				var s := rng.randf_range(0.8, 1.25)
+				var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s))
+				basis = Basis(Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)).normalized(), rng.randf_range(0.0, 0.12)) * basis
+				xforms.append(Transform3D(basis, Vector3(p.x, g - 0.2, p.y)))
+	_multimesh(palm, xforms, grey(0.42), "Palms")
+
+
+func _build_boats() -> void:
+	var st := SurfaceTool.new()
+	var hull := BoxMesh.new()
+	hull.size = Vector3(2.4, 0.9, 10.0)
+	var mast := CylinderMesh.new()
+	mast.top_radius = 0.08
+	mast.bottom_radius = 0.1
+	mast.height = 9.0
+	var sail := PrismMesh.new()
+	sail.size = Vector3(0.1, 7.0, 6.0)
+	st.append_from(hull, 0, Transform3D(Basis(), Vector3(0, 0.3, 0)))
+	st.append_from(mast, 0, Transform3D(Basis(), Vector3(0, 5.0, 0)))
+	st.append_from(sail, 0, Transform3D(Basis(), Vector3(0, 5.5, 1.2)))
+	var boat := st.commit()
+	var xforms: Array[Transform3D] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for px: Vector2 in P_BOATS:
+		var p := on_ground(px, WATER_Y)
+		xforms.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(p.x, WATER_Y, p.y)))
+	_multimesh(boat, xforms, grey(0.55), "Boats")
+
+
+func _build_environment() -> void:
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.05, 0.07, 0.17)
+	sky_mat.sky_horizon_color = Color(0.85, 0.55, 0.42)
+	sky_mat.ground_horizon_color = Color(0.45, 0.35, 0.3)
+	sky_mat.ground_bottom_color = Color(0.1, 0.09, 0.09)
+	sky_mat.sun_angle_max = 8.0
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+	env = Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 1.0
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.1
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.75, 0.62, 0.55)
+	env.fog_density = 0.00012
+	env.fog_sun_scatter = 0.15
+	env.fog_sky_affect = 0.15
+	env.fog_aerial_perspective = 0.4
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+
+	sun = DirectionalLight3D.new()
+	sun.name = "Sun"
+	# The light comes from the sun's place in the picture, just above the horizon.
+	sun.look_at_from_position(Vector3.ZERO, -sun_dir, Vector3.UP)
+	sun.light_energy = 1.6
+	sun.light_color = Color(1.0, 0.82, 0.62)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 4000.0
+	add_child(sun)
+
+
+# ---------------------------------------------------------------- playing it
+
+func start(view: bool) -> void:
+	player = Player.new()
+	player.name = "Player"
+	add_child(player)
+	player.world_radius = TERRAIN_HALF * 0.8
+	player.setup(self, moses_at, pyramid_at)
+	player.cam.far = 16000.0
+	if view:
+		player.frozen = true
+		view_cam = make_view_camera()
+		add_child(view_cam)
+		view_cam.make_current()
+
+
+func make_view_camera() -> Camera3D:
+	## The camera of the key picture.
+	var c := Camera3D.new()
+	c.position = eye
+	c.rotation = Vector3(deg_to_rad(PITCH), 0.0, 0.0)
+	c.fov = rad_to_deg(2.0 * atan(PIC.y * 0.5 / FOCAL))
+	c.near = 0.1
+	c.far = 16000.0
+	return c
+
+
+func report() -> String:
+	## The sizes and distances that make the picture, in words.
+	var walk := 0.0
+	for i in route.size() - 1:
+		walk += route[i].distance_to(route[i + 1])
+	var lines := [
+		"pyramid: %.0f m high, %.0f m along each side" % [pyramid_h, pyramid_side],
+		"pyramid: its middle %.0f m from the eye, on a plateau %.0f m above the river plain" % [pyramid_at.length(), plateau_h],
+		"the eye: %.1f m above the rock, the rock %.0f m above the river plain" % [EYE, LEDGE],
+		"Moses: %.1f m in front of the eye" % moses_at.length(),
+		"the river where it is broad: %.0f m from the eye" % river[river.size() - 2].length(),
+		"the ford: %.0f m from the eye" % ford.length(),
+		"the way from Moses to the foot of the pyramid: %.0f m; %.1f minutes walking, %.1f running" % [walk, walk / 3.0 / 60.0, walk / 5.6 / 60.0],
+		"the sun: %.1f degrees above the horizon" % rad_to_deg(asin(sun_dir.y)),
+	]
+	return "\n".join(lines)
+
+
+func _camera_at(from: Vector3, to: Vector3, fov: float = 50.0) -> Camera3D:
+	var c := Camera3D.new()
+	c.fov = fov
+	c.near = 0.1
+	c.far = 16000.0
+	add_child(c)
+	c.look_at_from_position(from, to, Vector3.UP)
+	return c
+
+
+func take_pictures(dir: String) -> void:
+	## Saves the picture's view and a few others, and the numbers, then returns.
+	DirAccess.make_dir_recursive_absolute(dir)
+	var py := Vector3(pyramid_at.x, plateau_h, pyramid_at.y)
+	var foot := route[route.size() - 1]
+	var foot3 := Vector3(foot.x, ground_height(foot.x, foot.y) + 1.7, foot.y)
+	var ford3 := Vector3(ford.x, ground_height(ford.x, ford.y) + 1.7, ford.y)
+	var mid := (Vector2(eye.x, eye.z) + pyramid_at) * 0.5
+	var above := Camera3D.new()
+	above.projection = Camera3D.PROJECTION_ORTHOGONAL
+	above.size = pyramid_at.length() * 1.9
+	above.far = 20000.0
+	add_child(above)
+	above.look_at_from_position(Vector3(mid.x, 6000.0, mid.y), Vector3(mid.x, 0.0, mid.y), Vector3.FORWARD)
+	var shots := [
+		["1_the_picture", view_cam if view_cam else make_view_camera()],
+		["2_behind_moses", player.cam],
+		["3_at_the_ford", _camera_at(ford3, py + Vector3(0, pyramid_h * 0.4, 0))],
+		["4_at_the_foot", _camera_at(foot3, py + Vector3(0, pyramid_h * 0.55, 0), 70.0)],
+		["5_back_to_the_rock", _camera_at(ford3, Vector3(eye.x, LEDGE, eye.z))],
+		["6_from_above", above],
+	]
+	for shot in shots:
+		var cam: Camera3D = shot[1]
+		if not cam.is_inside_tree():
+			add_child(cam)
+		cam.make_current()
+		if shot[0] == "6_from_above":
+			# A map: a high light from one side, so the relief shows, and no haze.
+			env.fog_enabled = false
+			sun.rotation = Vector3(-PI * 0.3, PI * 0.75, 0.0)
+			sun.light_color = Color.WHITE
+			sun.light_energy = 1.2
+		for i in 30:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var path := dir.path_join("%s.png" % shot[0])
+		get_viewport().get_texture().get_image().save_png(path)
+		print("saved ", path)
+	var f := FileAccess.open(dir.path_join("numbers.txt"), FileAccess.WRITE)
+	f.store_string(report() + "\n")

@@ -5,16 +5,22 @@ extends Node
 ## Test the route, no screen: godot --headless --path game -- --route-test
 ## Test the scripture lines:  godot --headless --path game -- --canon-test
 ## Save pictures and quit:    godot --path game -- --shots=/some/folder
+## A place, not a chapter:    godot --path game -- --place=pyramid_plain [--view] [--shots=...]
 ##
-## For now the game is one chapter, so it is loaded straight away.
+## For now the game is one chapter, so it is loaded straight away. A place is a
+## piece of the world being made, loaded on its own (see places/).
 
 const Chapter := preload("res://chapters/burning_bush/chapter.gd")
 const RouteTest := preload("res://tests/route_test.gd")
 const CanonTest := preload("res://tests/canon_test.gd")
 
 var chapter: Node3D
+var place: Node3D
 var shot_dir := ""
 var route_test := false
+var place_name := ""
+var view := false
+var pyramid_h := 0.0
 
 
 func _ready() -> void:
@@ -23,12 +29,22 @@ func _ready() -> void:
 			shot_dir = a.substr(8)
 		elif a == "--route-test":
 			route_test = true
+		elif a.begins_with("--place="):
+			place_name = a.substr(8)
+		elif a == "--view":
+			view = true
+		elif a.begins_with("--pyramid="):
+			pyramid_h = a.substr(10).to_float()
 		elif a == "--canon-test":
 			# Reads the chapters' source and plays nothing.
 			var c := CanonTest.new()
 			add_child(c)
 			c.start()
 			return
+
+	if place_name != "":
+		_load_place()
+		return
 
 	chapter = Chapter.new()
 	chapter.name = "BurningBush"
@@ -45,11 +61,28 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+func _load_place() -> void:
+	var script: Script = load("res://places/%s/place.gd" % place_name)
+	place = script.new()
+	place.name = place_name
+	if pyramid_h > 0.0:
+		place.pyramid_h = pyramid_h
+	add_child(place)
+	place.build()
+	print(place.report())
+	place.start(view or shot_dir != "")
+	if shot_dir != "":
+		await place.take_pictures(shot_dir)
+		get_tree().quit()
+	elif not view:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
 func _input(event: InputEvent) -> void:
 	# In a browser a page may hold the mouse only after a click, and Esc gives
 	# it back by the browser's own rule. There is nothing to quit to.
 	if OS.has_feature("web"):
-		if event is InputEventMouseButton and event.pressed and chapter and not chapter.auto:
+		if event is InputEventMouseButton and event.pressed and (place or (chapter and not chapter.auto)):
 			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
