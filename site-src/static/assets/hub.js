@@ -7,6 +7,10 @@
 // record. The sign-in helper only swaps GitHub's one-time code for a token; it
 // never sees what happens after.
 //
+// Anyone, signed in or not, sees a thread's votes and comments as they are now,
+// read through the sign-in helper or from GitHub directly (decision record 21).
+// The page as built stays if neither can be read.
+//
 // Every page is whole without this script. It only adds to what is there.
 (() => {
   "use strict";
@@ -238,6 +242,60 @@
 
   // ------------------------------------------------------------ one proposal, or one piece of work: votes and comments
 
+  // ------------------------------------------------------------ a thread as it is now
+
+  // The votes and comments of a thread, read without signing in: first through the
+  // helper, which asks GitHub at most once a minute for everyone, then from GitHub
+  // directly, which allows each visitor 60 reads an hour. Null if neither answers.
+  async function readThread(n) {
+    try {
+      const r = await fetch(`${HELPER}/thread/${n}`);
+      if (r.ok) return await r.json();
+    } catch {}
+    try {
+      const get = async (p) => {
+        const r = await fetch(API + repo(p), { headers: { Accept: "application/vnd.github+json" } });
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      };
+      const [rs, cs] = await Promise.all([get(`/issues/${n}/reactions?per_page=100`), get(`/issues/${n}/comments?per_page=100`)]);
+      return {
+        reactions: rs.map((r) => ({ login: (r.user || {}).login || "", content: r.content })),
+        comments: cs.map((c) => ({ login: (c.user || {}).login || "", created_at: c.created_at, body: c.body || "" })),
+      };
+    } catch { return null; }
+  }
+
+  // The tally, by the Hub's rules: one person, one vote; a thumb each way counts as
+  // neither; Builders and above are counted, citizens are shown.
+  function drawTally(main, reactions) {
+    const up = [], down = [];
+    for (const r of reactions) { if (r.content === "+1") up.push(r.login); else if (r.content === "-1") down.push(r.login); }
+    const both = new Set(up.filter((w) => down.some((d) => d.toLowerCase() === w.toLowerCase())).map((w) => w.toLowerCase()));
+    const clean = (xs) => xs.filter((w) => !both.has(w.toLowerCase())).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+    const pick = (xs, ranks) => clean(xs).filter((w) => ranks.includes(rank(w)));
+    const names = (xs) => xs.length ? xs.map(personTag).join(", ") : `<span class="dim">Nobody</span>`;
+    const row = (label, f, a) => `<tr><td>${label}</td><td><strong>${f.length} for</strong> ${names(f)}</td><td><strong>${a.length} against</strong> ${names(a)}</td></tr>`;
+    const el = $("[data-hub-tally]", main);
+    if (el) el.innerHTML = `<div class="scroll"><table class="kv tally">` +
+      row("Votes, counted", pick(up, VOTER_RANKS), pick(down, VOTER_RANKS)) +
+      row("Citizens, shown", pick(up, ["Citizen"]), pick(down, ["Citizen"])) + `</table></div>`;
+  }
+
+  // The comments of citizens. The others are counted, and left on GitHub.
+  function drawComments(main, comments) {
+    const thread = $("[data-hub-thread]", main);
+    if (!thread) return;
+    const shown = comments.filter((c) => rank(c.login));
+    thread.innerHTML = shown.length ? shown.map((c) =>
+      `<article class="comment"><div class="by">${personTag(c.login)} <span class="dim">· ${longDate(c.created_at)}</span></div><div class="text">${plainText(c.body)}</div></article>`).join("")
+      : `<p class="dim" data-hub-none>No comments yet.</p>`;
+    const old = $("[data-hub-unshown]", main);
+    if (old) old.remove();
+    const more = comments.length - shown.length;
+    if (more) thread.insertAdjacentHTML("afterend", `<p class="dim" data-hub-unshown>${more} more on GitHub, from people who have not joined.</p>`);
+  }
+
   // The same for a piece of work in the Work room: its thread is an issue too.
   async function proposalPage() {
     const main = $("[data-hub-proposal]") || $("[data-hub-work]");
@@ -245,28 +303,21 @@
     const n = Number(main.dataset.hubProposal || main.dataset.hubWork), open = main.dataset.hubState === "Open";
     const closed = main.dataset.hubWork ? "The thread of this piece of work is closed" : "This proposal is closed";
     const voteEl = $("[data-hub-vote]", main), replyEl = $("[data-hub-reply]", main);
-    if (!session) { signInPrompt(voteEl, "vote"); signInPrompt(replyEl, "comment"); return; }
+    if (!session) {
+      signInPrompt(voteEl, "vote"); signInPrompt(replyEl, "comment");
+      const t = await readThread(n);
+      if (t) { drawTally(main, t.reactions || []); drawComments(main, t.comments || []); }
+      return;
+    }
     const citizen = !!rank(session.login);
 
     // Votes, read fresh from GitHub.
     let mine = [];
     async function refreshVotes() {
       const rs = await api("GET", repo(`/issues/${n}/reactions?per_page=100`));
-      const up = [], down = [];
-      mine = [];
-      for (const r of rs) {
-        const who = (r.user || {}).login || "";
-        if (r.content === "+1") up.push(who); else if (r.content === "-1") down.push(who); else continue;
-        if (who.toLowerCase() === session.login.toLowerCase()) mine.push(r);
-      }
-      const both = new Set(up.filter((w) => down.some((d) => d.toLowerCase() === w.toLowerCase())).map((w) => w.toLowerCase()));
-      const clean = (xs) => xs.filter((w) => !both.has(w.toLowerCase())).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
-      const pick = (xs, ranks) => clean(xs).filter((w) => ranks.includes(rank(w)));
-      const names = (xs) => xs.length ? xs.map(personTag).join(", ") : `<span class="dim">Nobody</span>`;
-      const row = (label, f, a) => `<tr><td>${label}</td><td><strong>${f.length} for</strong> ${names(f)}</td><td><strong>${a.length} against</strong> ${names(a)}</td></tr>`;
-      $("[data-hub-tally]", main).innerHTML = `<div class="scroll"><table class="kv tally">` +
-        row("Votes, counted", pick(up, VOTER_RANKS), pick(down, VOTER_RANKS)) +
-        row("Citizens, shown", pick(up, ["Citizen"]), pick(down, ["Citizen"])) + `</table></div>`;
+      const who = (r) => (r.user || {}).login || "";
+      mine = rs.filter((r) => (r.content === "+1" || r.content === "-1") && who(r).toLowerCase() === session.login.toLowerCase());
+      drawTally(main, rs.map((r) => ({ login: who(r), content: r.content })));
       drawVote();
     }
 
@@ -299,13 +350,9 @@
     }
 
     // Comments, read fresh from GitHub.
-    const thread = $("[data-hub-thread]", main);
     async function refreshComments() {
       const cs = await api("GET", repo(`/issues/${n}/comments?per_page=100`));
-      const shown = cs.filter((c) => rank((c.user || {}).login || ""));
-      thread.innerHTML = shown.length ? shown.map((c) =>
-        `<article class="comment"><div class="by">${personTag(c.user.login)} <span class="dim">· ${longDate(c.created_at)}</span></div><div class="text">${plainText(c.body)}</div></article>`).join("")
-        : `<p class="dim">No comments yet.</p>`;
+      drawComments(main, cs.map((c) => ({ login: (c.user || {}).login || "", created_at: c.created_at, body: c.body || "" })));
     }
 
     function drawReply() {

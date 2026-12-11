@@ -4,12 +4,35 @@
 import assert from "node:assert/strict";
 import worker from "./worker.js";
 
-const env = { GITHUB_CLIENT_ID: "Iv1.test", GITHUB_CLIENT_SECRET: "s3cret", HUB_RETURNS: "https://kutiman.github.io/project-moses/" };
+const env = { GITHUB_CLIENT_ID: "Iv1.test", GITHUB_CLIENT_SECRET: "s3cret", HUB_RETURNS: "https://kutiman.github.io/project-moses/", HUB_REPO: "kutiman/project-moses" };
 const H = "https://helper.example";
 const HUB = "https://kutiman.github.io/project-moses/proposals/";
 const NONCE = "abcdefghijklmnop1234";
 let sent = null;
-globalThis.fetch = async (url, init) => {
+// GitHub's API, for reading threads: issue 12 is a piece of work, 13 a proposal,
+// 14 an issue of another kind, 15 a pull request; anything else is not there.
+const ISSUES = {
+  12: { state: "open", comments: 2, labels: [{ name: "work" }] },
+  13: { state: "open", comments: 0, labels: ["proposal"] },
+  14: { state: "open", comments: 0, labels: [{ name: "change" }] },
+  15: { state: "open", comments: 0, labels: [{ name: "work" }], pull_request: {} },
+};
+let asked = [], down = false, auth = null;
+async function api(url, init) {
+  asked.push(url);
+  auth = (init.headers || {}).Authorization || null;
+  if (down) return new Response("{}", { status: 503 });
+  const m = url.match(/^https:\/\/api\.github\.com\/repos\/kutiman\/project-moses\/issues\/(\d+)(\/reactions|\/comments)?/);
+  const issue = m && ISSUES[m[1]];
+  if (!issue) return new Response("{}", { status: 404 });
+  if (m[2] === "/reactions") return new Response(JSON.stringify([
+    { content: "+1", user: { login: "ana", email: "never@sent" } }, { content: "-1", user: { login: "bo" } }, { content: "heart", user: { login: "cy" } }]));
+  if (m[2] === "/comments") return new Response(JSON.stringify([
+    { body: "Looks right", created_at: "2026-12-11T12:31:00Z", user: { login: "ana" }, author_association: "OWNER" }]));
+  return new Response(JSON.stringify(issue));
+}
+globalThis.fetch = async (url, init = {}) => {
+  if (String(url).startsWith("https://api.github.com/")) return api(String(url), init);
   sent = { url, body: JSON.parse(init.body) };
   if (sent.body.code === "bad") return new Response(JSON.stringify({ error: "bad_verification_code" }), { status: 200 });
   return new Response(JSON.stringify({ access_token: "ghu_token", expires_in: 28800 }), { status: 200 });
@@ -60,4 +83,55 @@ assert.equal(new URL(r.headers.get("Location")).hash, "#hub-signin=failed");
 
 assert.equal((await get("/")).status, 200);
 assert.equal((await get("/other")).status, 404);
+
+// Reading a thread (decision record 21). Node has no Cloudflare cache, so only the memory is used.
+const read = (path, origin) => worker.fetch(new Request(H + path, { headers: origin ? { Origin: origin } : {} }), env, { waitUntil() {} });
+asked = [];
+r = await read("/thread/12", "https://kutiman.github.io");
+assert.equal(r.status, 200);
+assert.equal(r.headers.get("Access-Control-Allow-Origin"), "https://kutiman.github.io");
+assert.match(r.headers.get("Cache-Control"), /max-age=60/);
+let body = await r.json();
+assert.deepEqual(body.reactions, [{ login: "ana", content: "+1" }, { login: "bo", content: "-1" }]);
+assert.deepEqual(body.comments, [{ login: "ana", created_at: "2026-12-11T12:31:00Z", body: "Looks right" }]);
+assert.ok(!JSON.stringify(body).includes("never@sent"), "only what a page shows is passed on");
+assert.equal(asked.length, 3);
+assert.equal(auth, null, "no token set: GitHub is read anonymously");
+
+// Asked again within the minute: the answer kept is given, and GitHub is not asked.
+asked = [];
+assert.equal((await read("/thread/12", "https://kutiman.github.io")).status, 200);
+assert.equal(asked.length, 0);
+
+// A proposal with no comments: its comments are not asked for. With a read token, it is used.
+asked = [];
+r = await worker.fetch(new Request(H + "/thread/13"), { ...env, GITHUB_READ_TOKEN: "ro" }, {});
+assert.equal(r.status, 200);
+assert.deepEqual((await r.json()).comments, []);
+assert.equal(asked.length, 2);
+assert.equal(auth, "Bearer ro");
+
+// Another page may not read it from a browser: no permission header for it.
+r = await read("/thread/12", "https://evil.example");
+assert.equal(r.status, 200);
+assert.equal(r.headers.get("Access-Control-Allow-Origin"), null);
+
+// Only threads of the Hub: not another kind of issue, a pull request, a missing issue, or a bad number.
+for (const n of ["14", "15", "99"]) assert.equal((await read("/thread/" + n)).status, 404, n);
+asked = [];
+for (const bad of ["/thread/", "/thread/0", "/thread/12/comments", "/thread/abc", "/thread/12345678"]) assert.equal((await read(bad)).status, 404, bad);
+assert.equal(asked.length, 0, "a bad address never reaches GitHub");
+
+// GitHub down: an error that is not kept, so the page keeps what it was built with.
+down = true;
+ISSUES[16] = { state: "open", comments: 0, labels: ["work"] };
+r = await read("/thread/16", "https://kutiman.github.io");
+assert.equal(r.status, 502);
+assert.equal(r.headers.get("Cache-Control"), "no-store");
+down = false;
+
+// Without a repository set, nothing is read.
+asked = [];
+assert.equal((await worker.fetch(new Request(H + "/thread/17"), { ...env, HUB_REPO: "" }, {})).status, 404);
+assert.equal(asked.length, 0);
 console.log("hub-helper: all tests pass");

@@ -11,6 +11,7 @@ What it does, and does not do:
 - It sends a person to GitHub to sign in, takes GitHub's answer, and sends the token back to the Hub page they came from, in the part of the address after `#`, which browsers never send to a server.
 - It sends a token only to pages of the Hub (`HUB_RETURNS`), and only for a sign-in started in the same browser.
 - It stores nothing and keeps no logs of its own. Everything a person does after signing in goes from their browser to GitHub directly.
+- It also reads the votes and comments of a thread for the Hub's pages, at `/thread/<n>` ([decision record 21](../decisions/0021-the-record-stays-on-github.md)). It reads only issues labelled `work` or `proposal` in `HUB_REPO`, passes on only who voted which way and who said what and when, and answers only pages of the Hub. GitHub is asked at most once a minute per thread; the answer is kept in memory for that minute and nowhere else. If the helper cannot answer, a page reads GitHub directly.
 
 ## Switching it on
 
@@ -73,6 +74,15 @@ npx wrangler deploy
 ### 6. Tell the Hub where the helper is
 
 Set `signin_helper` in `site-src/content/project.json` to the helper's address from step 2, with no `/callback`. When that change reaches the main branch, the Hub shows a **Sign in** button on every page.
+
+## Reading threads
+
+The helper needs to be put up again once for the `/thread/` route to work: in the project folder, `cd hub-helper` and `npx wrangler deploy`. Until then, pages read GitHub directly, which allows each visitor 60 reads an hour.
+
+Not required, but better: give the helper a token that can only read public repositories, so its reads are not held to GitHub's 60 anonymous reads an hour.
+
+1. Open <https://github.com/settings/personal-access-tokens/new>. Name it *Project Moses Hub, read only*. Under **Repository access** choose **Public repositories (read-only)**, and give it no other permission. Set it to expire in a year.
+2. In the `hub-helper` folder, `npx wrangler secret put GITHUB_READ_TOKEN`, and paste the token when it asks. The token is typed by the director, never by an agent.
 
 ## Trying it without the real helper
 
