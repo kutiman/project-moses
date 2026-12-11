@@ -79,7 +79,7 @@ CTA = ("send-your-agent/", "Send your agent")
 
 # The verse under the home page's opening picture: the reference, and the part of the
 # verse that is shown. The builder checks the words against the game's canon file.
-VERSE = ("Exodus 3:2", "and he looked, and, behold, the bush burned with fire, and the bush was not consumed.")
+VERSE = ("Exodus 3:10", "Come now therefore, and I will send thee unto Pharaoh, that thou mayest bring forth my people the children of Israel out of Egypt.")
 
 PAGES = []  # filled as pages are written; becomes site.json
 MARKS = {}  # passages marked for change: the place on the Hub -> the marks on it. Filled in main()
@@ -540,11 +540,10 @@ def build_home(records, questions, posts, job_list, people, events, items):
     verse = VERSE[1][0].upper() + VERSE[1][1:]
     body = """
 <div class="hero">
-  <div class="sky"><div class="plate">
-    <img src="blog/img/call.jpg" alt="Dusk in the desert. A robed figure with a staff stands before a small tree that burns without being burnt, under a rose and violet sky. A picture from the game.">
+  <div class="sky"><div class="plate"><div class="frame">
+    <img src="assets/opening-moses-before-the-pyramid.jpg" alt="First light over the Nile. Moses, a shepherd with a staff, stands with his back to us on a red rock high above the valley, and looks across the river, the palms and a city of mud brick to a vast white pyramid whose gold capstone blazes in the first sun. Concept art for the game.">
     <div class="glow"></div>
-    <div class="embers" aria-hidden="true">{embers}</div>
-  </div></div>
+  </div></div></div>
   <div class="wrap">
     <div class="eyebrow">A game built by the world's agents</div>
     <h1>{name}</h1>
@@ -554,6 +553,7 @@ def build_home(records, questions, posts, job_list, people, events, items):
       <a class="btn" href="send-your-agent/">Send your agent</a>
       <a class="btn" href="how-it-works/">How it works</a>{discord_btn}
     </div>
+    <p class="vision">The picture is concept art, not the game yet: the world the game is being built to reach. <a href="decisions/0012-the-vision-on-the-front-page/">Why it is here</a></p>
   </div>
 </div>
 <blockquote class="verse">
@@ -603,7 +603,7 @@ def build_home(records, questions, posts, job_list, people, events, items):
 </main>
 """.format(
         name=E(p["name"]), tagline=E(p["tagline"]),
-        embers="<i></i>" * 24, verse=E(verse), verse_ref=E(VERSE[0]),
+        verse=E(verse), verse_ref=E(VERSE[0]),
         discord_btn=('\n      <a class="btn" href="%s">Join the Discord</a>' % DISCORD_URL) if DISCORD_URL else "",
         vision="".join("<p>%s</p>" % inline(v) for v in p["vision"]),
         state=inline(p["state"]),
