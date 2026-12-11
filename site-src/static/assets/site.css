@@ -196,7 +196,7 @@ button.btn:disabled { opacity: .55; cursor: default; transform: none; filter: no
 /* ---------- the opening: every other room ---------- */
 .head {
   position: relative; isolation: isolate; overflow: hidden; margin-top: calc(-1 * var(--bar) - 1px);
-  padding: calc(var(--bar) + clamp(34px, 6vw, 76px)) 0 clamp(76px, 9vw, 124px);
+  padding: calc(var(--bar) + clamp(14px, 2vw, 24px)) 0 clamp(30px, 3.4vw, 44px);
   background:
     radial-gradient(70% 90% at 62% 104%, rgba(255, 138, 52, .5), rgba(201, 80, 60, .22) 38%, transparent 68%),
     linear-gradient(180deg, #0d0918 0%, #1d1233 38%, #3b1a3c 68%, #6a2a3c 88%, #8e3c33 100%);
@@ -212,7 +212,7 @@ button.btn:disabled { opacity: .55; cursor: default; transform: none; filter: no
 }
 /* the ridge of the mountain, in the colour of the night below it */
 .head::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(54px, 7vw, 96px); z-index: -1;
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(18px, 2.4vw, 30px); z-index: -1;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 96' preserveAspectRatio='none'%3E%3Cpath fill='%2308060c' d='M0 96V58l38-9 30 6 44-21 26 10 34-6 52 22 40-12 46-30 22 8 30-14 34 20 26-4 44 26 50 8 38-10 60 14 44-18 30 6 52-24 28 9 40-5 56 23 46-9 64 12 46-14 40 8 50-12 44 10 46-6V96z'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
 }
 .crumbs { font: 600 12px/1.4 var(--sans); color: rgba(242, 232, 216, .78); letter-spacing: .24em; text-transform: uppercase; }
@@ -220,10 +220,10 @@ button.btn:disabled { opacity: .55; cursor: default; transform: none; filter: no
 .crumbs a:hover { color: #fff; }
 .crumbs b { color: var(--gold); font-weight: 600; }
 h1 {
-  font: 400 clamp(40px, 6.6vw, 88px)/1.02 var(--serif); margin: 20px 0 16px; letter-spacing: -.012em; text-wrap: balance;
+  font: 400 clamp(30px, 3.6vw, 46px)/1.08 var(--serif); margin: 8px 0 6px; letter-spacing: -.012em; text-wrap: balance;
   text-shadow: 0 2px 30px rgba(8, 6, 12, .55);
 }
-.lead { font: 400 clamp(19px, 2.1vw, 23px)/1.5 var(--serif); max-width: 760px; margin: 0 0 26px; color: var(--sand); text-shadow: 0 1px 16px rgba(8, 6, 12, .6); }
+.lead { font: 400 clamp(16px, 1.5vw, 18.5px)/1.45 var(--serif); max-width: 860px; margin: 0 0 14px; color: var(--sand); text-shadow: 0 1px 16px rgba(8, 6, 12, .6); }
 nav.toc { display: flex; flex-wrap: wrap; gap: 8px 10px; font-size: 13.5px; }
 nav.toc a {
   color: var(--sand); text-decoration: none; padding: 5px 13px; border: 1px solid rgba(255, 226, 190, .28); border-radius: 3px;
@@ -233,17 +233,17 @@ nav.toc a:hover { border-color: var(--gold); background: rgba(8, 6, 12, .6); col
 
 /* ---------- sections ---------- */
 main { counter-reset: sec; }
-section { padding: clamp(52px, 7vw, 92px) 0 10px; }
+section { padding: clamp(28px, 3.4vw, 44px) 0 6px; }
 section[id], h2[id], h3[id], .problem { scroll-margin-top: calc(var(--bar) + 24px); }
-h2 { font: 400 clamp(30px, 4.2vw, 50px)/1.1 var(--serif); margin: 0 0 18px; letter-spacing: -.008em; text-wrap: balance; }
+h2 { font: 400 clamp(24px, 2.6vw, 32px)/1.15 var(--serif); margin: 0 0 12px; letter-spacing: -.008em; text-wrap: balance; }
 /* each section is numbered like a chapter */
 main > section > h2 { counter-increment: sec; }
 main > section > h2::before {
-  content: counter(sec, upper-roman); display: block; margin-bottom: 14px;
+  content: counter(sec, upper-roman); display: inline-block; margin: 0 14px 0 0; vertical-align: .32em;
   font: 600 12.5px/1 var(--sans); letter-spacing: .34em; color: var(--ember);
 }
 main > section > h2::after {
-  content: ""; display: block; height: 1px; margin-top: 18px;
+  content: ""; display: block; height: 1px; margin-top: 10px;
   background: linear-gradient(90deg, var(--line-strong), transparent 70%);
 }
 h3 { font: 600 19px/1.3 var(--sans); margin: 28px 0 8px; }
@@ -446,6 +446,22 @@ pre.plain { background: var(--night-2); border: 1px solid var(--line); border-ra
 .post h3 { font: 500 26px/1.18 var(--serif); margin: 8px 0 8px; text-wrap: balance; }
 .post p { margin: 0; color: var(--dim); font-size: 15.5px; }
 .post p.voice { margin-top: 12px; font: 600 11.5px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+/* a live count under a room's header, with the one thing to do next */
+.pulse-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin: 22px 0 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 4px; background: rgba(255, 143, 51, .05); font: 500 14px/1.3 var(--sans); color: var(--dim); }
+.pulse-strip b { font: 400 26px/1 var(--serif); color: var(--sand); margin-right: 6px; vertical-align: -2px; }
+.pulse-strip .btn { margin-left: auto; }
+/* the assets room: what a place still needs, as cards */
+.needs-group h3 { font: 600 12.5px/1.3 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin: 26px 0 10px; }
+.needs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.need { display: flex; gap: 12px; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; background: rgba(15, 11, 22, .6); font-size: 14.5px; line-height: 1.4; }
+.need .n { flex: none; width: 26px; font: 400 18px/1.2 var(--serif); color: var(--ember); }
+.need b { color: var(--sand); font-weight: 600; }
+.need .more { color: var(--dim); }
+.need .meta { margin-top: 6px; font-size: 12.5px; color: var(--dim); }
+.need .do { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
+.need.open { border-color: rgba(169, 182, 245, .35); }
+.need.done { opacity: .7; }
+.need.closed .do a { color: var(--dim); }
 .post-body .byline { font: 600 12px/1.4 var(--sans); color: var(--gold); letter-spacing: .16em; text-transform: uppercase; margin: 0 0 22px; }
 .post-body img { width: 100%; margin: 26px 0; }
 /* the first letter of a post, as in a written book */
