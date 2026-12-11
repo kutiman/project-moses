@@ -73,8 +73,10 @@
 
   async function api(method, path, body) {
     if (!session) throw new Expired();
+    // GitHub lets browsers reuse its answers for a minute. A vote or a comment
+    // just made must show at once, so every request goes to GitHub afresh.
     const r = await fetch(API + path, {
-      method, headers: Object.assign(headers(session.token), body ? { "Content-Type": "application/json" } : {}),
+      method, cache: "no-store", headers: Object.assign(headers(session.token), body ? { "Content-Type": "application/json" } : {}),
       body: body ? JSON.stringify(body) : undefined,
     });
     if (r.status === 401) { forget(); throw new Expired(); }
