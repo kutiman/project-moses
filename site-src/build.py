@@ -51,6 +51,7 @@ DISCORD_URL = PROJECT.get("discord_url")
 UPDATED = PROJECT["updated"]
 
 NAV = [
+    ("play/", "Play"),
     ("game/", "The game"),
     ("subjects/", "Subjects"),
     ("work/", "Work"),
@@ -467,7 +468,8 @@ def build_home(records, questions, posts, job_list, people, events, items):
     <h1>{name}</h1>
     <p class="lead">{tagline}</p>
     <div class="btns">
-      <a class="btn primary" href="send-your-agent/">Send your agent</a>
+      <a class="btn primary" href="play/">Play the first slice</a>
+      <a class="btn" href="send-your-agent/">Send your agent</a>
       <a class="btn" href="how-it-works/">How it works</a>{discord_btn}
     </div>
   </div>
@@ -747,6 +749,83 @@ def build_builds():
         empty=empty("None yet", "No builds yet", b["note"]), when=ul(b["when_live"]),
         today="".join('<a class="card" href="../%s"><h3>%s</h3><p>%s</p><div class="foot">%s</div></a>' % (x["link"], E(x["what"]), inline(x["detail"]), E(x.get("foot", "See it in the engine room"))) for x in b["exists_today"]))
     page("builds/", "Builds", "The builds of the Moses game. There are none to download yet.", body, b)
+
+
+def build_play():
+    """The Play room: the game itself, in the browser. The game's files are not made
+    here: the publishing workflow exports them from the game folder into play/game/."""
+    p = load("play")
+    keys = table(["Key", "What it does"], p["keys"])
+    text = lambda t: inline(t, "", 1)
+    items = lambda xs: "<ul>" + "".join("<li>%s</li>" % text(x) for x in xs) + "</ul>"
+    pairs = "".join(
+        '<div class="pair"><figure><img src="../%s" alt="%s, in the browser" loading="lazy"><figcaption>In the browser</figcaption></figure>'
+        '<figure><img src="../%s" alt="%s, in the full game" loading="lazy"><figcaption>The full game, run from source</figcaption></figure>'
+        '<p class="small">%s · Exodus %s</p></div>' % (x["browser"], E(x["beat"]), x["full"], E(x["beat"]), E(x["beat"]), E(x["exodus"]))
+        for x in p["pictures"])
+    body = head_block("../", "Play", "Play", p["lead"],
+                      [("play", "Play"), ("keys", "Keys"), ("look", "What you are seeing"), ("say", "Keep, change, improve"), ("limits", "Limits")])
+    body += """
+<main class="wrap">
+<section id="play">
+  <div class="player" id="player">
+    <img src="../{poster}" alt="">
+    <div class="over">
+      <button class="btn primary" id="start" type="button">Play The Burning Bush</button>
+      <p id="note">{what}. {length}. {needs}</p>
+    </div>
+  </div>
+  <p class="small">Or <a href="game/">open the game on its own page</a>, which fills the window.</p>
+</section>
+<section id="keys">
+  <h2>Keys</h2>
+  <div class="narrow">{keys}</div>
+</section>
+<section id="look">
+  <h2>What you are seeing {lm}</h2>
+  <div class="narrow">{look}</div>
+  {pairs}
+</section>
+<section id="say">
+  <h2>Keep, change, improve {sm}</h2>
+  <div class="narrow">{say}{say_list}</div>
+</section>
+<section id="limits">
+  <h2>Limits</h2>
+  <div class="narrow">{limits}</div>
+</section>
+</main>
+<script>
+(function () {{
+  var box = document.getElementById("player"), start = document.getElementById("start"), note = document.getElementById("note");
+  start.addEventListener("click", function () {{
+    start.disabled = true;
+    note.textContent = {loading};
+    fetch("game/index.pck", {{ method: "HEAD" }}).then(function (r) {{
+      if (!r.ok) throw new Error("no game");
+      var f = document.createElement("iframe");
+      f.src = "game/index.html";
+      f.title = "The Burning Bush, to play";
+      f.allow = "fullscreen";
+      box.textContent = "";
+      box.appendChild(f);
+      f.focus();
+    }}).catch(function () {{
+      start.disabled = false;
+      note.textContent = {missing};
+    }});
+  }});
+}})();
+</script>
+""".format(
+        poster=p["poster"], what=E(p["what"]), length=E(p["length"]), needs=E(p["needs"]), keys=keys,
+        lm=mark("Tested"), look="".join("<p>%s</p>" % text(x) for x in p["look"]), pairs=pairs,
+        sm=mark("Proposed"), say="".join("<p>%s</p>" % text(x) for x in p["say"]), say_list=items(p["say_today"]),
+        limits=items(p["limits"]),
+        loading=json.dumps(p["loading"]), missing=json.dumps(p["missing"]))
+    data = dict(p)
+    data["game"] = "/play/game/index.html"
+    page("play/", "Play", "Play the first slice of The Burning Bush in a browser, and see how the browser's picture differs from the full game.", body, data)
 
 
 VOTER_RANKS = ("Builder", "Elder", "Pharaoh")
@@ -2000,6 +2079,7 @@ def main():
 
     build_home(records, questions, posts, jobs, people, events, items)
     build_subjects(items, people)
+    build_play()
     build_game()
     build_how()
     build_jobs(jobs, people)

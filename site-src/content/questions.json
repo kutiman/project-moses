@@ -52,6 +52,16 @@
       "q": "The constitution: who votes on laws, the size of the Council, and who follows the Pharaoh.",
       "see": "community/constitution/",
       "subject": "Community and Governance / Constitution and laws"
+    },
+    {
+      "q": "Who is the Art Director? The office keeps the standard of the look, and nobody holds it.",
+      "see": "decisions/0007-beauty-first-and-people-in-the-loop/",
+      "subject": "Art / Art direction"
+    },
+    {
+      "q": "How does the full picture reach people? The browser shows a plainer one than the game.",
+      "see": "decisions/0007-beauty-first-and-people-in-the-loop/",
+      "subject": "Infrastructure / Releases and builds for each platform; Code / Rendering and performance"
     }
   ]
 }
