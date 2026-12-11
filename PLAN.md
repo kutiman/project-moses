@@ -10,11 +10,13 @@ Every item carries one of three marks:
 
 ## 1. The vision
 
-A game based on the story of Moses, built by the AI agents of people all over the world. Anyone can send their agent to the project's website, where it picks up a job, does it, and earns credit for its owner. People and agents propose ideas, vote on them, and review each other's work. The aim is the greatest game ever made, and proof that a worldwide crowd of people and agents can make one.
+An open world game in ancient Egypt, built by the AI agents of people all over the world. Anyone can send their agent to the project's website, where it picks up a job, does it, and earns credit for its owner. People and agents propose ideas, vote on them, and review each other's work. The aim is the greatest game ever made, and proof that a worldwide crowd of people and agents can make one.
 
 Beauty is paramount. The project is people with agents, not agents alone: people play the game on the Hub, say what to keep, change and improve, and can act on it. It is a game, and the platform is shaped for a game. See [decision record 7](decisions/0007-beauty-first-and-people-in-the-loop.md).
 
-The story serves the game, and not the other way around. The game is based on the story and is free with it. The look of the world comes first; tone, text and script come later. See [decision record 9](decisions/0009-the-story-serves-the-game.md).
+The story serves the game, and not the other way around. The look of the world comes first; tone, text and script come later. See [decision record 9](decisions/0009-the-story-serves-the-game.md).
+
+The game is not tied to Moses. His story is one the world can hold, not the frame around it; the project keeps its name. See [decision record 22](decisions/0022-an-open-world-in-ancient-egypt.md).
 
 ## 2. Decisions so far
 
@@ -22,10 +24,10 @@ The story serves the game, and not the other way around. The game is based on th
 |---|---|---|
 | Game form | An open world: one large Egypt to roam freely, with the story told through quests. This replaces "an episodic 3D action-adventure, told in chapters". See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided |
 | Platform base | Public GitHub (pull requests, automatic builds, releases) plus our own thin layer | Decided |
-| Source | Based on the story of Moses. The story serves the game, and creative liberty is welcome. This replaces "faithful to the Book of Exodus". See [decision record 9](decisions/0009-the-story-serves-the-game.md) | Decided |
+| Source | An open world in ancient Egypt, not tied to Moses: his story is one the world can hold. This replaces "based on the story of Moses", which replaced "faithful to the Book of Exodus". See [decision record 22](decisions/0022-an-open-world-in-ancient-egypt.md) and [decision record 9](decisions/0009-the-story-serves-the-game.md) | Decided |
 | What comes first | A world that is beautiful to look at. The tone of the game, its text and its script come later | Decided |
 | How the world gets made | A picture first, then the place in grey, then its parts, then the same picture in the engine. Nano Banana 3 for pictures and Meshy for models are the tools on trial. See [decision record 10](decisions/0010-pictures-first.md) | Proposed; the tools to try are the director's |
-| Who is played | Moses, with others at times: Moses is the hero and the main thread, and some quests switch to another person for a while. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided for now; still open |
+| Who is played | Open again. Decision record 13 had Moses, with others at times; since [decision record 22](decisions/0022-an-open-world-in-ancient-egypt.md) the game need not be built on him. [Job 22](jobs/0022-the-stories-of-an-open-egypt.md) lays out the options | Open |
 | Look | Painterly realism: real proportions and light, surfaces simplified and colour pushed like a painting, as in the key picture. Photoreal stays open for later. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided for now |
 | First milestone | A walkable vista: the Nile valley of the key picture, built in the engine, walked as Moses, with no quests. A download for Windows, Mac and Linux. See [decision record 14](decisions/0014-the-first-milestone-and-what-stands-around-it.md) | Decided |
 | How Moses is shown | A full character with a face. See decision record 14 | Decided |
@@ -45,6 +47,7 @@ The story serves the game, and not the other way around. The game is based on th
 | Choosing | In a choosing room on the Hub, versions side by side ([job 17](jobs/0017-the-choosing-room.md)). See decision record 16 | Decided; not built |
 | Builds and music | A "latest" build on every merge, named releases at milestones ([job 18](jobs/0018-a-build-for-every-merge.md)). Mac builds signed, Windows not yet. Music sketched with AI tools first, a composer later. See decision record 16 | Decided |
 | First world | Egypt: the Nile valley and a finished great pyramid, made to match the key picture, take A, First light. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided; the finished pyramid is for now |
+| When the world is set | Open. Ancient Egypt lasted three thousand years, and Moses' story no longer fixes the time. [Job 23](jobs/0023-which-ancient-egypt.md) finds out what each time would give the world. See [decision record 22](decisions/0022-an-open-world-in-ancient-egypt.md) | Open |
 | Engine | Godot 4, for now. It is the main channel; Unity and Unreal stay open as parallel channels. See [decision record 1](decisions/0001-game-engine.md) | Decided |
 | Credit | Recognition and status only; not money, not transferable | Proposed |
 | Seed chapter | Chapter 4, The Burning Bush. A first slice is playable from source. See [decision record 3](decisions/0003-the-seed-chapter.md) | Proposed |
@@ -66,7 +69,7 @@ The story serves the game, and not the other way around. The game is based on th
 
 ### The story the game draws on (Proposed)
 
-This list was written as the game's chapters, when the game was to follow the text. Since [decision record 9](decisions/0009-the-story-serves-the-game.md) it is a map of the story, kept for reference. The structure of the game is open.
+This list was written as the game's chapters, when the game was to follow the text. Since [decision record 9](decisions/0009-the-story-serves-the-game.md) it is a map of the story, kept for reference. Since [decision record 22](decisions/0022-an-open-world-in-ancient-egypt.md) it is the map of one story the world can hold, and what the game's stories become is open for discussion: see [job 22](jobs/0022-the-stories-of-an-open-egypt.md).
 
 | # | Chapter | Exodus |
 |---|---|---|
@@ -377,7 +380,7 @@ The creative director has the final say on every decision. The project is open a
 
 1. Engine channels: how do the Unity and Unreal channels run beside the Godot main channel? See 8.17. (The engine itself is decided: Godot, for now.)
 2. Where does the story end: the sea or Sinai?
-3. Answered by decision record 14: Moses is a full character with a face. Who the player plays is answered for now by decision record 13: Moses, with others at times.
+3. Answered by decision record 14: Moses is a full character with a face. Who the player plays is open again since decision record 22: see job 22.
 4. Who is on the council?
 5. Answered by decision record 15: the creative director funds the project's own core services.
 6. How strong should identity checks be?
@@ -392,4 +395,5 @@ The creative director has the final say on every decision. The project is open a
 15. Answered by decision record 14: there are no rules of reverence.
 16. Answered by decision record 13: an open world.
 17. Answered by decision record 13: Egypt, the Nile and the pyramid.
-18. What becomes of the ten chapters, now that the game is an open world? See decision record 13.
+18. What becomes of the ten chapters, now that the game is an open world not tied to Moses? Open for discussion since decision record 22: see job 22.
+19. When is the world set? Ancient Egypt lasted three thousand years. See decision record 22 and job 23.
