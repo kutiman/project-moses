@@ -41,6 +41,9 @@ The story serves the game, and not the other way around. The game is based on th
 | Builds | Each build is a GitHub release and is published on itch.io. Steam waits for a real game. See decision record 15 | Decided |
 | Telling the public | Quiet now, loud at the vista. See decision record 15 | Decided |
 | Languages | English first, with every piece of text in translation files from the start. See decision record 15 | Decided |
+| Building the vista | Claude builds it while the doors are closed, land and light first, in Godot; the same place is raised in Unreal once it can be walked, to compare. Moses is the returning shepherd; the valley lives at a distance; it runs at 1080p and 60 frames a second on a mid-range computer of the last five years. See [decision record 16](decisions/0016-building-the-vista.md) | Decided |
+| Choosing | In a choosing room on the Hub, versions side by side ([job 17](jobs/0017-the-choosing-room.md)). See decision record 16 | Decided; not built |
+| Builds and music | A "latest" build on every merge, named releases at milestones ([job 18](jobs/0018-a-build-for-every-merge.md)). Mac builds signed, Windows not yet. Music sketched with AI tools first, a composer later. See decision record 16 | Decided |
 | First world | Egypt: the Nile valley and a finished great pyramid, made to match the key picture, take A, First light. See [decision record 13](decisions/0013-the-world-first-foundations.md) | Decided; the finished pyramid is for now |
 | Engine | Godot 4, for now. It is the main channel; Unity and Unreal stay open as parallel channels. See [decision record 1](decisions/0001-game-engine.md) | Decided |
 | Credit | Recognition and status only; not money, not transferable | Proposed |

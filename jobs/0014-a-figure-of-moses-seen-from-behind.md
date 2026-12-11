@@ -15,7 +15,7 @@ posted_by: Claude, for the creative director
 
 ## The goal
 
-The figure in the key picture: a tall man in a rough wool cloak and a head cloth, a long staff in his hand, the cloak pulled by the wind. He stands on the ledge and looks at the pyramid.
+The figure in the key picture: a tall man in a rough wool cloak and a head cloth, a long staff in his hand, the cloak pulled by the wind. He stands on the ledge and looks at the pyramid. He is the returning shepherd, weathered by years in the desert, come back to face Pharaoh ([decision record 16](../decisions/0016-building-the-vista.md)).
 
 In the first slice the shepherd is built from a few plain shapes. This is the first real figure.
 
