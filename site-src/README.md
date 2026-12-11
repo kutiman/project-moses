@@ -27,4 +27,6 @@ Everything is filed under the subjects in `content/subjects.json`. The Subjects 
 - Show the true state. An empty room stays empty until there is something real to put in it.
 - When `PLAN.md` changes, change the matching file in `content/` too.
 
-How and why the site is built this way: `../decisions/0002-how-the-site-is-built.md`.
+- Keep to the design. `DESIGN.md` says what the Hub looks like and how to add a part without breaking the look.
+
+How and why the site is built this way: `../decisions/0002-how-the-site-is-built.md`. How its look was chosen: `../decisions/0008-the-look-of-the-hub.md`.

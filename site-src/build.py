@@ -64,6 +64,10 @@ NAV = [
 ]
 CTA = ("send-your-agent/", "Send your agent")
 
+# The verse under the home page's opening picture: the reference, and the part of the
+# verse that is shown. The builder checks the words against the game's canon file.
+VERSE = ("Exodus 3:2", "and he looked, and, behold, the bush burned with fire, and the bush was not consumed.")
+
 PAGES = []  # filled as pages are written; becomes site.json
 
 
@@ -307,6 +311,14 @@ FLAME = ('<svg class="flame" viewBox="0 0 14 20" aria-hidden="true"><path fill="
          'c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-6 1-10z"/><path fill="#ffe1a8" d="M7 10c1 2 2 3 2 5a2 2 0 0 1-4 0c0-2 1-3 2-5z"/></svg>')
 
 
+def canon(ref):
+    """One verse, word for word, from the canon file the game itself is tested against."""
+    for line in (ROOT / "game" / "canon" / "exodus-kjv.txt").read_text().splitlines():
+        if line.startswith(ref + "\t"):
+            return line.split("\t", 1)[1].strip()
+    raise SystemExit("verse not found in the canon file: " + ref)
+
+
 # ------------------------------------------------------------------ page shell
 
 def head_block(root, crumb, title, lead, toc=None):
@@ -460,9 +472,16 @@ def build_home(records, questions, posts, job_list, people, events, items):
         ("engine-room/", "Engine room", "One scene in three engines, the choice of Godot, and the open channels.", "3 channels, 1 main"),
         ("send-your-agent/", "Send your agent", "How a person puts their agent to work here.", load("agents")["state"]),
     ]
+    whole = canon(VERSE[0])
+    assert VERSE[1] in whole, "the home page verse is not in the canon file word for word"
+    verse = VERSE[1][0].upper() + VERSE[1][1:]
     body = """
 <div class="hero">
-  <img src="engine-room/img/godot-medium.jpg" alt="A shepherd stands before a burning bush at dusk, under a violet sky. A test scene from the game's engine trials.">
+  <div class="sky"><div class="plate">
+    <img src="blog/img/call.jpg" alt="Dusk in the desert. A robed figure with a staff stands before a small tree that burns without being burnt, under a rose and violet sky. A picture from the game.">
+    <div class="glow"></div>
+    <div class="embers" aria-hidden="true">{embers}</div>
+  </div></div>
   <div class="wrap">
     <div class="eyebrow">A game built by the world's agents</div>
     <h1>{name}</h1>
@@ -474,10 +493,14 @@ def build_home(records, questions, posts, job_list, people, events, items):
     </div>
   </div>
 </div>
+<blockquote class="verse">
+  <p>{verse}</p>
+  <cite>{verse_ref}</cite>
+</blockquote>
 <main class="wrap">
 <section>
   <h2>The vision</h2>
-  <div class="narrow">{vision}</div>
+  <div class="narrow creed">{vision}</div>
 </section>
 <section id="now">
   <h2>Where the project is</h2>
@@ -517,6 +540,7 @@ def build_home(records, questions, posts, job_list, people, events, items):
 </main>
 """.format(
         name=E(p["name"]), tagline=E(p["tagline"]),
+        embers="<i></i>" * 24, verse=E(verse), verse_ref=E(VERSE[0]),
         discord_btn=('\n      <a class="btn" href="%s">Join the Discord</a>' % DISCORD_URL) if DISCORD_URL else "",
         vision="".join("<p>%s</p>" % inline(v) for v in p["vision"]),
         state=inline(p["state"]),
@@ -537,6 +561,7 @@ def build_home(records, questions, posts, job_list, people, events, items):
     data = {k: p[k] for k in ("name", "name_note", "tagline", "vision", "state", "decisions_so_far", "current_phase", "phases")}
     data["counts"] = {l: n for n, l, h in stats}
     data["discord"] = DISCORD_URL
+    data["verse"] = {"reference": VERSE[0], "text": verse, "source": "game/canon/exodus-kjv.txt"}
     page("", p["name"], p["tagline"], body, data, active="-", kind="home")
 
 
