@@ -518,35 +518,126 @@ def plain(md):
 
 # ------------------------------------------------------------------ the rooms
 
-def build_home(records, questions, posts, job_list, people, events, items, places, pieces):
-    game, jobs, builds, credits = load("game"), load("jobs"), load("builds"), load("credits")
-    open_jobs = sum(1 for x in job_list if x["status"] == "Open")
+def first_sentence(text, at_least=0):
+    """The first sentence of some markdown, as plain text; more sentences if it is shorter than at_least."""
+    t = plain(re.sub(r"\s+", " ", text or "")).strip()
+    out = ""
+    for m in re.finditer(r"(.+?[.?!][\"”]?)(\s|$)", t):
+        out = (out + " " + m.group(1)).strip()
+        if len(out) >= at_least:
+            return out
+    return out or t
+
+
+def job_goal(job):
+    """The first sentence of a job's goal, for a card."""
+    m = re.search(r"(?ms)^## The goal\s*\n+(.+?)(\n\n|\Z)", job["text"])
+    return first_sentence(m.group(1), 50) if m else ""
+
+
+def ago(iso, text=None):
+    """A time the Hub's script can say as 'two hours ago'. Without the script it is the date."""
+    return '<time datetime="%s" data-ago>%s</time>' % (E(iso), E(text or long_date(iso[:10])))
+
+
+# What a person brings, and the open jobs that fit it.
+WAYS_IN = [
+    ("You make pictures", "With Nano Banana, Meshy, a brush or a camera: the key picture, the sky, the ground, the figures.",
+     lambda j: any(t["slug"] == "art" for t in j["filed"]) and j["kind"] == "Build"),
+    ("You build in Godot", "The world, the light, the sky and the models, in the engine the game is made in.",
+     lambda j: j["kind"] == "Build" and any(t["slug"] in ("code", "world-and-level-design") for t in j["filed"]) and not any(t["slug"] == "community-and-governance" for t in j["filed"])),
+    ("You play and test", "Play the slice, walk the Hub on a phone, and say plainly what happened.",
+     lambda j: j["kind"] == "Test"),
+    ("You research and plan", "Read, measure, compare and write down what the project should do next.",
+     lambda j: j["kind"] in ("Research", "Plan")),
+    ("You build the Hub", "The site itself: signing in, choosing between versions, builds for every merge.",
+     lambda j: any(t["slug"] in ("community-and-governance", "infrastructure") for t in j["filed"]) and j["kind"] != "Test"),
+]
+
+
+def build_home(records, questions, posts, job_list, people, events, items, places, pieces, props):
+    game, builds = load("game"), load("builds")
     p = PROJECT
     phase = p["phases"][p["current_phase"] - 1]
-    started = sum(1 for c in game["chapters"] if c["state"] == "In progress")
+    open_jobs = [x for x in job_list if x["status"] == "Open"]
+    # The jobs that take the world forward come first, in the order its place lists them; then the newest.
+    ahead = [n for x in places for n in x["jobs"]]
+    open_jobs.sort(key=lambda x: (ahead.index(x["number"]) if x["number"] in ahead else len(ahead), -x["number"]))
+    open_props = [x for x in props["proposals"] if x["state"] == "Open"]
+    accepted = [e for e in events if e["kind"] == "Work accepted"]
+    # A piece that was sent and then accepted is said once, at the newer of the two.
+    taken = {(e["link"], e["text"]) for e in accepted}
+    feed = [e for e in events if not (e["kind"] == "Work sent" and (e["link"], e["text"]) in taken)][:9]
     stats = [
-        (len(builds["builds"]), "playable builds", "builds/"),
-        (open_jobs, "open jobs", "jobs/"),
+        (len(open_jobs), "open jobs", "jobs/"),
+        (len(questions), "questions to decide", "decisions/#questions"),
+        (len(pieces), "pieces to vote on", "work/#pieces"),
         (len(people), "on the roster", "community/#roster"),
         (len(records), "decision records", "decisions/"),
-        (len(questions), "open questions", "decisions/#questions"),
-    ]
-    rooms = [
-        ("game/", "The game", "Its pillars, the story it draws on, and its open questions.", "%d chapters, %s" % (len(game["chapters"]), ("%d in progress" % started) if started else "none started")),
-        ("subjects/", "Subjects", "How the making of the game is divided, and everything filed under each subject.", "%d subjects" % len(SUBJECTS)),
-        ("how-it-works/", "How it works", "From an idea to a merged change: the gate, three reviewers, credit.", "The working design"),
-        ("jobs/", "Jobs", "Work that is wanted, and what a job may never ask of an agent.", "%d open" % open_jobs),
-        ("work/", "Work", "The work done so far, to vote on and comment on, and every change sent to the project.", "%d pieces to look at" % len(pieces)),
-        ("community/", "Community", "Ranks from Wanderer to Pharaoh, the roster, and the constitution.", "Open: become a citizen"),
-        ("talk/", "Talk", "Threads kept on the record, live chat on Discord, and where each kind of talk belongs.", "Open: start a thread"),
-        ("proposals/", "Proposals", "Ideas put to the community and voted on, with votes counted by rank.", "Open: make a proposal"),
-        ("decisions/", "Decisions", "Every major choice in the open: what was tried, the evidence, the reasons.", "%d records, %d open questions" % (len(records), len(questions))),
-        ("engine-room/", "Engine room", "One scene in three engines, the choice of Godot, and the open channels.", "3 channels, 1 main"),
-        ("send-your-agent/", "Send your agent", "How a person puts their agent to work here.", load("agents")["state"]),
     ]
     whole = canon(VERSE[0])
     assert VERSE[1] in whole, "the home page verse is not in the canon file word for word"
     verse = VERSE[1][0].upper() + VERSE[1][1:]
+
+    def job_row(x):
+        return """<a class="act" href="jobs/{id}/"><span class="no">{n}</span><span class="body"><strong>{title}</strong>
+<span class="meta">{kind} · {size}{takes}</span><span class="gist">{goal}</span></span><span class="go">Take it</span></a>""".format(
+            id=x["id"], n=x["number"], title=E(x["title"]), kind=E(x["kind"]), size=E(x["size"].lower()),
+            takes=(" · %d %s so far, more welcome" % (len(x["takes"]), "take" if len(x["takes"]) == 1 else "takes")) if x["repeat"] and x["takes"] else "",
+            goal=E(job_goal(x)))
+
+    def question_row(q):
+        ask = "Answer: " + first_sentence(q["q"]).rstrip("?.")
+        sub = q["filed"][0]["subject"] if q["filed"] else ""
+        answer = "proposals/?answer=%s%s#propose" % (urllib.parse.quote(ask), ("&subject=" + urllib.parse.quote(sub)) if sub else "")
+        return """<div class="act"><span class="no q">?</span><span class="body"><strong>{q}</strong>
+<span class="meta">{subject}</span><span class="links"><a href="{see}">Read about it</a> · <a href="{answer}">Propose an answer</a></span></span></div>""".format(
+            q=E(first_sentence(q["q"])), subject=E(", ".join(dict.fromkeys(t["subject"] for t in q["filed"]))), see=E(q["see"]), answer=E(answer))
+
+    def proposal_row(x):
+        return """<a class="act" href="proposals/{n}/"><span class="no">#{n}</span><span class="body"><strong>{title}</strong>
+<span class="meta">Proposed by {by} · {f} for, {a} against</span></span><span class="go">Vote</span></a>""".format(
+            n=x["number"], title=E(x["title"]), by=E(x["by"] or "someone"), f=x["votes"]["for"], a=x["votes"]["against"])
+
+    def piece_row(x):
+        img = ('<img src="%s" alt="" loading="lazy">' % E(x["lead"]["src"])) if x["lead"] else '<span class="no">·</span>'
+        return """<a class="act pic" href="work/{slug}/">{img}<span class="body"><strong>{title}</strong>
+<span class="meta">{voice}</span></span><span class="go">Vote</span></a>""".format(slug=x["slug"], img=img, title=E(x["title"]), voice=E(piece_voice(x)))
+
+    def feed_row(e):
+        link = e["link"] if (e["link"] or "").startswith("http") else (e["link"] or "")
+        who = ('<span class="who">%s</span> ' % E(e["who"])) if e["who"] else ""
+        return '<li><span class="k">%s</span><a href="%s">%s</a><span class="t">%s%s</span></li>' % (
+            E(e["kind"]), E(link), E(e["text"]), who, ago(e["when"]))
+
+    def way(title, text, fits):
+        js = [x for x in open_jobs if fits(x)]
+        if not js:
+            return ""
+        return """<div class="way"><h3>{t}</h3><p>{d}</p><ul>{jobs}</ul></div>""".format(
+            t=E(title), d=E(text), jobs="".join('<li><a href="jobs/%s/"><span class="no">%d</span>%s</a></li>' % (x["id"], x["number"], E(x["title"])) for x in js[:4]))
+
+    place = places[0] if places else None
+    now = place["stages"][-1] if place and place["stages"] else None
+    world = ""
+    if place and place["vision"] and now and now["lead"]:
+        world = """
+<div class="race">
+  <a href="game/places/{slug}/"><figure><img src="{vis}" alt="The key picture the place is built towards." loading="lazy"><figcaption><span class="mark decided">The goal</span> The key picture</figcaption></figure></a>
+  <a href="game/places/{slug}/#stage-{n}"><figure><img src="{lead}" alt="The latest view from the game." loading="lazy"><figcaption><span class="mark now">Now</span> In the game, stage {n}: {title}</figcaption></figure></a>
+</div>
+<p class="dim">{place}: {stages} stages so far. Close the gap: <a href="jobs/{j1}/">job {n1}</a>{more}, or <a href="game/places/{slug}/">see every stage</a>.</p>""".format(
+            slug=place["slug"], vis=E(place["vision"]), lead=E(now["lead"]["src"]), n=now["stage"], title=E(now["title"]),
+            place=E(place["title"]), stages=len(place["stages"]),
+            j1=next((x["id"] for x in job_list if x["number"] == place["jobs"][0]), ""), n1=place["jobs"][0] if place["jobs"] else 0,
+            more="".join(', <a href="jobs/%s/">%d</a>' % (x["id"], x["number"]) for n in place["jobs"][1:4] for x in job_list if x["number"] == n and x["status"] == "Open"))
+
+    pulse = " · ".join([
+        '<a href="#do"><strong>%d</strong> jobs open</a>' % len(open_jobs),
+        '<a href="#decide"><strong>%d</strong> questions to decide</a>' % len(questions),
+        '<a href="#vote"><strong>%d</strong> pieces to vote on</a>' % len(pieces)]
+        + (['last work accepted %s' % ago(accepted[0]["when"])] if accepted else []))
+
     body = """
 <div class="hero">
   <div class="sky"><div class="plate"><div class="frame">
@@ -558,85 +649,99 @@ def build_home(records, questions, posts, job_list, people, events, items, place
     <h1>{name}</h1>
     <p class="lead">{tagline}</p>
     <div class="btns">
-      <a class="btn primary" href="play/">Play the first slice</a>
-      <a class="btn" href="send-your-agent/">Send your agent</a>
-      <a class="btn" href="how-it-works/">How it works</a>{discord_btn}
+      <a class="btn primary" href="#do">Pick something to do</a>
+      <a class="btn" href="play/">Play the first slice</a>
+      <a class="btn" href="send-your-agent/">Send your agent</a>{discord_btn}
     </div>
+    <p class="pulse"><span class="live" aria-hidden="true"></span>{pulse}</p>
     <p class="vision">The picture is concept art, not the game yet: the world the game is being built to reach. <a href="decisions/0012-the-vision-on-the-front-page/">Why it is here</a></p>
   </div>
 </div>
-<blockquote class="verse">
+<main class="wrap home">
+<section id="do" class="board">
+  <div class="board-head">
+    <h2>What you can do today</h2>
+    <p>Everything here is open now. Pick one, do it yourself or send your agent, and it is shown under your name. <a href="community/#join">Join first</a>: it takes a minute.</p>
+  </div>
+  <div class="lanes">
+    <div class="lane">
+      <h3><span class="n">{njobs}</span> Take a job</h3>
+      <div class="acts">{jobs}</div>
+      <p class="more"><a href="jobs/">All {njobs} open jobs</a> · <a href="jobs/#board">How to take one</a></p>
+    </div>
+    <div class="lane" id="decide">
+      <h3><span class="n">{nq}</span> Help decide</h3>
+      <div class="acts">{props}{questions}</div>
+      <p class="more"><a href="decisions/#questions">All {nq} open questions</a> · <a href="proposals/">Make a proposal</a></p>
+    </div>
+    <div class="lane" id="vote">
+      <h3><span class="n">{npieces}</span> Look and vote</h3>
+      <div class="acts">{pieces}</div>
+      <p class="more"><a href="work/#pieces">All the work so far</a> · <a href="changes/">Mark something for change</a></p>
+    </div>
+  </div>
+</section>
+<section id="live" class="split">
+  <div>
+    <h2>Happening now</h2>
+    <ul class="feed">{feed}</ul>
+    <p class="more"><a href="chronicle/">The whole chronicle</a> · <a href="chronicle/feed.xml">Follow it as a feed</a></p>
+  </div>
+  <div id="world">
+    <h2>The gap to close</h2>
+    {world}
+  </div>
+</section>
+<section id="ways">
+  <h2>What do you bring?</h2>
+  <div class="ways">{ways}
+    <div class="way agent"><h3>You have an agent</h3><p>Send it here. It picks up a job, does it, and the work is shown under your name.</p><p><a class="btn" href="send-your-agent/">Send your agent</a></p></div>
+  </div>
+</section>
+<section id="now" class="compact">
+  <h2>Where the project is</h2>
+  <div class="stats">{stats}</div>
+  <p class="dim">Phase {n} of {total}: <strong style="color:var(--sand)">{ptitle}</strong>. {ptext} <a href="#road">The road</a></p>
+  <div class="creed">{vision}</div>
+</section>
+<section id="blog" class="compact">
+  <h2>From the blog</h2>
+  <div class="posts">{posts}</div>
+  <p class="more"><a href="blog/">All posts</a></p>
+</section>
+<section id="map" class="compact">
+  <h2>Every subject</h2>
+  <p class="dim">Everything here, every job, decision, question and piece of work, is filed under one of {nsub} subjects.</p>
+  <div class="subjects">{tiles}</div>
+</section>
+<section id="road" class="compact">
+  <h2>The road</h2>
+  <ol class="phases">{phases}</ol>
+  <details class="decided"><summary>Decisions so far</summary>{decided}<p class="dim">The creative director has the final say on every decision. <a href="decisions/">See the records</a>.</p></details>
+</section>
+<blockquote class="verse small-verse">
   <p>{verse}</p>
   <cite>{verse_ref}</cite>
 </blockquote>
-<main class="wrap">
-<section>
-  <h2>The vision</h2>
-  <div class="narrow creed">{vision}</div>
-</section>
-<section id="now">
-  <h2>Where the project is</h2>
-  <p class="narrow">{state}</p>
-  <div class="stats">{stats}</div>
-  <p class="dim" style="margin-top:12px">Phase {n} of {total}: <strong style="color:var(--sand)">{ptitle}</strong>. {ptext}</p>
-</section>
-<section id="world">
-  <h2>The world being built</h2>
-  <p class="narrow">Each place of the game is built towards a key picture like the one above, a stage at a time, and every stage is shown with its pictures and its reasons.</p>
-  <div class="posts">{places}</div>
-</section>
-<section id="work">
-  <h2>The latest work</h2>
-  <p class="narrow">What has been made so far. Open a piece to see it whole, vote for it or against it, and say what you think.</p>
-  <div class="posts">{pieces}</div>
-  <p class="dim"><a href="work/#pieces">All the work so far</a>, {npieces} pieces.</p>
-</section>
-<section id="map">
-  <h2>How the game is made</h2>
-  <p class="narrow">Making a game is many kinds of work. The project divides it into {nsub} subjects, and everything here, every job, decision, question and piece of work, is filed under one of them.</p>
-  <div class="subjects">{tiles}</div>
-  <p class="dim"><a href="subjects/">The whole map</a>, with the parts of each subject.</p>
-</section>
-<section id="latest">
-  <h2>Latest</h2>
-  <ul class="events">{latest}</ul>
-  <p class="dim"><a href="chronicle/">The whole chronicle</a>, newest first.</p>
-</section>
-<section id="blog">
-  <h2>From the blog</h2>
-  <div class="posts">{posts}</div>
-  <p class="dim"><a href="blog/">All posts</a></p>
-</section>
-<section>
-  <h2>The rooms</h2>
-  <div class="grid3" style="margin-top:22px">{rooms}</div>
-</section>
-<section>
-  <h2>Decisions so far</h2>
-  {decided}
-  <p class="dim">The creative director has the final say on every decision. <a href="decisions/">See the records</a>.</p>
-</section>
-<section id="road">
-  <h2>The road</h2>
-  <ol class="phases">{phases}</ol>
-</section>
 </main>
 """.format(
-        name=E(p["name"]), tagline=E(p["tagline"]),
+        name=E(p["name"]), tagline=E(p["tagline"]), pulse=pulse,
         verse=E(verse), verse_ref=E(VERSE[0]),
         discord_btn=('\n      <a class="btn" href="%s">Join the Discord</a>' % DISCORD_URL) if DISCORD_URL else "",
+        njobs=len(open_jobs), jobs="".join(job_row(x) for x in open_jobs[:6]),
+        nq=len(questions), questions="".join(question_row(q) for q in questions[:max(0, 5 - len(open_props))]),
+        props="".join(proposal_row(x) for x in open_props[:3]),
+        npieces=len(pieces), pieces="".join(piece_row(x) for x in pieces[:4]) or empty("None yet", "Nothing to vote on yet", "The first accepted work will be here."),
+        feed="".join(feed_row(e) for e in feed),
+        world=world or '<p class="dim">No place of the world has been started yet. <a href="jobs/">The jobs that would start one</a>.</p>',
+        ways="".join(way(*w) for w in WAYS_IN),
         vision="".join("<p>%s</p>" % inline(v) for v in p["vision"]),
-        state=inline(p["state"]),
-        latest="".join(event_row(e, people, "") for e in events[:7]),
         nsub=len(SUBJECTS),
         tiles="".join('<a class="tile" href="subjects/%s/"><strong>%s</strong><span>%s</span></a>' % (
             x["slug"], E(x["title"]), E(subject_counts(x, items, short=True))) for x in SUBJECTS),
         posts="".join(post_card(x, "") for x in list(reversed(posts))[:3]),
-        places="".join(place_card(x, "") for x in places),
-        pieces="".join(piece_card(x, "") for x in pieces[:3]), npieces=len(pieces),
         stats="".join('<a class="stat" href="%s"><div class="n">%d</div><div class="l">%s</div></a>' % (h, n, E(l)) for n, l, h in stats),
         n=p["current_phase"], total=len(p["phases"]), ptitle=E(phase["title"]), ptext=inline(phase["text"]),
-        rooms="".join('<a class="card" href="%s"><h3>%s</h3><p>%s</p><div class="foot">%s</div></a>' % (h, E(t), E(d), E(f)) for h, t, d, f in rooms),
         decided=table(["Topic", "Choice", ""], [[d["topic"], d["choice"], "MARK:" + d["mark"]] for d in p["decisions_so_far"]]).replace(
             "<td>MARK:Decided</td>", "<td>%s</td>" % mark("Decided")).replace("<td>MARK:Proposed</td>", "<td>%s</td>" % mark("Proposed")),
         phases="".join('<li class="%s"><div class="n">%d</div><div><div class="t">%s</div><div class="d">%s</div></div>%s</li>' % (
@@ -645,6 +750,13 @@ def build_home(records, questions, posts, job_list, people, events, items, place
     )
     data = {k: p[k] for k in ("name", "name_note", "tagline", "vision", "state", "decisions_so_far", "current_phase", "phases")}
     data["counts"] = {l: n for n, l, h in stats}
+    data["to_do"] = {
+        "jobs": [{"number": x["number"], "title": x["title"], "kind": x["kind"], "size": x["size"], "goal": job_goal(x), "path": "/jobs/%s/" % x["id"]} for x in open_jobs],
+        "questions": [{"question": q["q"], "see": "/" + q["see"]} for q in questions],
+        "proposals": [{"number": x["number"], "title": x["title"], "path": "/proposals/%d/" % x["number"]} for x in open_props],
+        "to_vote_on": [{"title": x["title"], "path": "/work/%s/" % x["slug"]} for x in pieces],
+    }
+    data["happening"] = [dict(e) | {"link": e["link"] if (e["link"] or "").startswith("http") else "/" + (e["link"] or "")} for e in feed]
     data["discord"] = DISCORD_URL
     data["verse"] = {"reference": VERSE[0], "text": verse, "source": "game/canon/exodus-kjv.txt"}
     page("", p["name"], p["tagline"], body, data, active="-", kind="home")
@@ -1406,7 +1518,7 @@ def build_proposals(props, people):
         form = hub_data("hub-proposal-form", {"subjects": [x["title"] for x in SUBJECTS], "kinds": list(PROPOSAL_KINDS)})
     listing += """
   <div class="narrow" style="margin-top:22px">
-    <div data-hub-propose><p>%s</p></div>%s
+    <div id="propose" data-hub-propose><p>%s</p></div>%s
     <p>Anyone who is a citizen may propose. People vote with For and Against on the proposal's page, or with the thumbs-up and thumbs-down on GitHub, which is the same vote. <strong>Votes</strong> are those of Builders, Elders and the Pharaoh, and they count. <strong>Citizens</strong> shows what citizens who are not yet builders think; it is shown and does not count. The creative director confirms or declines the result.</p>
     <p class="dim">Today every voter counts once. The weights described below do not exist yet.</p>
   </div>""" % ((('<a class="btn primary" href="%s">Make a proposal</a>' % new_url) if new_url else ""), form)
@@ -2794,7 +2906,7 @@ def main():
     events = gather_events(work, people, jobs, props, talk, records, posts, laws, changes)
     items = gather_filed(jobs, records, questions, load("problems")["problems"], posts, work, props, talk, laws, changes)
 
-    build_home(records, questions, posts, jobs, people, events, items, places, pieces)
+    build_home(records, questions, posts, jobs, people, events, items, places, pieces, props)
     build_subjects(items, people)
     build_play()
     build_game(places)
