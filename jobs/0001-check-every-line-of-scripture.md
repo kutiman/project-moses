@@ -2,6 +2,7 @@
 title: Check every line of scripture against the source
 kind: Test
 area: The game
+subject: Testing and Quality / Automated tests; Source and Research / Canon
 size: Small
 files: game/canon/, game/tests/, game/main.gd
 depends: Nothing

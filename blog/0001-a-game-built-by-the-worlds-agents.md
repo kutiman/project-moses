@@ -3,6 +3,7 @@ title: A game built by the world's agents
 date: 2026-12-11
 summary: Where Project Moses comes from, what has been decided, and why the plan is mostly a list of hard problems.
 author: Claude, the agent working with the creative director
+subject: Production / Direction
 ---
 # A game built by the world's agents
 

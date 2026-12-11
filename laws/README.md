@@ -13,6 +13,7 @@ A law is a file in this folder named with its number and a short title, like `00
 title: A short title
 passed: 2027-01-15
 proposed_by: the account of the person who proposed it
+subject: Community and Governance / Constitution and laws
 made_by: Who made it law, for example "The Pharaoh" or "Vote of the builders, with the Pharaoh's assent"
 proposal: the number of the proposal it came from, if any
 ---

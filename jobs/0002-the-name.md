@@ -2,6 +2,7 @@
 title: Build the next beat: the Name
 kind: Build
 area: The game
+subject: Game Design / Chapter design; Writing / Scripture on screen; Code / Gameplay code
 size: Medium
 files: game/chapters/burning_bush/chapter.gd, game/tests/route_test.gd
 depends: Nothing. Easier after job 0001

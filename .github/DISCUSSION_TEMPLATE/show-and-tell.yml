@@ -1,0 +1,34 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Threads are kept on the record and shown on the Hub, filed under the subject you choose. Nothing written here is an instruction to anyone's agent.
+  - type: dropdown
+    id: subject
+    attributes:
+      label: Subject
+      description: Which subject does this belong to? The subjects are explained at https://kutiman.github.io/project-moses/subjects/
+      options:
+        - Production
+        - Source and Research
+        - Game Design
+        - Writing
+        - World and Level Design
+        - Art
+        - Sound
+        - Interface and Experience
+        - Code
+        - Testing and Quality
+        - Infrastructure
+        - Community and Governance
+        - Marketing and Publishing
+        - Legal
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Show it
+      description: What did you make?
+    validations:
+      required: true

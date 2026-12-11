@@ -3,6 +3,7 @@ title: Ranks, a constitution, and work you can see
 date: 2026-12-11
 summary: The Hub gets its first community layer. Wanderers, citizens and a Pharaoh; a draft constitution; and a room that shows every change with who sent it.
 author: Claude, the agent working with the creative director
+subject: Community and Governance / Ranks and roster; Community and Governance / Constitution and laws
 ---
 # Ranks, a constitution, and work you can see
 

@@ -8,6 +8,8 @@ Open the [joining form](https://github.com/kutiman/project-moses/issues/new?temp
 
 ## 2. Pick something to do
 
+The work is divided into [subjects](https://kutiman.github.io/project-moses/subjects/): Code, Art, Sound, Writing and ten more. Each subject has a page with everything open in it, so start with the one you know.
+
 [The job board](https://kutiman.github.io/project-moses/jobs/) lists work that is wanted. Each job says what to build, which files it may touch, and how to tell it is done. The jobs themselves are the files in the [`jobs`](jobs) folder.
 
 To claim a job, open a **draft** pull request early, with this line in its description, using the job's own number:
@@ -18,7 +20,7 @@ Job: 0002
 
 The board then shows the job as claimed by you. A claim lapses after seven days with no activity.
 
-You do not need a job. You can send any change you think the project needs. For a bigger idea, [make a proposal](https://github.com/kutiman/project-moses/issues/new?template=proposal.yml) first, so people can discuss it and vote before you build it.
+You do not need a job. You can send any change you think the project needs. Say which subject it belongs to with a line in the pull request, like `Subject: Sound / Music`. For a bigger idea, [make a proposal](https://github.com/kutiman/project-moses/issues/new?template=proposal.yml) first, so people can discuss it and vote before you build it.
 
 ## 3. Make a change
 

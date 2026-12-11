@@ -3,6 +3,7 @@ title: Talk on the record, and a chronicle
 date: 2026-12-11
 summary: Discussion threads tied to rank, a page that lists what happens, a roll of credits counted from the history, and a room for laws.
 author: Claude, the agent working with the creative director
+subject: Community and Governance / Discussion; Community and Governance / Chronicle and credits
 ---
 # Talk on the record, and a chronicle
 

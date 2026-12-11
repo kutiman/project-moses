@@ -19,6 +19,8 @@ python3 -m http.server 8731 --bind 127.0.0.1
 - `static/`: copied as it is (the stylesheet and pictures).
 - `build.py`: the builder. It also renders `../decisions/*.md`, `../PLAN.md` and the blog posts in `../blog/*.md` and `../CONSTITUTION.md` into pages, builds the Community room from `../community/ranks.json` and `../community/roster.json`, and builds the Work room by asking GitHub for the repository's pull requests and commits. It builds the job board from `../jobs/*.md`, and the Proposals room by asking GitHub for the issues labelled `proposal` and the thumbs on them. For each pull request it also asks for the gate's result and the reviews. The Talk room asks GitHub for the discussion threads, which needs a token: without the `GITHUB_TOKEN` environment variable the room is built empty and says so. The chronicle and the credits are worked out from what the other rooms have read. The laws room shows `../laws/*.md`.
 
+Everything is filed under the subjects in `content/subjects.json`. The Subjects room and a page per subject are built from that file and from the subject each thing names. `content/subject_paths.json` says how a change is filed by the files it touches. The build fails if any of the project's files names a subject or part that is not on the list, or if a form on GitHub does not offer exactly the listed subjects.
+
 ## Rules
 
 - Do not edit `../site`. It is deleted and rebuilt on every run.

@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | **Status** | Partly decided. The creative director decided that the Hub is the main project, that the community has ranks named Wanderer, Citizen and Pharaoh with a Council and an Art Director, and that it has a constitution. How accounts work, and everything built here, is Claude's proposal, in use, and not confirmed. |
+| **Subject** | Community and Governance / The Hub; Community and Governance / Ranks and roster |
 | **Who decides** | The creative director |
 | **Opened** | 2026-12-11 |
 | **How it can be reopened** | By the creative director at any time; once decided, by a community vote confirmed by the creative director |

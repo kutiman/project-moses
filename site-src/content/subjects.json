@@ -1,0 +1,185 @@
+{
+  "note": "The subjects that making the game is divided into. The creative director began the list (Production, Code, Game Mechanics, Art, Sound, Content, Infrastructure, Marketing) and decided that level design stands as its own subject. The other subjects, the renamed ones and the parts under each were proposed by Claude and are not confirmed. The Subjects room of the Hub is built from this file, and every job, decision, question and piece of work is filed under one of these subjects.",
+  "subjects": [
+    {
+      "title": "Production",
+      "mark": "Decided",
+      "parts": [
+        {"title": "Direction", "covers": "Vision, pillars, final say"},
+        {"title": "Roadmap and milestones", "covers": "Chapters, slices"},
+        {"title": "Scope and priorities"},
+        {"title": "Jobs and task breakdown"},
+        {"title": "Decision records"},
+        {"title": "Budget and tools"}
+      ]
+    },
+    {
+      "title": "Source and Research",
+      "mark": "Proposed",
+      "parts": [
+        {"title": "Canon", "covers": "The Exodus text, what is quoted"},
+        {"title": "Fidelity rules", "covers": "Where the text is silent"},
+        {"title": "Historical research", "covers": "Egypt, Midian, dress, architecture, language"},
+        {"title": "Reference library", "covers": "Images, maps, sources"},
+        {"title": "Canon review"}
+      ]
+    },
+    {
+      "title": "Game Design",
+      "mark": "Proposed",
+      "was": "Game Mechanics",
+      "parts": [
+        {"title": "Core loop"},
+        {"title": "Mechanics", "covers": "Movement, interaction, signs and wonders, puzzles, stealth, combat if any"},
+        {"title": "Systems", "covers": "Progression, objectives, save and checkpoints"},
+        {"title": "Chapter design", "covers": "Beats, pacing"},
+        {"title": "Camera and controls"},
+        {"title": "Difficulty and balance"},
+        {"title": "Onboarding and tutorials"}
+      ]
+    },
+    {
+      "title": "Writing",
+      "mark": "Proposed",
+      "was": "Content",
+      "parts": [
+        {"title": "Story structure", "covers": "Chapters, arcs"},
+        {"title": "Characters"},
+        {"title": "Dialogues"},
+        {"title": "Monologues and narration"},
+        {"title": "Scripture on screen", "covers": "Quotes, citations"},
+        {"title": "In-game text", "covers": "Objectives, item names, interface wording"},
+        {"title": "Cinematic scripts"}
+      ]
+    },
+    {
+      "title": "World and Level Design",
+      "mark": "Decided",
+      "was": "Level design, under Art",
+      "parts": [
+        {"title": "World map and locations"},
+        {"title": "Level layout and blockouts"},
+        {"title": "Encounters and scripted events"},
+        {"title": "Set dressing and environmental storytelling"},
+        {"title": "Lighting and time of day"},
+        {"title": "Navigation and player guidance"}
+      ]
+    },
+    {
+      "title": "Art",
+      "mark": "Decided",
+      "parts": [
+        {"title": "Art direction", "covers": "Style guide, palette"},
+        {"title": "Concept art"},
+        {"title": "Models", "covers": "Characters, creatures, environment, props"},
+        {"title": "Textures and materials"},
+        {"title": "Technical art", "covers": "Shaders, terrain, sky"},
+        {"title": "Visual effects", "covers": "Fire, water, plagues, dust"},
+        {"title": "Animation", "covers": "Rigging, character, facial, cinematic"},
+        {"title": "Interface art", "covers": "HUD, menus, icons, fonts"}
+      ]
+    },
+    {
+      "title": "Sound",
+      "mark": "Decided",
+      "parts": [
+        {"title": "Audio direction"},
+        {"title": "Music", "covers": "Themes, score, adaptive music"},
+        {"title": "Sound effects and foley"},
+        {"title": "Ambience"},
+        {"title": "Voice", "covers": "Casting, recording, direction"},
+        {"title": "Mix and implementation"}
+      ]
+    },
+    {
+      "title": "Interface and Experience",
+      "mark": "Proposed",
+      "parts": [
+        {"title": "HUD"},
+        {"title": "Menus and flows"},
+        {"title": "Input", "covers": "Keyboard, controller, touch"},
+        {"title": "Accessibility", "covers": "Subtitles, remapping, colour, difficulty aids"},
+        {"title": "Localisation", "covers": "Translation, right-to-left, fonts"}
+      ]
+    },
+    {
+      "title": "Code",
+      "mark": "Decided",
+      "parts": [
+        {"title": "Architecture", "covers": "Project structure, chapter framework"},
+        {"title": "Gameplay code", "covers": "Player, characters, interaction"},
+        {"title": "Character behaviour", "covers": "Crowds, animals, AI"},
+        {"title": "Rendering and performance"},
+        {"title": "Interface code"},
+        {"title": "Save and settings"},
+        {"title": "Tools and editor scripts"},
+        {"title": "Engine channels", "covers": "Godot, Unity, Unreal"},
+        {"title": "Code standards and review"}
+      ]
+    },
+    {
+      "title": "Testing and Quality",
+      "mark": "Proposed",
+      "was": "Testing, under Code",
+      "parts": [
+        {"title": "Automated tests", "covers": "Canon, route, regression"},
+        {"title": "Playtesting by hand"},
+        {"title": "Bug tracking and triage"},
+        {"title": "Performance and compatibility"},
+        {"title": "Acceptance of jobs", "covers": "The gate"}
+      ]
+    },
+    {
+      "title": "Infrastructure",
+      "mark": "Decided",
+      "parts": [
+        {"title": "Repository and version control"},
+        {"title": "Build pipeline and checks"},
+        {"title": "Releases and builds for each platform"},
+        {"title": "Asset pipeline and storage"},
+        {"title": "Site build and hosting"},
+        {"title": "Security and secrets"},
+        {"title": "Crash reports and analytics"}
+      ]
+    },
+    {
+      "title": "Community and Governance",
+      "mark": "Proposed",
+      "parts": [
+        {"title": "The Hub", "covers": "Site rooms, accounts, work shown per person"},
+        {"title": "Ranks and roster"},
+        {"title": "Constitution and laws"},
+        {"title": "Proposals and votes"},
+        {"title": "Contribution process", "covers": "Claiming, review, credit"},
+        {"title": "Discussion", "covers": "Talk room, Discord"},
+        {"title": "Moderation"},
+        {"title": "Chronicle and credits"}
+      ]
+    },
+    {
+      "title": "Marketing and Publishing",
+      "mark": "Proposed",
+      "was": "Marketing",
+      "parts": [
+        {"title": "Identity", "covers": "Name, logo, key art"},
+        {"title": "Development blog"},
+        {"title": "Trailers and screenshots"},
+        {"title": "Store pages and distribution"},
+        {"title": "Social media and press"},
+        {"title": "Launch plan"},
+        {"title": "Player support and feedback"}
+      ]
+    },
+    {
+      "title": "Legal",
+      "mark": "Proposed",
+      "parts": [
+        {"title": "Licence", "covers": "Code, art, text"},
+        {"title": "Contributor terms"},
+        {"title": "Third-party assets and attribution"},
+        {"title": "Scripture translation rights"},
+        {"title": "Age ratings and privacy"}
+      ]
+    }
+  ]
+}
