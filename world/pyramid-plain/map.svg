@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1172 902" font-family="Georgia, serif" font-size="13">
+<title>The pyramid plain from above, to scale</title>
+<rect x="0" y="0" width="100%%" height="100%%" fill="#f4ead8"/>
+<rect x="40" y="40" width="792" height="792" fill="#e9d9b8" stroke="#8a7a5c"/>
+<clipPath id="c"><rect x="40" y="40" width="792" height="792"/></clipPath><g clip-path="url(#c)">
+<circle cx="454.0" cy="670.0" r="54.0" fill="none" stroke="#b9a37a" stroke-dasharray="4 4"/>
+<circle cx="454.0" cy="670.0" r="93.6" fill="none" stroke="#b9a37a" stroke-dasharray="2 6"/>
+<line x1="778.6" y1="-3356.4" x2="252.0" y2="-1261.6" stroke="#b8c48a" stroke-width="104.4" stroke-linecap="round"/>
+<line x1="252.0" y1="-1261.6" x2="121.7" y2="-743.3" stroke="#b8c48a" stroke-width="106.2" stroke-linecap="round"/>
+<line x1="121.7" y1="-743.3" x2="95.2" y2="-310.6" stroke="#b8c48a" stroke-width="109.8" stroke-linecap="round"/>
+<line x1="95.2" y1="-310.6" x2="163.2" y2="57.2" stroke="#b8c48a" stroke-width="115.2" stroke-linecap="round"/>
+<line x1="163.2" y1="57.2" x2="265.5" y2="261.9" stroke="#b8c48a" stroke-width="120.6" stroke-linecap="round"/>
+<line x1="265.5" y1="261.9" x2="335.6" y2="343.8" stroke="#b8c48a" stroke-width="124.2" stroke-linecap="round"/>
+<line x1="335.6" y1="343.8" x2="388.6" y2="393.3" stroke="#b8c48a" stroke-width="129.6" stroke-linecap="round"/>
+<line x1="388.6" y1="393.3" x2="428.3" y2="425.8" stroke="#b8c48a" stroke-width="136.8" stroke-linecap="round"/>
+<line x1="428.3" y1="425.8" x2="460.7" y2="449.6" stroke="#b8c48a" stroke-width="144.0" stroke-linecap="round"/>
+<line x1="460.7" y1="449.6" x2="495.7" y2="473.5" stroke="#b8c48a" stroke-width="149.4" stroke-linecap="round"/>
+<line x1="495.7" y1="473.5" x2="525.1" y2="489.6" stroke="#b8c48a" stroke-width="153.0" stroke-linecap="round"/>
+<line x1="525.1" y1="489.6" x2="554.9" y2="497.0" stroke="#b8c48a" stroke-width="154.8" stroke-linecap="round"/>
+<line x1="554.9" y1="497.0" x2="2652.1" y2="1014.1" stroke="#b8c48a" stroke-width="154.8" stroke-linecap="round"/>
+<line x1="778.6" y1="-3356.4" x2="252.0" y2="-1261.6" stroke="#6f9bb3" stroke-width="25.2" stroke-linecap="round"/>
+<line x1="252.0" y1="-1261.6" x2="121.7" y2="-743.3" stroke="#6f9bb3" stroke-width="27.0" stroke-linecap="round"/>
+<line x1="121.7" y1="-743.3" x2="95.2" y2="-310.6" stroke="#6f9bb3" stroke-width="30.6" stroke-linecap="round"/>
+<line x1="95.2" y1="-310.6" x2="163.2" y2="57.2" stroke="#6f9bb3" stroke-width="36.0" stroke-linecap="round"/>
+<line x1="163.2" y1="57.2" x2="265.5" y2="261.9" stroke="#6f9bb3" stroke-width="41.4" stroke-linecap="round"/>
+<line x1="265.5" y1="261.9" x2="335.6" y2="343.8" stroke="#6f9bb3" stroke-width="45.0" stroke-linecap="round"/>
+<line x1="335.6" y1="343.8" x2="388.6" y2="393.3" stroke="#6f9bb3" stroke-width="50.4" stroke-linecap="round"/>
+<line x1="388.6" y1="393.3" x2="428.3" y2="425.8" stroke="#6f9bb3" stroke-width="57.6" stroke-linecap="round"/>
+<line x1="428.3" y1="425.8" x2="460.7" y2="449.6" stroke="#6f9bb3" stroke-width="64.8" stroke-linecap="round"/>
+<line x1="460.7" y1="449.6" x2="495.7" y2="473.5" stroke="#6f9bb3" stroke-width="70.2" stroke-linecap="round"/>
+<line x1="495.7" y1="473.5" x2="525.1" y2="489.6" stroke="#6f9bb3" stroke-width="73.8" stroke-linecap="round"/>
+<line x1="525.1" y1="489.6" x2="554.9" y2="497.0" stroke="#6f9bb3" stroke-width="75.6" stroke-linecap="round"/>
+<line x1="554.9" y1="497.0" x2="2652.1" y2="1014.1" stroke="#6f9bb3" stroke-width="75.6" stroke-linecap="round"/>
+<circle cx="560.1" cy="230.1" r="151.2" fill="#e2c995" stroke="#b9a37a"/>
+<polygon points="460.1,586.0 463.7,549.9 485.8,535.2 520.9,525.8 536.7,528.6 503.6,586.0" fill="#b98b5e" stroke="#7a5634"/>
+<polygon points="510.2,425.8 546.4,393.3 598.9,400.5 562.9,469.7 502.1,476.6" fill="#b98b5e" stroke="#7a5634"/>
+<polygon points="259.4,-860.7 470.2,-642.6 465.1,-227.0 330.9,-297.7" fill="#b98b5e" stroke="#7a5634"/>
+<polygon points="476.2,239.3 551.0,146.3 644.0,221.0 569.2,314.0" fill="#fbf8f0" stroke="#7a6a4c"/>
+<line x1="476.2" y1="239.3" x2="560.1" y2="230.1" stroke="#c9bba0"/>
+<line x1="551.0" y1="146.3" x2="560.1" y2="230.1" stroke="#c9bba0"/>
+<line x1="644.0" y1="221.0" x2="560.1" y2="230.1" stroke="#c9bba0"/>
+<line x1="569.2" y1="314.0" x2="560.1" y2="230.1" stroke="#c9bba0"/>
+<circle cx="560.1" cy="230.1" r="4" fill="#d4a62a"/>
+<polygon points="455.1,669.5 453.9,668.0 453.4,666.8 450.8,662.4 444.6,655.6 431.7,657.8 421.6,675.4 443.2,684.4 456.9,677.9" fill="#a5523a" stroke="#5e2b1d"/>
+<line x1="454.0" y1="670.0" x2="-14.0" y2="-140.6" stroke="#3b2f4a" stroke-dasharray="7 5"/>
+<line x1="454.0" y1="670.0" x2="922.0" y2="-140.6" stroke="#3b2f4a" stroke-dasharray="7 5"/>
+<line x1="454.0" y1="670.0" x2="671.5" y2="117.3" stroke="#d98c1f" stroke-width="1.5"/>
+<polyline points="453.2,667.2 428.8,673.6 281.2,763.6 449.6,441.4 531.1,285.6" fill="none" stroke="#2f2a24" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"/>
+<circle cx="439.3" cy="442.8" r="2.6" fill="#3b2f4a"/>
+<circle cx="515.1" cy="523.0" r="2.6" fill="#3b2f4a"/>
+<circle cx="296.0" cy="275.9" r="2.6" fill="#3b2f4a"/>
+<circle cx="503.4" cy="488.1" r="2.6" fill="#3b2f4a"/>
+<circle cx="496.9" cy="480.0" r="2.6" fill="#3b2f4a"/>
+<circle cx="449.6" cy="441.4" r="5" fill="none" stroke="#2f2a24" stroke-width="2"/>
+<circle cx="454.0" cy="670.0" r="4" fill="#2f2a24"/>
+</g>
+<text x="464.0" y="688.0" text-anchor="start" fill="#2f2a24">The rock and the eye of take A, 90 m up</text>
+<text x="273.2" y="779.6" text-anchor="end" fill="#2f2a24">The way down (a ramp today)</text>
+<text x="439.6" y="445.4" text-anchor="end" fill="#2f2a24">The ford</text>
+<text x="560.1" y="60.1" text-anchor="middle" fill="#2f2a24">The pyramid: 230 m high, 331 m a side</text>
+<text x="560.1" y="76.1" text-anchor="middle" fill="#2f2a24">on a plateau 51 m above the plain</text>
+<text x="567.2" y="572.0" text-anchor="start" fill="#2f2a24">The near town</text>
+<text x="621.2" y="442.0" text-anchor="start" fill="#2f2a24">The far-bank town</text>
+<text x="104.0" y="88.0" text-anchor="start" fill="#2f2a24">The river, upstream</text>
+<text x="702.0" y="114.0" text-anchor="end" fill="#2f2a24">The sun, 1.7° up</text>
+<text x="40" y="26" fill="#2f2a24">The far town at the river bend lies 2.5 to 4.3 km out, beyond the top of the map.</text>
+<rect x="852" y="50" width="14" height="14" fill="#a5523a" stroke="#7a6a4c"/><text x="874" y="62">Red rock</text>
+<rect x="852" y="74" width="14" height="14" fill="#6f9bb3" stroke="#7a6a4c"/><text x="874" y="86">The river</text>
+<rect x="852" y="98" width="14" height="14" fill="#b8c48a" stroke="#7a6a4c"/><text x="874" y="110">Palms and fields along it</text>
+<rect x="852" y="122" width="14" height="14" fill="#b98b5e" stroke="#7a6a4c"/><text x="874" y="134">Towns</text>
+<rect x="852" y="146" width="14" height="14" fill="#e2c995" stroke="#7a6a4c"/><text x="874" y="158">The plateau (rough)</text>
+<rect x="852" y="170" width="14" height="14" fill="#fbf8f0" stroke="#7a6a4c"/><text x="874" y="182">The pyramid</text>
+<rect x="852" y="194" width="14" height="14" fill="#3b2f4a" stroke="#7a6a4c"/><text x="874" y="206">Boats</text>
+<line x1="852" y1="235" x2="868" y2="235" stroke="#3b2f4a" stroke-dasharray="7 5"/><text x="874" y="240">Take A&#8217;s view, 60°</text>
+<line x1="852" y1="259" x2="868" y2="259" stroke="#d98c1f" stroke-width="1.5"/><text x="874" y="264">Towards the sun</text>
+<line x1="852" y1="283" x2="868" y2="283" stroke="#2f2a24" stroke-width="2.2" stroke-dasharray="1 5"/><text x="874" y="288">The way, 2.05 km</text>
+<circle cx="860" cy="307" r="7" fill="none" stroke="#b9a37a" stroke-dasharray="4 4"/><text x="874" y="312">Painted from 150 m</text>
+<text x="874" y="328">and fully from 260 m</text>
+<line x1="852" y1="358" x2="1032.0" y2="358" stroke="#2f2a24" stroke-width="3"/><text x="852" y="376">500 m</text>
+<text x="852" y="402" font-size="11" fill="#5b5040">Positions from game/places/pyramid_plain/place.gd,</text>
+<text x="852" y="416" font-size="11" fill="#5b5040">traced from take A, pyramid 230 m.</text>
+<text x="852" y="430" font-size="11" fill="#5b5040">Up the map is the way take A looks.</text>
+</svg>
