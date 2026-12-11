@@ -63,11 +63,11 @@ Nothing here is deleted. It is put down until the world is beautiful.
 ## What it leaves open
 
 1. **Do the rules of reverence stand?** One is left: God is voice and light, never a figure. The story is held sacred by Jews, Christians and Muslims. Taking liberty with it is now the project's choice, and how far that goes with God and with the prophets has not been said. The constitution still asks every citizen to keep the rules of reverence, so the rules need to be written again or dropped.
-2. **Who does the player play?** Moses only, Moses among others, or others only.
-3. **What does the player do?** The form on record is an episodic action-adventure told in chapters. Building and other kinds of play may not fit inside that. The form may need to be reopened.
+2. **Who does the player play?** Moses only, Moses among others, or others only. For now, by decision record 13: Moses, with others at times.
+3. **What does the player do?** Answered by [decision record 13](0013-the-world-first-foundations.md): an open world. As first written: The form on record is an episodic action-adventure told in chapters. Building and other kinds of play may not fit inside that. The form may need to be reopened.
 4. **How is Moses shown?** This was open before and still is.
 5. **What happens to the seed slice?** It is a walk to the burning bush with verses on the screen. It can stay as the place where the look of the world is worked out, with its words kept, changed or removed.
-6. **What is the first world?** The mountain at dusk already exists. Egypt, with the river, the cities and the building works, is the larger stage. Which is made beautiful first has not been chosen.
+6. **What is the first world?** Answered by decision record 13: Egypt. As first written: The mountain at dusk already exists. Egypt, with the river, the cities and the building works, is the larger stage. Which is made beautiful first has not been chosen.
 
 ## Other ways it could have been done
 

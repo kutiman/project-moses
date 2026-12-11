@@ -23,7 +23,7 @@ Every later job in the making of the world points back to this picture: the plac
 
 ## Two takes exist
 
-Both were drawn by Nano Banana 3 from a written brief, on 2026-12-11. Take A now opens the Hub's front page as the vision of the world, the level of beauty the coming builds are to reach ([decision record 12](../decisions/0012-the-vision-on-the-front-page.md)). Neither is yet named the key picture.
+Both were drawn by Nano Banana 3 from a written brief, on 2026-12-11. Take A now opens the Hub's front page as the vision of the world, the level of beauty the coming builds are to reach ([decision record 12](../decisions/0012-the-vision-on-the-front-page.md)). Since [decision record 13](../decisions/0013-the-world-first-foundations.md) take A is the key picture.
 
 **A. First light.** The pyramid finished, cased in white stone, its gold tip catching the sun. The river and the city below.
 
@@ -47,6 +47,6 @@ The great pyramids were more than a thousand years old in the age the story is u
 
 ## It is done when
 
-The creative director has chosen one picture as the key picture. Until then every take is kept and shown side by side. More than one person can do this job; each take is its own pull request.
+The choice is made: take A, First light. What is left is a clean file of it. The file here was captured off the screen, at 2,565 by 1,439, because the app did not hand over its full-size file. The job is done when a clean full-size file of take A replaces it. More takes are still welcome, and are kept beside it.
 
 Credit: not set. Credit numbers do not exist yet.

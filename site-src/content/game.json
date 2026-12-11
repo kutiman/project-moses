@@ -2,8 +2,8 @@
   "pillars": [
     {
       "topic": "Form",
-      "text": "An episodic 3D action-adventure, told in chapters. Who the player plays and what the player does are open, and may reopen this.",
-      "mark": "Decided, under question"
+      "text": "An open world: one large Egypt to roam freely, with the story told through quests. Moses is the hero, and some quests switch to another person for a while.",
+      "mark": "Decided"
     },
     {
       "topic": "Source",
@@ -17,8 +17,8 @@
     },
     {
       "topic": "Look",
-      "text": "\"Stylized epic\": awe from scale, light, composition and music, not pore-level realism.",
-      "mark": "Proposed"
+      "text": "Painterly realism: real proportions and light, with surfaces simplified and colour pushed like a painting, as in the key picture. Photoreal stays open for later.",
+      "mark": "Decided for now"
     }
   ],
   "chapters_mark": "Proposed",

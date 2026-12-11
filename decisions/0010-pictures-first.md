@@ -83,9 +83,9 @@ And the goat, as it looks in Meshy. Only this picture is in the project. The mod
 
 ## What it leaves open
 
-1. **Which picture.** A, B, or neither. More takes can be made by anyone ([job 6](../jobs/0006-the-key-picture-moses-before-the-pyramid.md)). Take A opens the Hub's front page as the vision since [decision record 12](0012-the-vision-on-the-front-page.md), which does not name it the key picture.
-2. **Is the pyramid finished or being built?** The great pyramids were old in the age the story is usually set in. The game is free with the story, so either can be true in it. A pyramid going up gives the player something to do there.
-3. **Is Egypt the first world?** [Decision record 9](0009-the-story-serves-the-game.md) asked whether the first world to be made beautiful is the mountain that exists or Egypt. The picture the director asked for is in Egypt, and the jobs assume it. The director has not said it in so many words.
+1. **Which picture.** A, B, or neither. More takes can be made by anyone ([job 6](../jobs/0006-the-key-picture-moses-before-the-pyramid.md)). Answered by [decision record 13](0013-the-world-first-foundations.md): take A, made cleaner.
+2. **Is the pyramid finished or being built?** Answered by decision record 13: finished, to start with.
+3. **Is Egypt the first world?** Answered by decision record 13: yes, the Nile and the pyramid. As first written: [Decision record 9](0009-the-story-serves-the-game.md) asked whether the first world to be made beautiful is the mountain that exists or Egypt. The picture the director asked for is in Egypt, and the jobs assume it. The director has not said it in so many words.
 4. **Whether the tools hold up.** Jobs 9 and 13 are the tests. If a tool fails its test, the order above stands and the tool is changed.
 5. **Where large files live.** Models and textures do not fit well in a repository. [Job 10](../jobs/0010-how-heavy-may-a-model-be.md) prepares that choice.
 6. **Who chooses when the director is not looking.** [Decision record 7](0007-beauty-first-and-people-in-the-loop.md) proposed that people choose between versions and an Art Director keeps the standard. There is no Art Director yet, and no room on the Hub where versions are shown side by side and chosen.

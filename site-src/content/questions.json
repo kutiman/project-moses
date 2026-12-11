@@ -16,34 +16,14 @@
       "subject": "Source and Research / Fidelity rules; Art / Art direction"
     },
     {
-      "q": "Who does the player play: Moses only, Moses among others, or others?",
-      "see": "decisions/0009-the-story-serves-the-game/",
+      "q": "Who does the player play? For now: Moses, with others at times. Whose quests switch away from him, and when, is open.",
+      "see": "decisions/0013-the-world-first-foundations/",
       "subject": "Game Design / Core loop; Writing / Characters"
-    },
-    {
-      "q": "What does the player do? Building is one possibility, and may not fit inside an action-adventure told in chapters.",
-      "see": "decisions/0009-the-story-serves-the-game/",
-      "subject": "Game Design / Core loop; Game Design / Mechanics"
     },
     {
       "q": "Do the rules of reverence stand, and what are they, now that the game is free with the story?",
       "see": "decisions/0009-the-story-serves-the-game/",
       "subject": "Source and Research / Fidelity rules; Production / Direction"
-    },
-    {
-      "q": "What is the first world to be made beautiful: the mountain that exists, or Egypt? The picture the director asked for is in Egypt, and the first jobs assume it.",
-      "see": "decisions/0010-pictures-first/",
-      "subject": "World and Level Design / World map and locations; Art / Art direction"
-    },
-    {
-      "q": "Which picture is the key picture of the first place: first light, the building, or another?",
-      "see": "jobs/0006-the-key-picture-moses-before-the-pyramid/",
-      "subject": "Art / Concept art; Art / Art direction"
-    },
-    {
-      "q": "Is the pyramid finished, or still being built?",
-      "see": "decisions/0010-pictures-first/",
-      "subject": "World and Level Design / World map and locations; Game Design / Mechanics"
     },
     {
       "q": "Who is on the council?",
@@ -92,6 +72,11 @@
       "q": "How does the full picture reach people? The browser shows a plainer one than the game.",
       "see": "decisions/0007-beauty-first-and-people-in-the-loop/",
       "subject": "Infrastructure / Releases and builds for each platform; Code / Rendering and performance"
+    },
+    {
+      "q": "What becomes of the ten chapters, now that the game is an open world?",
+      "see": "decisions/0013-the-world-first-foundations/",
+      "subject": "Writing / Story structure; Game Design / Core loop"
     }
   ]
 }
