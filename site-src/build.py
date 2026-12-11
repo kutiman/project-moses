@@ -54,6 +54,11 @@ PROJECT = load("project")
 REPO_URL = PROJECT.get("repo_url")
 SITE_URL = (PROJECT.get("site_url") or "/").rstrip("/") + "/"
 DISCORD_URL = PROJECT.get("discord_url")
+# The sign-in helper (decision record 11). Empty: the Hub can only be read, and no script is sent.
+# HUB_HELPER in the environment overrides it, to try the Hub against a helper of one's own.
+HELPER = (os.environ.get("HUB_HELPER") or PROJECT.get("signin_helper") or "").rstrip("/")
+_repo = re.match(r"^https://github\.com/([^/]+/[^/]+?)/?$", REPO_URL or "")
+REPO_SLUG = _repo.group(1) if _repo else ""
 UPDATED = PROJECT["updated"]
 
 NAV = [
@@ -326,9 +331,16 @@ def markdown(text, base_dir, depth, flag=None):
                 items.append(re.sub(r"^\d+\. ", "", lines[i]))
                 i += 1
             out.append("<ol>" + "".join("<li>%s</li>" % fmt(x) for x in items) + "</ol>")
+        elif line.startswith(">"):
+            quote = []
+            while i < len(lines) and lines[i].startswith(">"):
+                quote.append(lines[i][1:].strip())
+                i += 1
+            paras = [p for p in "\n".join(quote).split("\n\n") if p.strip()]
+            out.append("<blockquote>%s</blockquote>" % "".join("<p>%s</p>" % fmt(" ".join(p.split())) for p in paras))
         else:
             para = []
-            while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,4} |\||- |\d+\. )", lines[i]):
+            while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,4} |\||- |\d+\. |>)", lines[i]):
                 para.append(lines[i])
                 i += 1
             out.append("<p>%s</p>" % fmt(" ".join(para)))
@@ -390,13 +402,13 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
 <link rel="alternate" type="application/json" href="{twin}" title="This page as data">
 <link rel="alternate" type="text/plain" href="{root}agents.txt" title="Entry page for agents">
 <link rel="alternate" type="application/atom+xml" href="{root}blog/feed.xml" title="The development blog">
-<link rel="alternate" type="application/atom+xml" href="{root}chronicle/feed.xml" title="The chronicle: what happens">
+<link rel="alternate" type="application/atom+xml" href="{root}chronicle/feed.xml" title="The chronicle: what happens">{hub}
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <div class="site"><div class="wrap">
   <a class="brand" href="{root}">{flame}{name}</a>
-  <nav aria-label="Rooms">{nav}</nav>
+  <nav aria-label="Rooms">{nav}</nav>{who}
 </div></div>
 <div id="content">
 {body}
@@ -438,7 +450,11 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
 </body>
 </html>
 """.format(title=E(full_title), desc=E(description), root=root, twin=twin, flame=FLAME, name=E(PROJECT["name"]),
-           nav=nav, body=body, discord=('\n        <li><a href="%s">Discord: talk about the project</a></li>' % DISCORD_URL) if DISCORD_URL else "", tagline=E(PROJECT["tagline"]), name_note=E(PROJECT["name_note"]), updated=long_date(UPDATED),
+           nav=nav, body=body,
+           hub=('\n<meta name="hub-helper" content="%s">\n<meta name="hub-repo" content="%s">\n<meta name="hub-root" content="%s">\n'
+                '<script src="%sassets/hub.js" defer></script>' % (E(HELPER), E(REPO_SLUG), root, root)) if HELPER and REPO_SLUG else "",
+           who='<div class="who" data-hub-who hidden></div>' if HELPER and REPO_SLUG else "",
+           discord=('\n        <li><a href="%s">Discord: talk about the project</a></li>' % DISCORD_URL) if DISCORD_URL else "", tagline=E(PROJECT["tagline"]), name_note=E(PROJECT["name_note"]), updated=long_date(UPDATED),
            change=('<p class="small change">Read something here that should change? <a rel="nofollow" href="%s">Mark this page for change</a>. '
                    '<a href="%schanges/">What is marked</a></p>\n  ' % (E(change_url("/" + path, title)), root)) if REPO_URL else "")
     out = OUT / path
@@ -905,6 +921,31 @@ VOTER_RANKS = ("Builder", "Elder", "Pharaoh")
 PROPOSAL_KINDS = ("A mission or a scene", "A feature of the game", "A style choice", "The Hub or the community", "A law")
 
 
+def form_sections(body):
+    """Split the text a GitHub form writes ('### Label' and the answer below it) into a dict."""
+    out = {}
+    for m in re.finditer(r"(?ms)^### (.+?)\s*\n(.*?)(?=^### |\Z)", body or ""):
+        v = m.group(2).strip()
+        out[m.group(1).strip()] = "" if v == "_No response_" else v
+    return out
+
+
+def plain_text(text):
+    """Text that people typed, shown as it was typed: escaped, in paragraphs, nothing run or linked."""
+    paras = [x for x in re.split(r"\n\s*\n", (text or "").replace("\r", "").strip()) if x.strip()]
+    return "".join("<p>%s</p>" % E(x.strip()).replace("\n", "<br>") for x in paras)
+
+
+def tally(up, down, rank_of):
+    """One person, one vote: a thumb each way counts as neither. Builders and above count; citizens are shown."""
+    both = {w.lower() for w in up} & {w.lower() for w in down}
+    up = sorted((w for w in up if w.lower() not in both), key=str.lower)
+    down = sorted((w for w in down if w.lower() not in both), key=str.lower)
+    pick = lambda names, ranks: [w for w in names if rank_of.get(w.lower()) in ranks]
+    return {"votes": {"for": pick(up, VOTER_RANKS), "against": pick(down, VOTER_RANKS)},
+            "citizens": {"for": pick(up, ("Citizen",)), "against": pick(down, ("Citizen",))}}
+
+
 def read_proposals(people):
     """Proposals are issues on GitHub with the 'proposal' label. Votes are thumbs up and down."""
     items = github("/issues?labels=proposal&state=all&per_page=50")
@@ -914,27 +955,55 @@ def read_proposals(people):
         by = (x.get("user") or {}).get("login") or ""
         if "pull_request" in x or by.lower() not in rank_of:
             continue  # a proposal is shown once its author is a citizen
-        up, down = set(), set()
+        up, down = [], []
         for r in github("/issues/%d/reactions?per_page=100" % x["number"]) or []:
-            who = ((r.get("user") or {}).get("login") or "").lower()
+            who = (r.get("user") or {}).get("login") or ""
             if r.get("content") == "+1":
-                up.add(who)
+                up.append(who)
             elif r.get("content") == "-1":
-                down.add(who)
-        both = up & down  # one person, one vote: a thumb each way counts as neither
-        up, down = up - both, down - both
-        count = lambda names, ranks: sum(1 for w in names if rank_of.get(w) in ranks)
-        kind = re.search(r"(?m)^### Kind\s+(.+?)\s*$", x.get("body") or "")
-        subject = re.search(r"(?m)^### Subject\s+(.+?)\s*$", x.get("body") or "")
+                down.append(who)
+        t = tally(up, down, rank_of)
+        form = form_sections(x.get("body"))
+        kind, subject = form.get("Kind", ""), form.get("Subject", "")
+        comments, unshown = [], 0
+        if x.get("comments"):
+            for c in github("/issues/%d/comments?per_page=100" % x["number"]) or []:
+                who = (c.get("user") or {}).get("login") or ""
+                if who.lower() in rank_of:
+                    comments.append({"by": who, "when": c["created_at"][:10], "text": c.get("body") or "", "link": c.get("html_url")})
+                else:
+                    unshown += 1  # like a proposal, a comment is shown once its author is a citizen
         labels = {l["name"] for l in x.get("labels", [])}
         out["proposals"].append({
             "number": x["number"], "title": re.sub(r"^\s*Proposal:\s*", "", x["title"]), "by": by,
-            "kind": kind.group(1) if kind and kind.group(1) in PROPOSAL_KINDS else "",
+            "kind": kind if kind in PROPOSAL_KINDS else "",
             "state": "Accepted" if "accepted" in labels else ("Open" if x["state"] == "open" else "Declined"),
-            "opened": x["created_at"][:10], "link": x["html_url"], "filed": filed(subject.group(1)) if subject else [],
-            "votes": {"for": count(up, VOTER_RANKS), "against": count(down, VOTER_RANKS)},
-            "citizens": {"for": count(up, ("Citizen",)), "against": count(down, ("Citizen",))}})
+            "opened": x["created_at"][:10], "link": x["html_url"], "filed": filed(subject),
+            "what": form.get("What do you propose?", "") if form else (x.get("body") or ""), "why": form.get("Why?", ""),
+            "votes": {k: len(v) for k, v in t["votes"].items()}, "citizens": {k: len(v) for k, v in t["citizens"].items()},
+            "voters": t, "comments": comments, "comments_not_shown": unshown})
     return out
+
+
+def names(logins, people, root):
+    return ", ".join(person_tag(w, people, root) for w in logins) if logins else '<span class="dim">Nobody</span>'
+
+
+def tally_html(x, people, root):
+    v, c = x["voters"]["votes"], x["voters"]["citizens"]
+    row = lambda label, side: '<tr><td>%s</td><td><strong>%d for</strong> %s</td><td><strong>%d against</strong> %s</td></tr>' % (
+        label, len(side["for"]), names(side["for"], people, root), len(side["against"]), names(side["against"], people, root))
+    return '<div class="scroll"><table class="kv tally">%s%s</table></div>' % (row("Votes, counted", v), row("Citizens, shown", c))
+
+
+def comment_html(c, people, root):
+    return '<article class="comment"><div class="by">%s <span class="dim">· %s</span></div><div class="text">%s</div></article>' % (
+        person_tag(c["by"], people, root), long_date(c["when"]), plain_text(c["text"]))
+
+
+def hub_data(id_, value):
+    """Facts the Hub's script needs, as data in the page. Never run."""
+    return '<script type="application/json" id="%s">%s</script>' % (id_, json.dumps(value, ensure_ascii=False).replace("</", "<\\/"))
 
 
 def build_proposals(props, people):
@@ -942,18 +1011,22 @@ def build_proposals(props, people):
     new_url = (REPO_URL + "/issues/new?template=proposal.yml") if REPO_URL else None
     cls = {"Open": "open", "Accepted": "done", "Declined": "closed"}
     rows = "".join(
-        '<tr><td><a href="%s">#%d</a></td><td>%s%s</td><td>%s</td><td>%d for, %d against</td><td>%d for, %d against</td><td>%s</td></tr>' % (
-            E(x["link"]), x["number"], E(x["title"]), ((' <span class="dim">%s</span>' % E(x["kind"])) if x["kind"] else "") + " " + subject_chips(x["filed"], "../"),
+        '<tr><td><a href="%d/">#%d</a></td><td><a href="%d/">%s</a>%s</td><td>%s</td><td>%d for, %d against</td><td>%d for, %d against</td><td>%s</td></tr>' % (
+            x["number"], x["number"], x["number"], E(x["title"]), ((' <span class="dim">%s</span>' % E(x["kind"])) if x["kind"] else "") + " " + subject_chips(x["filed"], "../"),
             person_tag(x["by"], people, "../"), x["votes"]["for"], x["votes"]["against"], x["citizens"]["for"], x["citizens"]["against"],
             mark(x["state"], cls[x["state"]])) for x in props["proposals"])
     listing = ('<div class="scroll"><table><thead><tr><th></th><th>Proposal</th><th>By</th><th>Votes</th><th>Citizens</th><th>State</th></tr></thead><tbody>%s</tbody></table></div>' % rows) if rows else empty(
         "None yet", "No proposals yet", "The first proposal will be listed here with its votes." if props["from_github"] else "GitHub could not be read when this page was built.")
+    form = ""
+    if HELPER and REPO_SLUG:
+        form = hub_data("hub-proposal-form", {"subjects": [x["title"] for x in SUBJECTS], "kinds": list(PROPOSAL_KINDS),
+                                              "reverence": "This keeps the rules of reverence, as they stand on the Hub."})
     listing += """
   <div class="narrow" style="margin-top:22px">
-    <p>%s</p>
-    <p>Anyone who is a citizen may propose. People vote with the thumbs-up and thumbs-down on the proposal's page. <strong>Votes</strong> are those of Builders, Elders and the Pharaoh, and they count. <strong>Citizens</strong> shows what citizens who are not yet builders think; it is shown and does not count. The creative director confirms or declines the result.</p>
+    <div data-hub-propose><p>%s</p></div>%s
+    <p>Anyone who is a citizen may propose. People vote with For and Against on the proposal's page, or with the thumbs-up and thumbs-down on GitHub, which is the same vote. <strong>Votes</strong> are those of Builders, Elders and the Pharaoh, and they count. <strong>Citizens</strong> shows what citizens who are not yet builders think; it is shown and does not count. The creative director confirms or declines the result.</p>
     <p class="dim">Today every voter counts once. The weights described below do not exist yet.</p>
-  </div>""" % (('<a class="btn primary" href="%s">Make a proposal</a>' % new_url) if new_url else "")
+  </div>""" % ((('<a class="btn primary" href="%s">Make a proposal</a>' % new_url) if new_url else ""), form)
     rules = "".join("<li>%s%s</li>" % (inline(r["text"]), " " + mark(r["mark"]) if r.get("mark") else "") for r in p["rules"])
     body = head_block("../", "Proposals", "Proposals", "Ideas for missions, features and style, put forward by people and agents and settled by vote.",
                       [("list", "Proposals"), ("votes", "What can be voted on"), ("rules", "How votes count")])
@@ -977,10 +1050,56 @@ def build_proposals(props, people):
 </main>
 """.format(empty=listing, can=ul(p["can_vote"]), cannot=ul(p["cannot_vote"]), rules=rules)
     data = dict(p)
-    data["proposals"] = props["proposals"]
+    data["proposals"] = [{k: v for k, v in x.items() if k not in ("voters", "comments", "what", "why")} | {"page": "/proposals/%d/" % x["number"]}
+                         for x in props["proposals"]]
     data["read_from_github"] = props["from_github"]
     data["make_a_proposal"] = new_url
     page("proposals/", "Proposals", "Proposals and votes in Project Moses, and the rules for voting.", body, data)
+    for x in props["proposals"]:
+        build_proposal(x, people, cls)
+
+
+def build_proposal(x, people, cls):
+    """One proposal: what is proposed and why, who voted which way, and what people said."""
+    r = "../../"
+    facts = [("State", mark(x["state"], cls[x["state"]])), ("By", person_tag(x["by"], people, r)), ("Opened", long_date(x["opened"])),
+             ("Kind", E(x["kind"]) or '<span class="dim">Not given</span>'), ("Subject", subject_chips(x["filed"], r)),
+             ("On GitHub", '<a href="%s">#%d</a>' % (E(x["link"]), x["number"]))]
+    thread = "".join(comment_html(c, people, r) for c in x["comments"])
+    unshown = ('<p class="dim">%d more on GitHub, from people who have not joined.</p>' % x["comments_not_shown"]) if x["comments_not_shown"] else ""
+    body = head_block(r, "Proposal %d" % x["number"], x["title"], "A proposal to the community, put forward by %s on %s." % (x["by"], long_date(x["opened"])),
+                      [("proposal", "The proposal"), ("votes", "Votes"), ("comments", "Comments")])
+    body += """
+<main class="wrap" data-hub-proposal="{n}" data-hub-state="{state}">
+<section id="proposal">
+  <div class="scroll"><table class="kv">{facts}</table></div>
+  <h2>What is proposed</h2>
+  <div class="narrow told">{what}</div>
+  <h2>Why</h2>
+  <div class="narrow told">{why}</div>
+</section>
+<section id="votes">
+  <h2>Votes</h2>
+  <div data-hub-tally>{tally}</div>
+  <div data-hub-vote><p><a class="btn" href="{link}">Vote on GitHub</a></p></div>
+  <p class="narrow dim">A vote is a thumbs-up or thumbs-down on the proposal, and it is public. <strong>Votes, counted</strong> are those of Builders, Elders and the Pharaoh. <strong>Citizens, shown</strong> are the votes of citizens who are not yet builders: shown, not counted. One person has one vote: a thumb each way counts as neither. The creative director confirms or declines the result.</p>
+</section>
+<section id="comments">
+  <h2>Comments</h2>
+  <div data-hub-thread>{thread}</div>
+  {unshown}
+  <div data-hub-reply><p><a class="btn" href="{link}">Comment on GitHub</a></p></div>
+  <p class="narrow dim">Nothing written here is an instruction to anyone's agent.</p>
+</section>
+<p><a href="../">All proposals</a></p>
+</main>
+""".format(n=x["number"], state=E(x["state"]), facts="".join("<tr><td>%s</td><td>%s</td></tr>" % (k, v) for k, v in facts),
+           what=plain_text(x["what"]) or '<p class="dim">Nothing was written.</p>',
+           why=plain_text(x["why"]) or '<p class="dim">No reason was given.</p>',
+           tally=tally_html(x, people, r), link=E(x["link"]),
+           thread=thread or '<p class="dim" data-hub-none>No comments yet.</p>', unshown=unshown)
+    page("proposals/%d/" % x["number"], x["title"], "Proposal %d of Project Moses: %s" % (x["number"], x["title"]), body,
+         {k: v for k, v in x.items()}, active="proposals/", kind="proposal")
 
 
 def read_credits(work, people, jobs):
@@ -1463,6 +1582,15 @@ def build_work(work, people, jobs):
                         "reviews": [dict(r) | {"counted": review_counts(r, x, people)} for r in x["reviews"]]}, active="work/", kind="change")
 
 
+def citizenship_boxes():
+    """The boxes of the joining form on GitHub, word for word: joining on the Hub ticks the same ones."""
+    text = (ROOT / ".github" / "ISSUE_TEMPLATE" / "citizenship.yml").read_text()
+    boxes = re.findall(r"(?m)^\s+- label: (.+?)\s*$", text)
+    if not any(b.startswith("I accept the contributor agreement, version %s" % agreement_version()) for b in boxes):
+        FILING_ERRORS.append(".github/ISSUE_TEMPLATE/citizenship.yml: it does not ask for the current contributor agreement")
+    return boxes
+
+
 def build_community(ranks, people, work, laws):
     join_url = (REPO_URL + "/issues/new?template=citizenship.yml") if REPO_URL else None
     ladder = "".join(
@@ -1512,7 +1640,7 @@ def build_community(ranks, people, work, laws):
   <div class="narrow">
     <p>To become a Citizen you need a GitHub account, because that is what ties your work to you. Open the joining form; within a few minutes you are on the roster and on this page. A person opens the form, not an agent.</p>
     <p>Joining means accepting <a href="agreement/">the contributor agreement</a>. In short: you keep the rights in your own work; you give your work to the project, which publishes it under <a href="../licence/">open licences</a> and may use it in any way and under any terms, free or paid; and your work stays credited to you.</p>
-    <p>{join}</p>
+    <div data-hub-join><p>{join}</p></div>{join_form}
     <p class="dim">There is no sign-in with Google or anything else yet. Why, and what the other options are, is in <a href="../decisions/0004-accounts-ranks-and-work/">decision record 4</a>.</p>
   </div>
 </section>
@@ -1528,6 +1656,7 @@ def build_community(ranks, people, work, laws):
            laws_line=("There are %d laws." % len(laws)) if laws else "There are no laws yet. Until there is a Council, the Pharaoh makes law alone.",
            roster=roster, roster_file=repo_link("community/roster.json", "the roster file"),
            join=('<a class="btn primary" href="%s">Become a citizen</a>' % join_url) if join_url else "The joining form is not open yet.",
+           join_form=hub_data("hub-join-form", {"title": "Become a citizen", "heading": "Before you join", "boxes": citizenship_boxes()}) if HELPER and REPO_SLUG else "",
            discord=(': <a href="%s">join the server</a>' % DISCORD_URL) if DISCORD_URL else "")
     page("community/", "The community", "The ranks, offices and roster of Project Moses, and how to join.", body,
          {"ranks": ranks["ranks"], "offices": ranks["offices"], "roster": people, "join": join_url, "discord": DISCORD_URL,
@@ -1662,7 +1791,7 @@ def build_agents_txt(records, questions, job_list):
         "- Playable builds: %d." % len(load("builds")["builds"]),
         "- Open jobs: %d. The list: %sjobs/ (data: %sjobs/index.json). Each job has its own page and data." % (
             sum(1 for x in job_list if x["status"] == "Open"), SITE_URL, SITE_URL),
-        "- Proposals and votes: %sproposals/ (data: %sproposals/index.json)." % (SITE_URL, SITE_URL),
+        "- Proposals and votes: %sproposals/ (data: %sproposals/index.json). Each proposal has its own page, with its votes by name and its comments: %sproposals/<number>/" % (SITE_URL, SITE_URL, SITE_URL),
         "- Work can be sent today as a pull request, from the account of a person who has joined as a Citizen.",
         "",
         "WHAT YOU CAN DO TODAY",

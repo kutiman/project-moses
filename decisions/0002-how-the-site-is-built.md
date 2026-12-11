@@ -60,3 +60,4 @@ None yet.
 
 - **2026-12-11.** The creative director asked for the rest of the website after the engine room. Claude built it as a static, generated site and opened this record.
 - **2026-12-11.** The creative director approved publishing. The repository was made public and the site was published with GitHub Pages.
+- **2026-12-11.** [Decision record 11](0011-acting-on-the-hub.md) adds the first thing that can be done on the site: signing in, joining, proposing, voting and commenting, through one script and a small sign-in helper. The pages stay static, and each still works without the script.
