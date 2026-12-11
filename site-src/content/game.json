@@ -2,12 +2,17 @@
   "pillars": [
     {
       "topic": "Form",
-      "text": "An episodic 3D action-adventure, told in chapters.",
-      "mark": "Decided"
+      "text": "An episodic 3D action-adventure, told in chapters. Who the player plays and what the player does are open, and may reopen this.",
+      "mark": "Decided, under question"
     },
     {
       "topic": "Source",
-      "text": "Faithful to the Book of Exodus. Invention is allowed only where the text is silent.",
+      "text": "Based on the story of Moses. The story serves the game, and not the other way around: the game is free to add, leave out and invent.",
+      "mark": "Decided"
+    },
+    {
+      "topic": "What comes first",
+      "text": "Beauty is the base. A world that is beautiful to look at comes before any tone, text or script.",
       "mark": "Decided"
     },
     {
@@ -95,9 +100,11 @@
   "reverence_mark": "Proposed",
   "reverence": [
     "God is voice and light, never a figure.",
-    "Fixed points of the Exodus text cannot be changed by any vote.",
-    "Every invented detail is recorded in the canon with a note that it is invention."
+    "Two earlier rules were removed by decision record 9: that fixed points of the Exodus text cannot be changed, and that every invention is recorded as invention.",
+    "**Open:** whether there are rules of reverence, and what they are, now that the game is free with the story."
   ],
   "moses_question": "How is Moses shown? He is a prophet in Judaism, Christianity and Islam, and many Muslims object to depicting prophets. Options include a full third-person hero, a first-person view, or a figure whose face is never shown. The seed chapter shows him from behind with no face, as a working default that does not settle the question.",
-  "chapters_note": "The chapter list is a proposal. One chapter has been started: The Burning Bush, as the seed chapter. This map will show what is done, in progress and not started."
+  "chapters_note": "This list was written as the game's chapters, when the game was to follow the text. Since decision record 9 it is a map of the story the game draws on, and the structure of the game is open. One part has been started: The Burning Bush.",
+  "player_question": "Moses may be the only character the player plays, or one of several. An Egyptian guard is one possibility. What the player does is open too: building, for example with pyramids, is another.",
+  "direction_record": "decisions/0009-the-story-serves-the-game/"
 }

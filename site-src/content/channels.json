@@ -57,7 +57,7 @@
   "channel_rules": {
     "status": "proposed, not confirmed",
     "rules": [
-      "Story, canon, design and art direction are shared by every channel and written without reference to an engine.",
+      "Story, design and art direction are shared by every channel and written without reference to an engine.",
       "Shared assets are kept in open, engine-neutral formats.",
       "A channel opens when someone builds the reference scene in that engine and takes responsibility for the channel.",
       "Each channel has its own jobs, builds and credit. Credit counts the same in every channel.",

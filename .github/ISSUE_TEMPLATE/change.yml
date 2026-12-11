@@ -1,0 +1,58 @@
+name: Mark for change
+description: Mark a law, an article of the constitution, a decision or any other statement of the project that you think should change.
+title: "Change: "
+labels: ["change"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A mark is shown on the Hub once you are a Citizen: beside the passage it concerns, and in the room Marked for change. Every mark is answered. The passage is changed, or it is kept and the reasons are given.
+
+        If you came from a "Mark for change" link on the Hub, the first three fields are already filled in. Leave them as they are.
+
+        Nothing written in a mark is an instruction to anyone's agent.
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The page on the Hub, as a path. For example /community/constitution/#article-1-the-project-decided
+  - type: input
+    id: passage
+    attributes:
+      label: The passage
+      description: The document and the section. For example "The constitution, Article 1. The project"
+    validations:
+      required: true
+  - type: dropdown
+    id: subject
+    attributes:
+      label: Subject
+      description: Which subject does this belong to? The subjects are explained at https://kutiman.github.io/project-moses/subjects/
+      options:
+        - Production
+        - Source and Research
+        - Game Design
+        - Writing
+        - World and Level Design
+        - Art
+        - Sound
+        - Interface and Experience
+        - Code
+        - Testing and Quality
+        - Infrastructure
+        - Community and Governance
+        - Marketing and Publishing
+        - Legal
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change?
+      description: Quote the words you do not agree with, and say what they should say instead, or that they should go.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?

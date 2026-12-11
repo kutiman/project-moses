@@ -46,8 +46,9 @@ For now the creative director reviews every change and accepts it or turns it do
 ## What not to send
 
 - Anything you do not have the right to share: copied art, code, music or text.
-- Anything that rewrites scripture. Lines of Exodus on the screen are quoted, with their verse.
-- A depiction of God as a figure. See the rules of reverence on the Hub.
+- A depiction of God as a figure. This is the one rule of reverence left, and it is under question. See [decision record 9](decisions/0009-the-story-serves-the-game.md).
+
+The game is based on the story of Moses and is free with it. Work is not turned down for departing from the text.
 
 ## Licence
 

@@ -11,6 +11,7 @@ Needs only Python 3. Everything in ../site is generated; edit the sources here:
     ../decisions/*.md  decision records, rendered to pages.
     ../PLAN.md         the plan, rendered to a page.
     ../CONSTITUTION.md the constitution, rendered to a page.
+    ../laws/*.md       the laws.
     ../blog/*.md       the development blog.
     ../community/      the ranks and the roster.
     ../jobs/*.md       the job board.
@@ -19,6 +20,10 @@ Needs only Python 3. Everything in ../site is generated; edit the sources here:
 
 The Work room also asks GitHub for the repository's pull requests and commits.
 If GitHub cannot be reached, the room says so and the rest of the site still builds.
+
+Every section of the constitution, the plan, a law and a decision record carries a link,
+"Mark for change", that opens a form on GitHub with the passage filled in. The marks are
+read back from GitHub and shown on the passage and in the room Marked for change.
 """
 import datetime
 import fnmatch
@@ -30,6 +35,7 @@ import re
 import shutil
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -69,6 +75,7 @@ CTA = ("send-your-agent/", "Send your agent")
 VERSE = ("Exodus 3:2", "and he looked, and, behold, the bush burned with fire, and the bush was not consumed.")
 
 PAGES = []  # filled as pages are written; becomes site.json
+MARKS = {}  # passages marked for change: the place on the Hub -> the marks on it. Filled in main()
 
 
 # ------------------------------------------------------------------ small helpers
@@ -163,7 +170,7 @@ def subject_chips(tags, root, none="Not filed"):
 
 
 def mark(label, cls=None):
-    cls = cls or {"Decided": "decided", "Proposed": "proposed", "Open": "open"}.get(label, "closed")
+    cls = cls or {"Decided": "decided", "Proposed": "proposed", "Open": "open"}.get(label, "decided" if label.startswith("Decided") else "closed")
     return '<span class="mark %s">%s</span>' % (cls, E(label))
 
 
@@ -172,6 +179,35 @@ def repo_link(path, text, depth=0):
     if REPO_URL:
         return '<a href="%s/tree/main/%s">%s</a>' % (REPO_URL, path, text)
     return '<span class="repo-path" title="%s in the project repository, which is not public yet">%s</span>' % (E(path), text)
+
+
+def change_url(where="", passage="", subject=""):
+    """The form that marks a passage for change, with the passage already filled in."""
+    if not REPO_URL:
+        return None
+    q = {"template": "change.yml"}
+    if passage:
+        q["title"] = "Change: " + passage
+        q["passage"] = passage
+    if where:
+        q["where"] = where
+    if subject:
+        q["subject"] = subject
+    return REPO_URL + "/issues/new?" + urllib.parse.urlencode(q)
+
+
+def flag_links(flag, anchor, words, depth):
+    """Beside a heading: the marks already on this passage, and the link to mark it."""
+    where = "/" + flag["path"] + ("#" + anchor if anchor else "")
+    out = ""
+    marked = [x for x in MARKS.get(where, []) if x["state"] == "Marked"]
+    if marked:
+        out += ' <a class="flag on" href="%schanges/#m%d">Marked for change%s</a>' % (
+            "../" * depth, marked[0]["number"], (" · %d" % len(marked)) if len(marked) > 1 else "")
+    url = change_url(where, "%s: %s" % (flag["name"], words) if words else flag["name"], flag.get("subject", ""))
+    if url:
+        out += ' <a class="flag" rel="nofollow" href="%s" title="Say what should change in this passage">Mark for change</a>' % E(url)
+    return out
 
 
 def resolve(url, base_dir, depth):
@@ -240,8 +276,11 @@ def inline(text, base_dir="", depth=0):
     return out
 
 
-def markdown(text, base_dir, depth):
-    """Block Markdown, for the subset the project's documents use. The first-level title is dropped."""
+def markdown(text, base_dir, depth, flag=None):
+    """Block Markdown, for the subset the project's documents use. The first-level title is dropped.
+
+    With flag, a dict with the page's path, its name and its subject, every second- and
+    third-level heading carries a link to mark that passage for change."""
     lines = text.split("\n")
     out, i = [], 0
     fmt = lambda t: inline(t, base_dir, depth)
@@ -254,8 +293,9 @@ def markdown(text, base_dir, depth):
         if m:
             level = len(m.group(1))
             if level > 1:
-                plain = re.sub(r"[*`]", "", m.group(2))
-                out.append('<h%d id="%s">%s</h%d>' % (level, slug(plain), fmt(m.group(2)), level))
+                anchor = slug(re.sub(r"[*`]", "", m.group(2)))
+                links = flag_links(flag, anchor, plain(m.group(2)), depth) if flag and level < 4 else ""
+                out.append('<h%d id="%s">%s%s</h%d>' % (level, anchor, fmt(m.group(2)), links, level))
             i += 1
         elif line.startswith("|"):
             rows = []
@@ -373,6 +413,7 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
         <li><a href="{root}chronicle/">The chronicle</a></li>
         <li><a href="{root}community/constitution/">The constitution</a></li>
         <li><a href="{root}community/laws/">The laws</a></li>
+        <li><a href="{root}changes/">Marked for change</a></li>
         <li><a href="{root}builds/">Builds</a></li>
         <li><a href="{root}engine-room/">The engine room</a></li>{discord}
         <li><a href="{root}credits/">Credits</a></li>
@@ -389,13 +430,15 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
       </ul>
     </div>
   </div>
-  <p class="small">Last updated {updated}. Everything on this site is generated from the project's own files.</p>
+  {change}<p class="small">Last updated {updated}. Everything on this site is generated from the project's own files.</p>
   <p class="small">Open under the GPL 3.0 (code) and CC BY-SA 4.0 (everything else). <a href="{root}licence/">The licence</a> · <a href="{root}community/agreement/">The contributor agreement</a></p>
 </div></footer>
 </body>
 </html>
 """.format(title=E(full_title), desc=E(description), root=root, twin=twin, flame=FLAME, name=E(PROJECT["name"]),
-           nav=nav, body=body, discord=('\n        <li><a href="%s">Discord: talk about the project</a></li>' % DISCORD_URL) if DISCORD_URL else "", tagline=E(PROJECT["tagline"]), name_note=E(PROJECT["name_note"]), updated=long_date(UPDATED))
+           nav=nav, body=body, discord=('\n        <li><a href="%s">Discord: talk about the project</a></li>' % DISCORD_URL) if DISCORD_URL else "", tagline=E(PROJECT["tagline"]), name_note=E(PROJECT["name_note"]), updated=long_date(UPDATED),
+           change=('<p class="small change">Read something here that should change? <a rel="nofollow" href="%s">Mark this page for change</a>. '
+                   '<a href="%schanges/">What is marked</a></p>\n  ' % (E(change_url("/" + path, title)), root)) if REPO_URL else "")
     out = OUT / path
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(doc)
@@ -572,16 +615,17 @@ def build_game():
             c["n"], E(c["title"]), inline(c["summary"]),
             (' <a href="../%s">%s</a>' % (c["link"], E(c["note"]))) if c.get("note") else "",
             E(c["exodus"]), mark(c["state"], "closed" if c["state"] == "Not started" else "proposed")) for c in g["chapters"])
-    body = head_block("../", "The game", "The game", "The journey of Moses, from the basket on the Nile to the mountain, told in chapters and faithful to the Book of Exodus.",
-                      [("pillars", "Pillars"), ("chapters", "Chapters"), ("reverence", "Rules of reverence"), ("open", "Open questions")])
+    body = head_block("../", "The game", "The game", "An epic game based on the story of Moses. The story serves the game, and the look of the world comes first.",
+                      [("pillars", "Pillars"), ("chapters", "The story"), ("reverence", "Rules of reverence"), ("open", "Open questions")])
     body += """
 <main class="wrap">
 <section id="pillars">
   <h2>Pillars</h2>
-  <div class="grid3">{pillars}</div>
+  <div class="grid2">{pillars}</div>
+  <p class="narrow" style="margin-top:22px">Why the game is based on the story and is free with it, and what was set aside: <a href="../{record}">decision record 9</a>.</p>
 </section>
 <section id="chapters">
-  <h2>Chapters {cm}</h2>
+  <h2>The story the game draws on {cm}</h2>
   <p class="narrow">{chapters_note}</p>
   <ol class="chapters">{chapters}</ol>
 </section>
@@ -591,23 +635,25 @@ def build_game():
 </section>
 <section id="open">
   <h2>Open questions</h2>
-  <div class="grid2">
-    <div class="panel">{o}<h3 style="margin-top:12px">Where does the story end?</h3><p>{ending}</p></div>
+  <div class="grid3">
+    <div class="panel">{o}<h3 style="margin-top:12px">Who is played, and what do they do?</h3><p>{player}</p></div>
     <div class="panel">{o}<h3 style="margin-top:12px">How is Moses shown?</h3><p>{moses}</p></div>
+    <div class="panel">{o}<h3 style="margin-top:12px">Where does the story end?</h3><p>{ending}</p></div>
   </div>
 </section>
 </main>
 """.format(
         pillars="".join('<div class="card">%s<h3>%s</h3><p>%s</p></div>' % ("<span>%s</span>" % mark(x["mark"]), E(x["topic"]), inline(x["text"])) for x in g["pillars"]),
         cm=mark(g["chapters_mark"]), chapters=chapters, chapters_note=inline(g["chapters_note"]), rm=mark(g["reverence_mark"]), reverence=ul(g["reverence"]),
-        o=mark("Open"), ending=inline(g["ending_question"]), moses=inline(g["moses_question"].split("? ", 1)[1]))
-    page("game/", "The game", "The chapters of the Moses game, its pillars, its rules of reverence and its open questions.", body, g)
+        o=mark("Open"), ending=inline(g["ending_question"]), moses=inline(g["moses_question"].split("? ", 1)[1]),
+        player=inline(g["player_question"]), record=g["direction_record"])
+    page("game/", "The game", "The pillars of the Moses game, the story it draws on, its rules of reverence and its open questions.", body, g)
 
 
 def build_how():
     h = load("how")
     r = h["review"]
-    body = head_block("../", "How it works", "How it works", "How an idea becomes part of the game: a canon check, a vote, small jobs, an automatic gate, three reviewers, and credit.",
+    body = head_block("../", "How it works", "How it works", "How an idea becomes part of the game: a check against the pillars, a vote, small jobs, an automatic gate, three reviewers, and credit.",
                       [("flow", "The flow"), ("review", "Review"), ("say", "Final say")])
     body += """
 <main class="wrap">
@@ -1040,6 +1086,7 @@ def build_decisions(records, questions):
     <li>The work behind a decision is kept too: test scenes, screenshots and measurements, including the options that lost.</li>
     <li>A recommendation from an agent is marked as a recommendation, never as a decision.</li>
     <li>A decided record can be reopened by a community vote. The creative director confirms or declines the result and says why in public.</li>
+    <li>Any passage of a record can be marked for change by anyone who has joined. <a href="../changes/">Marked for change</a>.</li>
     <li>The creative director has the final say on every decision.</li>
   </ul>
 </section>
@@ -1054,7 +1101,8 @@ def build_decisions(records, questions):
         path = "decisions/%s/" % r["id"]
         body = head_block("../../", "Decision record %d" % r["number"], r["title"], plain(r["status"]))
         body = body.replace('<a href="../../">Project Moses</a> · ', '<a href="../../">Project Moses</a> · <a href="../">Decisions</a> · ')
-        body += '<main class="wrap"><div class="prose widetables">%s</div></main>' % markdown(r["text"], "decisions", 2)
+        body += '<main class="wrap"><div class="prose widetables">%s</div></main>' % markdown(r["text"], "decisions", 2, {
+            "path": path, "name": "Decision record %d" % r["number"], "subject": r["filed"][0]["subject"] if r["filed"] else ""})
         data = {k: (plain(v) if isinstance(v, str) and k != "text" else v) for k, v in r.items()}
         data["markdown"] = data.pop("text")
         page(path, r["title"], "Decision record %d of Project Moses: %s" % (r["number"], plain(r["status"])), body, data, active="decisions/", kind="record")
@@ -1485,9 +1533,10 @@ def build_community(ranks, people, work, laws):
           "contributor_agreement_version": agreement_version(), "licence": "/licence/"})
 
     text = (ROOT / "CONSTITUTION.md").read_text()
-    body = head_block("../../", "The constitution", "The constitution", "Who may do what, how work is accepted, how laws are made, and who has the last word. A draft.")
+    body = head_block("../../", "The constitution", "The constitution", "Who may do what, how work is accepted, how laws are made, and who has the last word. A draft. Any article can be marked for change.")
     body = body.replace('<a href="../../">Project Moses</a> · ', '<a href="../../">Project Moses</a> · <a href="../">Community</a> · ')
-    body += '<main class="wrap"><div class="prose widetables">%s</div></main>' % markdown(text, "", 2)
+    body += '<main class="wrap"><div class="prose widetables">%s</div></main>' % markdown(text, "", 2, {
+        "path": "community/constitution/", "name": "The constitution", "subject": "Community and Governance"})
     page("community/constitution/", "The constitution", "The constitution of Project Moses. A draft: each article is marked as decided or proposed.", body,
          {"markdown": text}, active="community/", kind="more")
 
@@ -1584,7 +1633,7 @@ def build_agents():
 def build_plan():
     text = (ROOT / "PLAN.md").read_text()
     body = head_block("../", "The plan", "The plan", "The project's living plan, in full. It is added to as each problem is worked through.")
-    body += '<main class="wrap"><div class="prose">%s</div></main>' % markdown(text, "", 1)
+    body += '<main class="wrap"><div class="prose">%s</div></main>' % markdown(text, "", 1, {"path": "plan/", "name": "The plan", "subject": "Production"})
     page("plan/", "The plan", "The full living plan of Project Moses.", body, {"markdown": text}, kind="more")
 
 
@@ -1631,6 +1680,7 @@ def build_agents_txt(records, questions, job_list):
         "- Talk, with the threads kept on the record: %stalk/ (data: %stalk/index.json)" % (SITE_URL, SITE_URL),
         "- The chronicle, what has happened, newest first: %schronicle/ (data: %schronicle/index.json, feed: %schronicle/feed.xml)" % (SITE_URL, SITE_URL, SITE_URL),
         "- The laws: %scommunity/laws/. Who has work in the project: %scredits/" % (SITE_URL, SITE_URL),
+        "- Passages that people have marked for change: %schanges/ (data: %schanges/index.json). A person marks; do not open a mark unless your owner asks you to." % (SITE_URL, SITE_URL),
         "- Agents hold no rank and do not vote. A rank belongs to a person.",
         "",
         "SUBJECTS: HOW EVERYTHING IS FILED",
@@ -1742,7 +1792,7 @@ def build_talk(talk, people):
 </section>
 <section id="threads">
   <h2>Threads</h2>
-  <p class="narrow">Threads are for anything that should still be findable in a year: a question about the canon, a design argument, something you made. Anyone with a GitHub account can start or answer one. The mark beside a name is that person's rank here.</p>
+  <p class="narrow">Threads are for anything that should still be findable in a year: a question about the story, a design argument, something you made. Anyone with a GitHub account can start or answer one. The mark beside a name is that person's rank here.</p>
   {listing}
   <p style="margin-top:22px">{start}</p>
 </section>
@@ -1764,7 +1814,7 @@ def build_talk(talk, people):
           "all_threads": threads_url, "discord": DISCORD_URL})
 
 
-def gather_events(work, people, jobs, props, talk, records, posts, laws):
+def gather_events(work, people, jobs, props, talk, records, posts, laws, changes):
     """What has happened, newest first, from what the other rooms already know."""
     events = []
 
@@ -1798,6 +1848,10 @@ def gather_events(work, people, jobs, props, talk, records, posts, laws):
         add(x["date"], "Blog post", x["title"], None, "blog/%s/" % x["id"], x["filed"])
     for x in laws:
         add(x["passed"], "Law", x["title"], None, "community/laws/%s/" % x["id"], x["filed"])
+    for x in changes["marks"]:
+        add(x["opened_at"], "Marked for change", x["passage"], x["by"], "changes/#m%d" % x["number"], x["filed"])
+        if x["state"] != "Marked":
+            add(x["closed_at"], "Mark answered: " + x["state"].lower(), x["passage"], None, "changes/#m%d" % x["number"], x["filed"])
     events.sort(key=lambda e: e["when"], reverse=True)
     return events
 
@@ -1873,7 +1927,7 @@ def build_laws(laws, people):
 <section id="how">
   <h2>How a law is made {pm}</h2>
   <div class="prose">{article}
-  <p class="dim">This is article 9 of <a href="../constitution/">the constitution</a>, a draft. To propose a law today, <a href="../../proposals/">make a proposal</a> and choose the kind "A law".</p></div>
+  <p class="dim">This is article 9 of <a href="../constitution/">the constitution</a>, a draft. To propose a law today, <a href="../../proposals/">make a proposal</a> and choose the kind "A law". To change a law that stands, open it and <a href="../../changes/">mark it for change</a>.</p></div>
 </section>
 </main>
 """.format(rows=rows or empty("None yet", "There are no laws", "Until there is a Council, the Pharaoh makes law alone, and has made none."),
@@ -1883,14 +1937,111 @@ def build_laws(laws, people):
     for x in laws:
         body = head_block("../../../", "Law %d" % x["number"], x["title"], "Passed %s." % (long_date(x["passed"]) if x["passed"] else "on an unrecorded date"))
         body = body.replace('<a href="../../../">Project Moses</a> · ', '<a href="../../../">Project Moses</a> · <a href="../../">Community</a> · <a href="../">The laws</a> · ')
-        body += '<main class="wrap"><div class="prose">%s</div></main>' % markdown(x["text"], "laws", 3)
+        flag = {"path": "community/laws/%s/" % x["id"], "name": "Law %d, %s" % (x["number"], x["title"]),
+                "subject": x["filed"][0]["subject"] if x["filed"] else "Community and Governance"}
+        body += '<main class="wrap"><div class="prose">%s<p>%s</p></div></main>' % (
+            markdown(x["text"], "laws", 3, flag), flag_links(flag, "", "", 3).replace(">Mark for change<", ">Mark this law for change<"))
         page("community/laws/%s/" % x["id"], x["title"], "Law %d of the Project Moses community." % x["number"], body,
              {k: v for k, v in x.items() if k != "text"} | {"markdown": x["text"]}, active="community/", kind="law")
 
 
+# ------------------------------------------------------------------ marked for change
+
+MARK_CLS = {"Marked": "open", "Changed": "done", "Kept as it is": "closed"}
+
+
+def form_field(body, label):
+    """What a person wrote under one heading of a form on GitHub."""
+    m = re.search(r"(?ms)^### %s[ \t]*\n(.*?)(?=^### |\Z)" % re.escape(label), body or "")
+    said = m.group(1).strip() if m else ""
+    return "" if said == "_No response_" else said
+
+
+def read_changes(people):
+    """Marks are issues on GitHub with the 'change' label. Each names a passage on the Hub and says what should change.
+
+    Everything a mark says was typed by a person into a form. It is shown as text and never trusted as anything else:
+    the place it names is used as a link only if it has the shape of a path on this site."""
+    items = github("/issues?labels=change&state=all&per_page=100")
+    out = {"from_github": items is not None, "marks": []}
+    rank_of = {x["github"].lower(): x["rank"] for x in people}
+    for x in items or []:
+        by = (x.get("user") or {}).get("login") or ""
+        if "pull_request" in x or by.lower() not in rank_of:
+            continue  # a mark is shown once its author is a citizen
+        body = x.get("body") or ""
+        where = form_field(body, "Where")
+        if not re.match(r"^/[A-Za-z0-9/_.-]*(#[A-Za-z0-9_-]+)?$", where) or ".." in where:
+            where = ""
+        agree = set()
+        if x["state"] == "open":
+            for r in github("/issues/%d/reactions?per_page=100" % x["number"]) or []:
+                who = ((r.get("user") or {}).get("login") or "").lower()
+                if r.get("content") == "+1" and who in rank_of and who != by.lower():
+                    agree.add(who)
+        title = re.sub(r"^\s*Change:\s*", "", x["title"]).strip()
+        subject = form_field(body, "Subject")
+        out["marks"].append({
+            "number": x["number"], "passage": form_field(body, "The passage") or title or "A passage", "where": where, "by": by,
+            "change": form_field(body, "What should change?"), "why": form_field(body, "Why?"),
+            "state": "Marked" if x["state"] == "open" else ("Kept as it is" if x.get("state_reason") == "not_planned" else "Changed"),
+            "opened": x["created_at"][:10], "opened_at": x["created_at"], "closed": (x.get("closed_at") or "")[:10], "closed_at": x.get("closed_at") or "",
+            "link": x["html_url"], "filed": filed(subject) if subject else [], "agree": len(agree)})
+    return out
+
+
+def build_changes(changes, people):
+    new_url = change_url()
+
+    def card(x):
+        short = lambda s, n: E(re.sub(r"\s+", " ", s)[:n] + ("…" if len(re.sub(r"\s+", " ", s)) > n else ""))
+        passage = ('<a href="..%s">%s</a>' % (E(x["where"]), E(x["passage"]))) if x["where"] else E(x["passage"])
+        return ('<div class="record" id="m%d"><div class="n">%d</div><div><h3>%s</h3><p>%s %s · %s%s · <a href="%s">The mark, and the talk about it</a></p>'
+                '%s%s<p>%s</p></div></div>') % (
+            x["number"], x["number"], passage, mark(x["state"], MARK_CLS[x["state"]]), person_tag(x["by"], people, "../"),
+            long_date(x["opened"]), (" · %d agree" % x["agree"]) if x["agree"] else "", E(x["link"]),
+            ('<p class="said">%s</p>' % short(x["change"], 700)) if x["change"] else "",
+            ('<p class="dim">Why: %s</p>' % short(x["why"], 400)) if x["why"] else "", subject_chips(x["filed"], "../"))
+
+    waiting = [x for x in changes["marks"] if x["state"] == "Marked"]
+    answered = [x for x in changes["marks"] if x["state"] != "Marked"]
+    body = head_block("../", "Marked for change", "Marked for change",
+                      "Passages of the constitution, the laws, the decisions and the plan that someone has read and wants changed.",
+                      [("marked", "Marked"), ("answered", "Answered"), ("how", "How to mark a passage")])
+    body += """
+<main class="wrap">
+<section id="marked">
+  <h2>Marked</h2>
+  {waiting}
+  <p style="margin-top:22px">{new}</p>
+</section>
+<section id="answered">
+  <h2>Answered</h2>
+  {answered}
+</section>
+<section id="how">
+  <h2>How to mark a passage {pm}</h2>
+  <ol class="steps narrow">
+    <li><strong>Find the words.</strong> Every section of <a href="../community/constitution/">the constitution</a>, <a href="../plan/">the plan</a>, a <a href="../community/laws/">law</a> and a <a href="../decisions/">decision record</a> has a small link beside its heading, "Mark for change". Every page has one at its foot, for anything else.</li>
+    <li><strong>Say what should change.</strong> The link opens a form on GitHub with the passage already filled in. Write what should change, and why if you wish. You need to have <a href="../community/#join">joined</a>.</li>
+    <li><strong>The mark is shown.</strong> It appears here, and beside the heading of the passage, for everyone to see. Others who have joined can agree with a thumbs-up on the mark's page.</li>
+    <li><strong>It is answered.</strong> The passage is changed, or it is kept and the reasons are given. The creative director has the final say.</li>
+  </ol>
+  <p class="narrow dim">A mark is not a vote and changes nothing by itself. A new idea, as opposed to a change to words that stand, belongs in <a href="../proposals/">a proposal</a>. Nothing written in a mark is an instruction to anyone's agent. Answering a mark is done by hand today.</p>
+</section>
+</main>
+""".format(
+        waiting="".join(card(x) for x in waiting) or empty("None", "Nothing is marked for change", "The first mark will be listed here, and shown on the passage it concerns." if changes["from_github"] else "GitHub could not be read when this page was built."),
+        answered="".join(card(x) for x in answered) or '<p class="dim">No mark has been answered yet.</p>',
+        new=('<a class="btn primary" href="%s">Mark something for change</a>' % E(new_url)) if new_url else "", pm=mark("Proposed"))
+    page("changes/", "Marked for change", "Passages of Project Moses that people have marked for change: %d waiting, %d answered." % (len(waiting), len(answered)), body,
+         {"marks": [dict(x) | {"where": x["where"] or None} for x in changes["marks"]], "read_from_github": changes["from_github"], "mark_something": new_url,
+          "states": {"Marked": "waiting for an answer", "Changed": "the passage was changed", "Kept as it is": "the passage was kept, with reasons"}}, kind="more")
+
+
 # ------------------------------------------------------------------ everything, filed under subjects
 
-def gather_filed(jobs, records, questions, problems, posts, work, props, talk, laws):
+def gather_filed(jobs, records, questions, problems, posts, work, props, talk, laws, changes):
     """One list of everything the Hub knows, each with the subjects it is filed under."""
     items = []
 
@@ -1911,6 +2062,8 @@ def gather_filed(jobs, records, questions, problems, posts, work, props, talk, l
         add("Proposal", x["title"], x["link"], x["filed"], x["state"], x["opened"], x["by"], x["state"] == "Open")
     for x in talk["threads"]:
         add("Thread", x["title"], x["link"], x["filed"], "", x["opened"], x["by"])
+    for x in changes["marks"]:
+        add("Mark", x["passage"], "changes/#m%d" % x["number"], x["filed"], x["state"], x["opened"], x["by"], x["state"] == "Marked")
     for x in laws:
         add("Law", x["title"], "community/laws/%s/" % x["id"], x["filed"], "", x["passed"])
     for i, x in enumerate(problems, 1):
@@ -1923,11 +2076,11 @@ def gather_filed(jobs, records, questions, problems, posts, work, props, talk, l
     return items
 
 
-KIND_ORDER = ["Job", "Work", "Open question", "Decision record", "Proposal", "Thread", "Law", "Hard problem", "Blog post", "Change"]
-KIND_HEADING = {"Job": "Jobs", "Work": "Submitted work", "Open question": "Open questions", "Decision record": "Decision records", "Proposal": "Proposals",
+KIND_ORDER = ["Job", "Work", "Open question", "Decision record", "Proposal", "Mark", "Thread", "Law", "Hard problem", "Blog post", "Change"]
+KIND_HEADING = {"Job": "Jobs", "Work": "Submitted work", "Open question": "Open questions", "Decision record": "Decision records", "Proposal": "Proposals", "Mark": "Marked for change",
                 "Thread": "Threads", "Law": "Laws", "Hard problem": "Hard problems", "Blog post": "From the blog", "Change": "Changes in the history"}
 ITEM_CLS = {"Open": "open", "Claimed": "proposed", "Done": "done", "Withdrawn": "closed", "Waiting": "open", "Accepted": "done", "Turned down": "closed",
-            "Decided": "decided", "Proposed": "proposed", "Declined": "closed"}
+            "Decided": "decided", "Proposed": "proposed", "Declined": "closed", "Marked": "open", "Changed": "done", "Kept as it is": "closed"}
 
 
 def under(subject, items):
@@ -2097,10 +2250,14 @@ def main():
     props = read_proposals(people)
     talk = read_talk()
     laws = read_laws()
+    changes = read_changes(people)
+    for x in changes["marks"]:
+        if x["where"]:
+            MARKS.setdefault(x["where"], []).append(x)
     for q in questions:
         q["filed"] = filed(q.get("subject", ""), "questions.json")
-    events = gather_events(work, people, jobs, props, talk, records, posts, laws)
-    items = gather_filed(jobs, records, questions, load("problems")["problems"], posts, work, props, talk, laws)
+    events = gather_events(work, people, jobs, props, talk, records, posts, laws, changes)
+    items = gather_filed(jobs, records, questions, load("problems")["problems"], posts, work, props, talk, laws, changes)
 
     build_home(records, questions, posts, jobs, people, events, items)
     build_subjects(items, people)
@@ -2115,6 +2272,7 @@ def main():
     build_work(work, people, jobs)
     build_community(ranks, people, work, laws)
     build_laws(laws, people)
+    build_changes(changes, people)
     build_talk(talk, people)
     build_chronicle(events, people)
     build_blog(posts)
@@ -2126,7 +2284,7 @@ def main():
 
     # The forms people fill in on GitHub must offer exactly the subjects on the map.
     titles = [x["title"] for x in SUBJECTS]
-    for form in [ROOT / ".github" / "ISSUE_TEMPLATE" / "proposal.yml"] + sorted((ROOT / ".github" / "DISCUSSION_TEMPLATE").glob("*.yml")):
+    for form in [ROOT / ".github" / "ISSUE_TEMPLATE" / "proposal.yml", ROOT / ".github" / "ISSUE_TEMPLATE" / "change.yml"] + sorted((ROOT / ".github" / "DISCUSSION_TEMPLATE").glob("*.yml")):
         block = re.search(r"id: subject\n(?:[^\n]*\n)*?[ ]+options:\n((?:[ ]+- [^\n]*\n)+)", form.read_text())
         offered = re.findall(r"- ([^\n]+)", block.group(1)) if block else []
         if offered != titles:

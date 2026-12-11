@@ -20,6 +20,8 @@ A first playable slice of Chapter 4, The Burning Bush, in the `game` folder. It 
 
 ## The choices in use
 
+Since [decision record 9](0009-the-story-serves-the-game.md) the game is not bound to the text. The two defaults about words below, scripture only and invention only where the text is silent, are no longer rules. The slice still does both, because it has not been rebuilt.
+
 | Question | Working default | Why | Mark |
 |---|---|---|---|
 | Which chapter is the seed | Chapter 4, The Burning Bush | Its world already existed as the engine look test. It needs one place and one figure, with no crowds and no faces. It is the moment the story turns | Proposed |
@@ -59,3 +61,4 @@ Keep Chapter 4 as the seed, and keep each default until the question behind it i
 ## History
 
 - 2026-12-11: The creative director asked for the seed chapter to be started in Godot. The first slice was built the same day, and this record was opened.
+- 2026-12-11: decision record 9 replaced "faithful to the Book of Exodus". The defaults about words on screen stopped being rules.

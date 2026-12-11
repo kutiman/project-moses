@@ -55,7 +55,7 @@ body:
       label: Why?
   - type: checkboxes
     attributes:
-      label: Canon
+      label: Reverence
       options:
-        - label: This does not contradict the Book of Exodus or the rules of reverence.
+        - label: This keeps the rules of reverence, as they stand on the Hub.
           required: true

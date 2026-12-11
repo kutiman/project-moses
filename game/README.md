@@ -34,9 +34,11 @@ Keys: W A S D to move, the mouse to look, Shift to run, E to act, Esc to quit.
 
 Everything is text. There are no models, textures or sounds yet; every shape is made by code.
 
-## Rules a chapter follows
+## What the slice does today
+
+The slice was built when the game was to be faithful to the text. Since [decision record 9](../decisions/0009-the-story-serves-the-game.md) the game is based on the story and is free with it, so the first and third lines below describe the slice as it stands and are not rules for new work.
 
 - Every line of scripture on the screen is quoted, not rewritten, and carries its verse.
 - God is a voice and a light, never a figure.
-- Whatever is invented, because the text is silent, is listed at the top of the chapter's file.
+- Whatever is invented is listed at the top of the chapter's file.
 - A chapter can play itself, so that it can be tested with no screen.

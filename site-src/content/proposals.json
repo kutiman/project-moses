@@ -7,7 +7,6 @@
     "Priorities"
   ],
   "cannot_vote": [
-    "The fixed points of Exodus",
     "The rules of reverence",
     "Security rules",
     "The licence"
@@ -30,7 +29,7 @@
       "text": "Style votes show candidates side by side. The winner is written into the art bible and becomes the reference for reviewers."
     },
     {
-      "text": "The council can veto any result that breaks the canon or the pillars, and must say why in public."
+      "text": "The council can veto any result that breaks the pillars, and must say why in public."
     }
   ]
 }

@@ -42,7 +42,7 @@
       "name": "Council",
       "mark": "Decided",
       "detail_mark": "Proposed",
-      "what": "Guards the canon and the design pillars. Drafts laws. Hears appeals. May veto a proposal that breaks the canon.",
+      "what": "Guards the design pillars. Drafts laws. Hears appeals. May veto a proposal that breaks the pillars.",
       "filled_by": "Appointed by the Pharaoh, from the elders once there are elders.",
       "holders": []
     },
