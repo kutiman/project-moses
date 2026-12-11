@@ -1,10 +1,17 @@
-# Builds the Hub from site-src and publishes it with GitHub Pages
-# every time the main branch changes.
+# Builds the Hub from site-src and publishes it with GitHub Pages:
+# every time the main branch changes, whenever a pull request is opened or
+# closed (so the Work room stays current), and once an hour.
+#
+# It always builds from the main branch. It never runs code from a pull request.
 name: Publish the site
 
 on:
   push:
     branches: [main]
+  pull_request_target:
+    types: [opened, reopened, closed]
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -21,7 +28,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Build the site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 site-src/build.py
       - uses: actions/upload-pages-artifact@v3
         with:

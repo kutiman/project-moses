@@ -275,3 +275,13 @@ footer.foot .small { margin-top: 26px; font-size: 14px; }
 @media (max-width: 720px) {
   .post { grid-template-columns: 1fr; gap: 12px; }
 }
+
+/* ---------- community and work ---------- */
+.chapters.ranks li { grid-template-columns: 56px 1fr 70px; align-items: start; }
+.chapters.ranks .st { font: 600 30px/1 var(--serif); color: var(--ember); text-align: right; }
+.chapters.ranks .may { margin: 8px 0 0; padding-left: 18px; color: var(--dim); font-size: 15px; columns: 2; column-gap: 32px; }
+.chapters.ranks .may li { display: list-item; padding: 0; border: 0; background: none; break-inside: avoid; }
+td .mark { margin-left: 6px; }
+@media (max-width: 720px) {
+  .chapters.ranks .may { columns: 1; }
+}

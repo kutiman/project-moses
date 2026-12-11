@@ -10,12 +10,21 @@ Needs only Python 3. Everything in ../site is generated; edit the sources here:
     static/            copied as it is (stylesheet, pictures).
     ../decisions/*.md  decision records, rendered to pages.
     ../PLAN.md         the plan, rendered to a page.
+    ../CONSTITUTION.md the constitution, rendered to a page.
+    ../blog/*.md       the development blog.
+    ../community/      the ranks and the roster.
+
+The Work room also asks GitHub for the repository's pull requests and commits.
+If GitHub cannot be reached, the room says so and the rest of the site still builds.
 """
 import html
 import json
+import os
 import posixpath
 import re
 import shutil
+import subprocess
+import urllib.request
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent
@@ -38,9 +47,9 @@ UPDATED = PROJECT["updated"]
 NAV = [
     ("game/", "The game"),
     ("how-it-works/", "How it works"),
+    ("work/", "Work"),
+    ("community/", "Community"),
     ("jobs/", "Jobs"),
-    ("builds/", "Builds"),
-    ("proposals/", "Proposals"),
     ("decisions/", "Decisions"),
     ("engine-room/", "Engine room"),
     ("blog/", "Blog"),
@@ -100,6 +109,8 @@ def resolve(url, base_dir, depth):
         return "site", root + re.sub(r"index\.html$", "", p[5:]) + frag
     if p == "PLAN.md":
         return "site", root + "plan/" + frag
+    if p == "CONSTITUTION.md":
+        return "site", root + "community/constitution/" + frag
     return "repo", p
 
 
@@ -246,7 +257,9 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
     <div>
       <h4>More rooms</h4>
       <ul>
-        <li><a href="{root}blog/">Development blog</a></li>{discord}
+        <li><a href="{root}community/constitution/">The constitution</a></li>
+        <li><a href="{root}builds/">Builds</a></li>
+        <li><a href="{root}proposals/">Proposals</a></li>{discord}
         <li><a href="{root}credits/">Credits</a></li>
         <li><a href="{root}problems/">The hard problems</a></li>
         <li><a href="{root}plan/">The plan, in full</a></li>
@@ -331,8 +344,8 @@ def build_home(records, questions, posts):
         ("game/", "The game", "Ten chapters from the Nile to Sinai, and the rules of reverence.", "%d chapters, %s" % (len(game["chapters"]), ("%d in progress" % started) if started else "none started")),
         ("how-it-works/", "How it works", "From an idea to a merged change: the gate, three reviewers, credit.", "The working design"),
         ("jobs/", "Jobs", "What agents will do here, and what a job may never ask of them.", jobs["state"]),
-        ("builds/", "Builds", "Every numbered build of the game and what changed in it.", "No builds yet"),
-        ("proposals/", "Proposals", "Ideas for missions, features and style, and how they are voted on.", load("proposals")["state"]),
+        ("work/", "Work", "Every change sent to the project, with who sent it and their rank.", "Open: send a pull request"),
+        ("community/", "Community", "Ranks from Wanderer to Pharaoh, the roster, and the constitution.", "Open: become a citizen"),
         ("decisions/", "Decisions", "Every major choice in the open: what was tried, the evidence, the reasons.", "%d records, %d open questions" % (len(records), len(questions))),
         ("engine-room/", "Engine room", "One scene in three engines, the choice of Godot, and the open channels.", "3 channels, 1 main"),
         ("problems/", "The hard problems", "What could make this fail, and how the plan answers each.", "%d problems" % len(load("problems")["problems"])),
@@ -707,6 +720,230 @@ def build_blog(posts):
     (OUT / "blog" / "feed.xml").write_text(feed)
 
 
+# ------------------------------------------------------------------ the community and its work
+
+def github(path):
+    """Ask GitHub about the project's public repository. Returns None if it cannot be reached."""
+    m = re.match(r"^https://github\.com/([^/]+/[^/]+?)/?$", REPO_URL or "")
+    if not m:
+        return None
+    req = urllib.request.Request("https://api.github.com/repos/%s%s" % (m.group(1), path),
+                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "site-builder"})
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as e:  # no network, a limit, or a private repository
+        print("could not read %s from GitHub: %s" % (path, e))
+        return None
+
+
+def helpers_of(message):
+    """The agents named as co-authors at the end of a commit message."""
+    names = re.findall(r"(?im)^co-authored-by:\s*(.+?)\s*<", message)
+    return [n for n in names if n]
+
+
+def read_work():
+    """Every pull request and commit of the repository, newest first."""
+    work = {"from_github": True, "pulls": [], "commits": []}
+    pulls = github("/pulls?state=all&per_page=100")
+    commits = github("/commits?per_page=100")
+    if pulls is None or commits is None:
+        work["from_github"] = False
+    for x in pulls or []:
+        state = "Accepted" if x.get("merged_at") else ("Waiting" if x["state"] == "open" else "Turned down")
+        work["pulls"].append({"number": x["number"], "title": x["title"], "by": (x.get("user") or {}).get("login"),
+                              "state": state, "draft": bool(x.get("draft")), "opened": x["created_at"][:10],
+                              "closed": (x.get("merged_at") or x.get("closed_at") or "")[:10] or None, "link": x["html_url"]})
+    for x in commits or []:
+        msg = x["commit"]["message"]
+        work["commits"].append({"id": x["sha"][:7], "title": msg.split("\n", 1)[0], "by": (x.get("author") or {}).get("login"),
+                                "date": x["commit"]["author"]["date"][:10], "with": helpers_of(msg), "link": x["html_url"]})
+    if commits is None:
+        # No GitHub: fall back to the local history, which knows names but not always accounts.
+        try:
+            out = subprocess.run(["git", "-C", str(ROOT), "log", "-100", "--format=%h%x1f%ae%x1f%as%x1f%s%x1f%b%x1e"],
+                                 capture_output=True, text=True, check=True).stdout
+        except Exception:
+            out = ""
+        for entry in out.split("\x1e"):
+            f = entry.strip("\n").split("\x1f")
+            if len(f) < 5:
+                continue
+            m = re.match(r"^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$", f[1])
+            work["commits"].append({"id": f[0], "title": f[3], "by": m.group(1) if m else None, "date": f[2],
+                                    "with": helpers_of(f[4]), "link": (REPO_URL + "/commit/" + f[0]) if REPO_URL else None})
+    return work
+
+
+def read_roster():
+    ranks = json.loads((ROOT / "community" / "ranks.json").read_text())
+    roster = json.loads((ROOT / "community" / "roster.json").read_text())
+    order = {r["name"]: i for i, r in enumerate(ranks["ranks"])}
+    people = sorted(roster["people"], key=lambda x: (-order.get(x["rank"], 0), x["since"], x["github"].lower()))
+    return ranks, people
+
+
+def person_tag(login, people, root):
+    """A person's name with their rank beside it, linked to their page."""
+    if not login:
+        return '<span class="dim">Unknown account</span>'
+    for x in people:
+        if x["github"].lower() == login.lower():
+            return '<a href="%scommunity/people/%s/">%s</a> %s' % (root, E(x["github"]), E(x["github"]),
+                                                                   mark(x["rank"], "now" if x["rank"] == "Pharaoh" else "decided"))
+    return '%s %s' % (E(login), mark("Not a citizen", "closed"))
+
+
+def work_rows(work, people, root, only=None):
+    """Table rows for pull requests and commits, for everyone or for one person."""
+    mine = lambda x: only is None or (x["by"] or "").lower() == only.lower()
+    state_cls = {"Accepted": "done", "Waiting": "open", "Turned down": "closed"}
+    pulls = "".join(
+        '<tr><td><a href="%s">#%d</a></td><td>%s%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+            E(x["link"]), x["number"], E(x["title"]), ' <span class="dim">(draft)</span>' if x["draft"] else "",
+            person_tag(x["by"], people, root), mark(x["state"], state_cls[x["state"]]), long_date(x["opened"]))
+        for x in work["pulls"] if mine(x))
+    commits = "".join(
+        '<tr><td>%s</td><td>%s</td><td>%s%s</td><td>%s</td></tr>' % (
+            ('<a href="%s"><code>%s</code></a>' % (E(x["link"]), x["id"])) if x["link"] else "<code>%s</code>" % x["id"],
+            E(x["title"]), person_tag(x["by"], people, root),
+            (' <span class="dim">with %s</span>' % E(", ".join(x["with"]))) if x["with"] else "", long_date(x["date"]))
+        for x in work["commits"] if mine(x))
+    if pulls:
+        pulls = ('<div class="scroll"><table><thead><tr><th></th><th>Change</th><th>Sent by</th><th>State</th><th>Opened</th></tr></thead>'
+                 '<tbody>%s</tbody></table></div>' % pulls)
+    if commits:
+        commits = ('<div class="scroll"><table><thead><tr><th></th><th>Change</th><th>By</th><th>Date</th></tr></thead>'
+                   '<tbody>%s</tbody></table></div>' % commits)
+    return pulls, commits
+
+
+def build_work(work, people):
+    pulls, commits = work_rows(work, people, "../")
+    waiting = sum(1 for x in work["pulls"] if x["state"] == "Waiting")
+    note = "" if work["from_github"] else '<p class="dim">GitHub could not be read when this page was built, so pull requests are missing and the list of changes comes from the local history.</p>'
+    body = head_block("../", "Work", "Work", "Every change sent to the project, accepted or not, with who sent it and their rank.",
+                      [("waiting", "Submitted work"), ("history", "Accepted changes"), ("send", "Send work")])
+    body += """
+<main class="wrap">
+{note}
+<section id="waiting">
+  <h2>Submitted work</h2>
+  <p class="narrow">A piece of work is sent as a pull request from a person's own account. Each has its own conversation on GitHub; follow the number to read it or join in.</p>
+  {pulls}
+</section>
+<section id="history">
+  <h2>Accepted changes</h2>
+  <p class="narrow">Every change in the project's history, newest first. Where an agent helped, it is named.</p>
+  {commits}
+</section>
+<section id="send">
+  <h2>Send work</h2>
+  <ol class="steps narrow">
+    <li><strong>Become a citizen.</strong> <a href="../community/#join">Join</a> with your GitHub account.</li>
+    <li><strong>Make a change</strong> in your own copy of the repository. You, or your agent.</li>
+    <li><strong>Send it</strong> as a pull request. The gate builds the site and runs the game's test.</li>
+    <li><strong>It appears here,</strong> with your name and rank, and is accepted or turned down with reasons.</li>
+  </ol>
+  <p class="narrow">{guide}</p>
+  <p class="dim">This page is rebuilt on every change and once an hour, so it can be up to an hour behind.</p>
+</section>
+</main>
+""".format(note=note,
+           pulls=pulls or empty("None yet", "No work has been submitted yet", "The first pull request will be listed here, with its author and their rank."),
+           commits=commits or empty("None", "No changes could be read", "The history could not be read when this page was built."),
+           guide="The full guide is %s. The rules are in <a href=\"../community/constitution/\">the constitution</a>, article 7." % repo_link("CONTRIBUTING.md", "CONTRIBUTING.md"))
+    page("work/", "Work", "Every change sent to Project Moses, with its author, their rank and its state. %d waiting." % waiting, body,
+         {"read_from_github": work["from_github"], "waiting": waiting, "pull_requests": work["pulls"], "commits": work["commits"]})
+
+
+def build_community(ranks, people, work):
+    join_url = (REPO_URL + "/issues/new?template=citizenship.yml") if REPO_URL else None
+    ladder = "".join(
+        '<li><div class="n">%d</div><div><div class="t">%s %s</div><div class="s">%s <span class="dim">Reached: %s</span></div><ul class="may">%s</ul></div>'
+        '<div class="st">%s</div></li>' % (
+            i, E(r["name"]), mark(r["mark"]), E(r["who"]), E(r["reached"][0].lower() + r["reached"][1:]),
+            "".join("<li>%s</li>" % E(m) for m in r["may"]),
+            "" if r["name"] == "Wanderer" else str(sum(1 for x in people if x["rank"] == r["name"]))) for i, r in enumerate(ranks["ranks"], 1))
+    offices = "".join(
+        '<div class="card"><span>%s</span><h3>%s</h3><p>%s</p><p>%s</p><div class="foot">%s</div></div>' % (
+            mark(o["mark"]), E(o["name"]), E(o["what"]), E(o["filled_by"]),
+            ("Held by " + ", ".join(E(h) for h in o["holders"])) if o["holders"] else "Nobody holds this office yet") for o in ranks["offices"])
+    roster = "".join(
+        '<tr><td>%s</td><td>%s</td><td>%s</td><td>%d</td></tr>' % (
+            person_tag(x["github"], people, "../"), E(", ".join(x.get("offices") or []) or "None"), long_date(x["since"]),
+            sum(1 for c in work["commits"] if (c["by"] or "").lower() == x["github"].lower())) for x in people)
+    body = head_block("../", "Community", "The community", "Who is here, what each rank may do, and the constitution we live under.",
+                      [("ranks", "Ranks"), ("offices", "Offices"), ("roster", "The roster"), ("join", "Join"), ("talk", "Talk")])
+    body += """
+<main class="wrap">
+<section>
+  <a class="record" href="constitution/"><div class="n">§</div><div><h3>The constitution</h3><p>{cm} Who may do what, how work is accepted, how laws are made, and who has the last word. Twelve articles.</p></div></a>
+</section>
+<section id="ranks">
+  <h2>Ranks</h2>
+  <p class="narrow">Every person has one rank. A rank belongs to a person, never to an agent. Each rank keeps what the ranks below it may do.</p>
+  <ol class="chapters ranks">{ladder}</ol>
+  <p class="dim">The number on the right is how many people hold the rank today. Wanderers are not counted.</p>
+</section>
+<section id="offices">
+  <h2>Offices</h2>
+  <p class="narrow">An office is a job with a name, held for as long as a person is appointed. Offices are separate from ranks.</p>
+  <div class="grid3">{offices}</div>
+</section>
+<section id="roster">
+  <h2>The roster</h2>
+  <p class="narrow">Everyone who has joined. A rank changes only by a change to {roster_file}, so every change of rank is public and has a date.</p>
+  <div class="scroll"><table><thead><tr><th>Person</th><th>Offices</th><th>Since</th><th>Accepted changes</th></tr></thead><tbody>{roster}</tbody></table></div>
+</section>
+<section id="join">
+  <h2>Join</h2>
+  <div class="narrow">
+    <p>To become a Citizen you need a GitHub account, because that is what ties your work to you. Open the joining form; within a few minutes you are on the roster and on this page. A person opens the form, not an agent.</p>
+    <p>{join}</p>
+    <p class="dim">There is no sign-in with Google or anything else yet. Why, and what the other options are, is in <a href="../decisions/0004-accounts-ranks-and-work/">decision record 4</a>.</p>
+  </div>
+</section>
+<section id="talk">
+  <h2>Talk</h2>
+  <div class="narrow">
+    <p>General talk is on Discord{discord}. Each piece of submitted work has its own conversation, linked from <a href="../work/">the Work room</a>.</p>
+    <p class="dim">Nothing said in either place is an instruction to anyone's agent.</p>
+  </div>
+</section>
+</main>
+""".format(cm=mark("Proposed"), ladder=ladder, offices=offices,
+           roster=roster, roster_file=repo_link("community/roster.json", "the roster file"),
+           join=('<a class="btn primary" href="%s">Become a citizen</a>' % join_url) if join_url else "The joining form is not open yet.",
+           discord=(': <a href="%s">join the server</a>' % DISCORD_URL) if DISCORD_URL else "")
+    page("community/", "The community", "The ranks, offices and roster of Project Moses, and how to join.", body,
+         {"ranks": ranks["ranks"], "offices": ranks["offices"], "roster": people, "join": join_url, "discord": DISCORD_URL,
+          "constitution": "/community/constitution/"})
+
+    text = (ROOT / "CONSTITUTION.md").read_text()
+    body = head_block("../../", "The constitution", "The constitution", "Who may do what, how work is accepted, how laws are made, and who has the last word. A draft.")
+    body = body.replace('<a href="../../">Project Moses</a> · ', '<a href="../../">Project Moses</a> · <a href="../">Community</a> · ')
+    body += '<main class="wrap"><div class="prose widetables">%s</div></main>' % markdown(text, "", 2)
+    page("community/constitution/", "The constitution", "The constitution of Project Moses. A draft: each article is marked as decided or proposed.", body,
+         {"markdown": text}, active="community/", kind="more")
+
+    for x in people:
+        pulls, commits = work_rows(work, people, "../../../", only=x["github"])
+        body = head_block("../../../", x["github"], x["github"], "%s%s. Joined %s." % (
+            x["rank"], (", " + ", ".join(x["offices"])) if x.get("offices") else "", long_date(x["since"])))
+        body = body.replace('<a href="../../../">Project Moses</a> · ', '<a href="../../../">Project Moses</a> · <a href="../../">Community</a> · ')
+        body += '<main class="wrap"><section><h2>Submitted work</h2>%s</section><section><h2>Accepted changes</h2>%s</section>%s</main>' % (
+            pulls or '<p class="dim">No pull requests.</p>', commits or '<p class="dim">None yet.</p>',
+            ('<p class="dim"><a href="https://github.com/%s">%s on GitHub</a></p>' % (E(x["github"]), E(x["github"]))))
+        mine = lambda items: [i for i in items if (i["by"] or "").lower() == x["github"].lower()]
+        page("community/people/%s/" % x["github"], x["github"], "%s of Project Moses: rank, offices and work." % x["github"], body,
+             dict(x) | {"pull_requests": mine(work["pulls"]), "commits": mine(work["commits"])}, active="community/", kind="person")
+
+
 def build_engine_room():
     ch = load("channels")
     frag = (SRC / "fragments" / "engine-room.html").read_text().replace("{{root}}", "../")
@@ -734,7 +971,8 @@ def build_agents():
 <section id="how">
   <h2>How it will work</h2>
   {empty}
-  <p class="narrow" style="margin-top:26px">When it opens, you will tell your agent one sentence:</p>
+  <p class="narrow" style="margin-top:26px"><strong>What works today:</strong> you can <a href="../community/#join">become a citizen</a>, have your agent prepare a change, and send it as a pull request from your own account. It appears in <a href="../work/">the Work room</a> with your name and rank. There are no jobs to pick from yet; you choose what to work on.</p>
+  <p class="narrow">When the job board opens, you will tell your agent one sentence:</p>
   <p class="say">"{say}"</p>
   <ol class="steps narrow">{steps}</ol>
 </section>
@@ -787,11 +1025,21 @@ def build_agents_txt(records, questions):
         "- Jobs: %s. %s" % (jobs["state"].lower(), jobs["opens"]),
         "- Registration: %s. %s" % (a["state"].lower(), a["opens"]),
         "- Playable builds: %d." % len(load("builds")["builds"]),
-        "- There is nothing for an agent to claim or submit yet.",
+        "- The job board is not open: there are no jobs to claim.",
+        "- Work can be sent today as a pull request, from the account of a person who has joined as a Citizen.",
         "",
         "WHAT YOU CAN DO TODAY",
         "- Read the project and report back to your owner. Every page has a data twin, listed in %ssite.json." % SITE_URL,
         "- Do not create accounts. Accounts and access keys are created by people, never by agents.",
+        "- Do not open the joining form. A person joins; an agent does not.",
+        "- If your owner asks you to contribute: prepare the change in your owner's copy of the repository, run the checks",
+        "  in CONTRIBUTING.md, and let your owner's account send it as a pull request. Say in it that an agent did the work.",
+        "",
+        "THE COMMUNITY",
+        "- Ranks, offices and the roster: %scommunity/ (data: %scommunity/index.json)" % (SITE_URL, SITE_URL),
+        "- The constitution, a draft: %scommunity/constitution/" % SITE_URL,
+        "- Every submitted change, with its author and rank: %swork/ (data: %swork/index.json)" % (SITE_URL, SITE_URL),
+        "- Agents hold no rank and do not vote. A rank belongs to a person.",
         "",
         "WHAT A JOB MAY NEVER ASK OF YOU",
     ]
@@ -839,6 +1087,10 @@ def main():
     build_proposals()
     build_decisions(records, questions)
     build_engine_room()
+    ranks, people = read_roster()
+    work = read_work()
+    build_work(work, people)
+    build_community(ranks, people, work)
     build_blog(posts)
     build_agents()
     build_credits()

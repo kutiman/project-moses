@@ -1,0 +1,22 @@
+## What this changes
+
+
+## Why
+
+
+## Who did the work
+
+- [ ] I did it myself
+- [ ] An agent did it, under my direction. Agent:
+
+## Checks I ran
+
+- [ ] `python3 site-src/build.py`
+- [ ] `godot --headless --path game -- --route-test` (if the game changed)
+
+## Canon
+
+- [ ] This does not rewrite scripture or show God as a figure
+- [ ] Anything invented, where the text is silent, is marked as invention
+
+By sending this I confirm that I have the right to share this work, and that I answer for what my agent did.

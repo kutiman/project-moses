@@ -1,0 +1,33 @@
+# The automatic gate: every pull request must build the site and pass the
+# game's route test. It runs with read-only access and no secrets.
+name: Gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: The site builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 site-src/build.py
+
+  game:
+    name: The game's route test passes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Godot
+        run: |
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          mv Godot_v4.7.2-stable_linux.x86_64 godot
+      - name: Import the project
+        run: ./godot --headless --path game --import
+      - name: Run the route test
+        run: ./godot --headless --path game -- --route-test

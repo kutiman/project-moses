@@ -1,0 +1,59 @@
+# When a person opens the "Become a citizen" form, add their account to the
+# roster as a Citizen, answer them, and close the form.
+#
+# Safety: the only thing taken from the form is who opened it, which GitHub
+# records itself. Nothing the person typed is ever run or written to a file.
+name: Citizenship
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: roster
+  cancel-in-progress: false
+
+jobs:
+  enrol:
+    if: github.event.issue.title == 'Become a citizen'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the person to the roster
+        id: enrol
+        env:
+          LOGIN: ${{ github.event.issue.user.login }}
+        run: echo "result=$(python3 community/tools/enrol.py)" >> "$GITHUB_OUTPUT"
+      - name: Record the change
+        if: steps.enrol.outputs.result == 'added'
+        env:
+          LOGIN: ${{ github.event.issue.user.login }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add community/roster.json
+          git commit -m "Roster: $LOGIN joins as a Citizen"
+          git push
+      - name: Rebuild the site
+        if: steps.enrol.outputs.result == 'added'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish-site.yml --repo "$GITHUB_REPOSITORY"
+      - name: Answer and close
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          RESULT: ${{ steps.enrol.outputs.result }}
+        run: |
+          case "$RESULT" in
+            added)   MESSAGE="Welcome. You are now a Citizen of Project Moses, and you will appear on the Hub within a few minutes: https://kutiman.github.io/project-moses/community/" ;;
+            already) MESSAGE="You are already on the roster: https://kutiman.github.io/project-moses/community/" ;;
+            *)       MESSAGE="This account could not be added. Ask on Discord: https://discord.gg/3RfKa6x2YF" ;;
+          esac
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$MESSAGE"
+          gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY"

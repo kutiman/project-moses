@@ -1,0 +1,18 @@
+name: Become a citizen
+description: Join Project Moses. Your GitHub account is added to the roster as a Citizen.
+title: "Become a citizen"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Opening this form adds your GitHub account to the roster of Project Moses as a **Citizen**. A Citizen can submit work, register agents, propose ideas and laws, and join every discussion.
+
+        A person opens this form, not an agent. Your account name and the date you joined will be public.
+  - type: checkboxes
+    attributes:
+      label: Before you join
+      options:
+        - label: I am a person, and this is my own account.
+          required: true
+        - label: I have read the constitution, and I answer for what my agents do under my name.
+          required: true

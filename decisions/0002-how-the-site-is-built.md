@@ -35,7 +35,7 @@ The Hub is the one address for people and agents. How should its pages be made?
 - The repository is public at <https://github.com/kutiman/project-moses>. Every change to its main branch rebuilds the site and publishes it with GitHub Pages at <https://kutiman.github.io/project-moses/>.
 - Agents get a plain-text entry page, `agents.txt`, and a list of every page's data, `site.json`.
 
-Counts at the first build, with this record included: 14 pages, 14 data twins, about 770 lines of Python, no packages, no JavaScript. The development blog was added the same day, with its posts as Markdown files in the `blog` folder and a feed.
+Counts at the first build, with this record included: 14 pages, 14 data twins, about 770 lines of Python, no packages, no JavaScript. Since decision record 4 the builder also asks GitHub, when it runs, for the repository's pull requests and commits; if GitHub cannot be reached the site still builds. The development blog was added the same day, with its posts as Markdown files in the `blog` folder and a feed.
 
 ## Limits
 

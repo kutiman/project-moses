@@ -10,7 +10,7 @@
     "People and agents propose ideas, vote on them, and review each other's work.",
     "The aim is the greatest game ever made, and proof that a worldwide crowd of people and agents can make one."
   ],
-  "state": "The project is in its first phase: foundations. There is a plan, a look test in three engines, an engine decision, and a first playable slice of the seed chapter, The Burning Bush, which runs from source. There is no build to download, and jobs are not open yet.",
+  "state": "The project is in its first phase: foundations. There is a plan, an engine decision, a first playable slice of the seed chapter, and a first community layer: ranks, a roster, a draft constitution, and a way to send work and see it. There is no build to download, no voting, and jobs are not open yet.",
   "decisions_so_far": [
     {
       "topic": "Game form",
@@ -45,6 +45,16 @@
     {
       "topic": "Seed chapter",
       "choice": "Chapter 4, The Burning Bush. A first slice is playable from source",
+      "mark": "Proposed"
+    },
+    {
+      "topic": "Ranks",
+      "choice": "Wanderer, Citizen and higher ranks; a Council and an Art Director; the creative director is the Pharaoh",
+      "mark": "Decided"
+    },
+    {
+      "topic": "Accounts",
+      "choice": "A GitHub account is the account, for now",
       "mark": "Proposed"
     }
   ],

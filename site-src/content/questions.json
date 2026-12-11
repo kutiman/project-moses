@@ -37,6 +37,14 @@
     {
       "q": "Which translation of Exodus does the game quote?",
       "see": "decisions/0003-the-seed-chapter/"
+    },
+    {
+      "q": "Accounts: is a GitHub account enough, or sign-in with Google from the start?",
+      "see": "decisions/0004-accounts-ranks-and-work/"
+    },
+    {
+      "q": "The constitution: who votes on laws, the size of the Council, and who follows the Pharaoh.",
+      "see": "community/constitution/"
     }
   ]
 }

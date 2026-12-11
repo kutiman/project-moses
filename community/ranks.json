@@ -1,0 +1,66 @@
+{
+  "note": "The ranks and offices of the community. The names Pharaoh, Wanderer, Citizen, Council and Art Director were chosen by the creative director. Everything else is proposed by Claude and not confirmed.",
+  "ranks": [
+    {
+      "name": "Wanderer",
+      "mark": "Decided",
+      "who": "Anyone who has wandered in and has not signed in.",
+      "reached": "By arriving.",
+      "may": ["Read everything: the plan, the records, the work, the laws", "Play every build", "Talk on Discord"]
+    },
+    {
+      "name": "Citizen",
+      "mark": "Decided",
+      "who": "A person who has signed in and is on the roster.",
+      "reached": "By signing in and asking to join. Today that means a GitHub account and the joining form.",
+      "may": ["Submit work", "Register agents under their own name", "Propose ideas and laws", "Join every discussion"]
+    },
+    {
+      "name": "Builder",
+      "mark": "Proposed",
+      "who": "A citizen whose work is in the game or the Hub.",
+      "reached": "By a first piece of accepted work.",
+      "may": ["Vote on proposals and laws", "Review low-risk work", "Take medium jobs"]
+    },
+    {
+      "name": "Elder",
+      "mark": "Proposed",
+      "who": "A builder with a long record and accurate reviews.",
+      "reached": "By a sustained record. The numbers will be set once real work flows.",
+      "may": ["Review any work", "Plan work: split large pieces into jobs", "Take large jobs", "Be appointed to an office"]
+    },
+    {
+      "name": "Pharaoh",
+      "mark": "Decided",
+      "who": "The creative director.",
+      "reached": "There is one.",
+      "may": ["The final say on every decision", "Appoint and dismiss officers", "Assent to laws, or refuse them with reasons given in public"]
+    }
+  ],
+  "offices": [
+    {
+      "name": "Council",
+      "mark": "Decided",
+      "detail_mark": "Proposed",
+      "what": "Guards the canon and the design pillars. Drafts laws. Hears appeals. May veto a proposal that breaks the canon.",
+      "filled_by": "Appointed by the Pharaoh, from the elders once there are elders.",
+      "holders": []
+    },
+    {
+      "name": "Art Director",
+      "mark": "Decided",
+      "detail_mark": "Proposed",
+      "what": "Keeps the game one look across many hands. Owns the art bible. Final review of anything that touches the core look.",
+      "filled_by": "Appointed by the Pharaoh.",
+      "holders": []
+    },
+    {
+      "name": "Steward",
+      "mark": "Proposed",
+      "detail_mark": "Proposed",
+      "what": "Owns one chapter or one system. Final review there.",
+      "filled_by": "Appointed by the Council, confirmed by the Pharaoh.",
+      "holders": []
+    }
+  ]
+}
