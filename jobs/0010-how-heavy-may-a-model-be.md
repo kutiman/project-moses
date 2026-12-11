@@ -27,12 +27,12 @@ Tools now make a model of two million faces in a minute. A game cannot draw many
 
 Give numbers, and say what they were measured on. Say which of Godot's own means help: lighter copies for distance, many copies drawn as one, and what the browser cannot do.
 
-**The storage.** Models and textures are large files that change whole. Say where they should live and what it costs: in the repository as it is, in the repository with large-file storage, or outside it with only a pointer inside. Say what each means for a person who joins, for an agent that takes a job, for the automatic gate and for the site's build.
+**The storage.** Models and textures are large files that change whole. Since [decision record 15](../decisions/0015-one-answer-in-every-subject.md) they live in the repository with Git LFS, GitHub's large-file storage, for now. The director asked this job to tell the story of where they should move, if they should: what Git LFS costs as the files and the downloads grow, the point at which another place becomes better, and what that place would be (for example cloud storage with only a pointer in the repository). Say what each means for a person who joins, for an agent that takes a job, for the automatic gate and for the site's build.
 
 **The formats.** Which file types the project takes for models and textures, and which it turns away.
 
 ## It is done when
 
-`reports/asset-budget-and-storage.md` is in, with the numbers, the options, a recommendation, and what was tried to reach them. The choice of storage becomes a decision record; this job only prepares it.
+`reports/asset-budget-and-storage.md` is in, with the numbers, the options, a recommendation, and what was tried to reach them. A move of the storage, if one is recommended, becomes a decision record; this job only prepares it.
 
 Credit: not set. Credit numbers do not exist yet.

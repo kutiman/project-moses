@@ -51,7 +51,7 @@ An office is a job with a name, held by a person for as long as they are appoint
 | Office | What it does | How it is filled | Mark |
 |---|---|---|---|
 | **Council** | Guards the design pillars. Drafts laws. Hears appeals. May veto a proposal that breaks the pillars | Appointed by the Pharaoh, from the elders once there are elders | The office: Decided. Its powers: Proposed |
-| **Art Director** | Keeps the game one look across many hands. Owns the art bible. Final review of anything that touches the core look | Appointed by the Pharaoh | The office: Decided. Its powers: Proposed |
+| **Art Director** | Keeps the game one look across many hands. Owns the art bible. Final review of anything that touches the core look | Appointed by the Pharaoh. Held by the Pharaoh for now ([decision record 15](decisions/0015-one-answer-in-every-subject.md)) | The office: Decided. Its powers: Proposed |
 | **Steward** | Owns one chapter or one system. Final review there | Appointed by the Council, confirmed by the Pharaoh | Proposed |
 
 1. Every office and its holder is shown on the Hub.
