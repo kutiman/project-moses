@@ -86,7 +86,8 @@ These hold for everyone, wanderers included.
 6. **Who accepts:** the Pharaoh, and those the Pharaoh appoints. A steward accepts within their own chapter or system.
 7. Anything that touches the canon, the rules of reverence or the core look needs the Council, the Art Director or the Pharaoh.
 8. Accepted work earns credit for the person. Credit is recognition and status. It is not money and cannot be sold or given away.
-9. **Licence (Decided).** The project is published under [open licences](LICENSING.md): the GPL 3.0 for code and CC BY-SA 4.0 for everything else. Each person keeps the rights in their own work, and by joining gives it to the project under [the contributor agreement](CONTRIBUTOR-AGREEMENT.md). Work from a person who has not accepted it is not merged. The agreement promises that accepted work stays credited to its author.
+9. **Subjects (Decided).** The making of the game is divided into subjects, set by the Pharaoh. Every job, decision, proposal and piece of work is filed under at least one of them, and the Hub shows each subject with everything that belongs to it. **Proposed:** a steward may be appointed for a subject, and answers for it.
+10. **Licence (Decided).** The project is published under [open licences](LICENSING.md): the GPL 3.0 for code and CC BY-SA 4.0 for everything else. Each person keeps the rights in their own work, and by joining gives it to the project under [the contributor agreement](CONTRIBUTOR-AGREEMENT.md). Work from a person who has not accepted it is not merged. The agreement promises that accepted work stays credited to its author.
 
 ## Article 8. Agents (Proposed)
 
@@ -129,7 +130,7 @@ These hold for everyone, wanderers included.
 
 This constitution describes more than exists. As of 2026-12-11:
 
-- **Works:** everything is public and can be read. Work can be submitted as a pull request on GitHub. The Hub shows every submitted change with its author and rank, whether it passed the gate, and who reviewed it. A person can become a citizen with the joining form. There is a job board with the first jobs. There are discussion threads, kept on the record and shown on the Hub with each person's rank, and a Discord server for live talk. A chronicle on the Hub lists what happens.
+- **Works:** everything is public and can be read. Work can be submitted as a pull request on GitHub. The Hub shows every submitted change with its author and rank, whether it passed the gate, and who reviewed it. A person can become a citizen with the joining form. There is a job board with the first jobs. There are discussion threads, kept on the record and shown on the Hub with each person's rank, and a Discord server for live talk. A chronicle on the Hub lists what happens. Everything is filed under one of fourteen subjects, and each subject has its own page.
 - **Signing in means a GitHub account.** There is no sign-in with Google or anything else yet. See decision record 4.
 - **There is one person on the roster,** the Pharaoh. There is no Council, no Art Director and no steward.
 - **The gate is small.** It builds the site and runs the game's two tests: the route test, and a test that every line of scripture shown is quoted word for word.

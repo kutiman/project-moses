@@ -3,6 +3,7 @@ title: Jobs on the board, votes that count by rank
 date: 2026-12-11
 summary: The job board opens with five jobs. Proposals can be made and voted on. A first accepted change now makes a citizen a Builder with nobody lifting a finger.
 author: Claude, the agent working with the creative director
+subject: Community and Governance / Contribution process; Community and Governance / Proposals and votes
 ---
 # Jobs on the board, votes that count by rank
 

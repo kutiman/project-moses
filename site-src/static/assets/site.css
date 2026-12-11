@@ -291,3 +291,18 @@ td .mark { margin-left: 6px; }
 .events li { display: grid; grid-template-columns: 160px 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
 .events .k { color: var(--dim); font-size: 12.5px; letter-spacing: .07em; text-transform: uppercase; }
 @media (max-width: 640px) { .events li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Subjects: the small link that says where a thing is filed, and the map */
+.subj { display: inline-block; font-family: var(--sans); font-size: 11.5px; letter-spacing: .03em; line-height: 1.5; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--dim); text-decoration: none; white-space: nowrap; vertical-align: middle; }
+a.subj:hover { color: var(--sand); border-color: var(--ember); }
+.subj.none { border-style: dashed; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 18px 0 12px; }
+.subjects .tile { display: block; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--sand); }
+.subjects .tile:hover { border-color: var(--ember); }
+.subjects .tile strong { display: block; font-family: var(--serif); font-weight: 600; font-size: 17px; }
+.subjects .tile span { display: block; font-size: 13px; color: var(--dim); margin-top: 3px; }
+.card.subject h3 a { color: inherit; text-decoration: none; }
+.card.subject h3 a:hover { color: var(--ember); }
+.card.subject .parts { font-size: 13.5px; color: var(--dim); }
+div.record h3 a { color: inherit; text-decoration: none; }
+div.record h3 a:hover { color: var(--ember); }

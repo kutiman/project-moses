@@ -2,6 +2,7 @@
 title: Go through the Hub on a phone
 kind: Test
 area: The Hub
+subject: Community and Governance / The Hub; Interface and Experience / Input
 size: Small
 files: site-src/static/assets/site.css, reports/
 depends: Nothing

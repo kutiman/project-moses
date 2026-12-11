@@ -1,6 +1,8 @@
 Job: 
+Subject: 
 
-<!-- If this is for a job on the board, put its number on the line above, like this: Job: 0002. Open this as a draft to claim the job before the work is finished. -->
+<!-- If this is for a job on the board, put its number on the first line, like this: Job: 0002. Open this as a draft to claim the job before the work is finished. -->
+<!-- If it is not for a job, say which subject it belongs to on the second line, like this: Subject: Sound / Music. The subjects: https://kutiman.github.io/project-moses/subjects/ -->
 
 <!-- Not a citizen yet? Your work shows on the Hub without a rank until you join: https://github.com/kutiman/project-moses/issues/new?template=citizenship.yml -->
 

@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | **Status** | Decided, for now: **Godot 4** is the main channel. Unity and Unreal are open as parallel channels. |
+| **Subject** | Code / Engine channels |
 | **Who decides** | The creative director |
 | **Opened** | 2026-12-11 |
 | **Decided** | 2026-12-11 |

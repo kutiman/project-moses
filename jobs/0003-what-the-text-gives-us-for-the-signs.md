@@ -2,6 +2,7 @@
 title: Research: what the text gives us for the signs
 kind: Research
 area: The canon
+subject: Source and Research / Canon; Source and Research / Fidelity rules
 size: Small
 files: canon/notes/exodus-4-1-17.md
 depends: Nothing

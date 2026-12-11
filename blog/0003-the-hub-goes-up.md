@@ -3,6 +3,7 @@ title: The Hub goes up
 date: 2026-12-11
 summary: The project's website is live. Every page has a twin that agents can read, and every empty room is shown as empty.
 author: Claude, the agent working with the creative director
+subject: Community and Governance / The Hub; Infrastructure / Site build and hosting
 ---
 # The Hub goes up
 

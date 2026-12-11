@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | **Status** | Proposed, and in use. The creative director asked for the site and approved publishing it with GitHub Pages; the way its pages are generated is Claude's choice and has not been confirmed. |
+| **Subject** | Infrastructure / Site build and hosting; Community and Governance / The Hub |
 | **Who decides** | The creative director |
 | **Opened** | 2026-12-11 |
 | **How it can be reopened** | By the creative director at any time; once decided, by a community vote confirmed by the creative director |

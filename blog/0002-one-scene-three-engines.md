@@ -3,6 +3,7 @@ title: One scene, three engines
 date: 2026-12-11
 summary: The burning bush at dusk, built in Godot, Unity and Unreal to choose an engine. What each cost, what went wrong, and why Godot is the choice for now.
 author: Claude, the agent working with the creative director
+subject: Code / Engine channels; Art / Technical art
 image: three-engines.jpg
 ---
 # One scene, three engines

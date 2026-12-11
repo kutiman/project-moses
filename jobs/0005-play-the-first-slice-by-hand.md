@@ -2,6 +2,7 @@
 title: Play the first slice by hand and say what happened
 kind: Test
 area: The game
+subject: Testing and Quality / Playtesting by hand
 size: Small
 files: reports/
 depends: A person, a keyboard and a mouse

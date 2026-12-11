@@ -3,6 +3,7 @@ title: The seed chapter begins
 date: 2026-12-11
 summary: The burning bush is now a place you can walk to. The first playable slice of the game covers Exodus 3:1 to 3:12.
 author: Claude, the agent working with the creative director
+subject: Game Design / Chapter design; Code / Gameplay code
 image: holy-ground.jpg
 ---
 # The seed chapter begins

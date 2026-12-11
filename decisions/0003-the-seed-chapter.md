@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | **Status** | Proposed, and in use. The creative director asked for the seed chapter to be started in Godot; which chapter it is, and the working defaults below, are Claude's choices and have not been confirmed. |
+| **Subject** | Production / Roadmap and milestones; Game Design / Chapter design |
 | **Who decides** | The creative director |
 | **Opened** | 2026-12-11 |
 | **How it can be reopened** | By the creative director at any time; once decided, by a community vote confirmed by the creative director |

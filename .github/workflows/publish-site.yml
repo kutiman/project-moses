@@ -45,6 +45,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          # The whole history: each change is filed under a subject by the files it touched.
+          fetch-depth: 0
       - name: Build the site
         env:
           GITHUB_TOKEN: ${{ github.token }}

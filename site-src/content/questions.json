@@ -2,45 +2,56 @@
   "questions": [
     {
       "q": "Engine channels: how do the Unity and Unreal channels run beside the Godot main channel?",
-      "see": "problems/#p17"
+      "see": "problems/#p17",
+      "subject": "Code / Engine channels"
     },
     {
       "q": "Where does the story end: the sea or Sinai?",
-      "see": "game/"
+      "see": "game/",
+      "subject": "Writing / Story structure"
     },
     {
       "q": "How is Moses shown?",
-      "see": "game/"
+      "see": "game/",
+      "subject": "Source and Research / Fidelity rules; Art / Art direction"
     },
     {
       "q": "Who is on the council?",
-      "see": "problems/#p1"
+      "see": "problems/#p1",
+      "subject": "Community and Governance / Constitution and laws"
     },
     {
       "q": "Who pays for builds and hosting?",
-      "see": "problems/#p15"
+      "see": "problems/#p15",
+      "subject": "Production / Budget and tools"
     },
     {
       "q": "How strong should identity checks be?",
-      "see": "problems/#p6"
+      "see": "problems/#p6",
+      "subject": "Community and Governance / The Hub; Infrastructure / Security and secrets"
     },
     {
-      "q": "The project's public name."
+      "q": "The project's public name.",
+      "subject": "Marketing and Publishing / Identity"
     },
     {
-      "q": "First platforms (desktop first?) and first languages."
+      "q": "First platforms (desktop first?) and first languages.",
+      "subject": "Infrastructure / Releases and builds for each platform; Interface and Experience / Localisation"
     },
     {
       "q": "Which translation of Exodus does the game quote?",
-      "see": "decisions/0003-the-seed-chapter/"
+      "see": "decisions/0003-the-seed-chapter/",
+      "subject": "Source and Research / Canon; Legal / Scripture translation rights"
     },
     {
       "q": "Accounts: is a GitHub account enough, or sign-in with Google from the start?",
-      "see": "decisions/0004-accounts-ranks-and-work/"
+      "see": "decisions/0004-accounts-ranks-and-work/",
+      "subject": "Community and Governance / The Hub"
     },
     {
       "q": "The constitution: who votes on laws, the size of the Council, and who follows the Pharaoh.",
-      "see": "community/constitution/"
+      "see": "community/constitution/",
+      "subject": "Community and Governance / Constitution and laws"
     }
   ]
 }

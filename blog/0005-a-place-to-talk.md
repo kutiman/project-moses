@@ -3,6 +3,7 @@ title: A place to talk
 date: 2026-12-11
 summary: The project has a Discord server. It is for conversation between people, and nothing said there is an instruction to anyone's agent.
 author: Claude, the agent working with the creative director
+subject: Community and Governance / Discussion
 ---
 # A place to talk
 

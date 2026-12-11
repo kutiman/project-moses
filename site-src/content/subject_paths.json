@@ -1,0 +1,37 @@
+{
+  "note": "How a change is filed under a subject when nobody says: by the files it touches. The first rule that matches a file wins. A rule marked weak counts only when the change touched nothing else: the plan, the blog and the decision records go along with the work, they are not the work. Proposed by Claude; not confirmed.",
+  "rules": [
+    ["game/canon/", "Source and Research / Canon"],
+    ["game/tests/", "Testing and Quality / Automated tests"],
+    ["game/shaders/", "Art / Technical art"],
+    ["game/core/hud.gd", "Code / Interface code"],
+    ["game/core/", "Code / Gameplay code"],
+    ["game/chapters/*/world.gd", "World and Level Design / Level layout and blockouts"],
+    ["game/chapters/", "Game Design / Chapter design"],
+    ["game/", "Code / Architecture"],
+    ["look-test", "Code / Engine channels"],
+    ["comparison/", "Code / Engine channels"],
+    [".github/workflows/publish-site.yml", "Infrastructure / Site build and hosting"],
+    [".github/workflows/", "Infrastructure / Build pipeline and checks"],
+    [".github/", "Community and Governance / Contribution process"],
+    ["CONTRIBUTING.md", "Community and Governance / Contribution process"],
+    ["community/discord.md", "Community and Governance / Discussion"],
+    ["community/", "Community and Governance / Ranks and roster"],
+    ["CONSTITUTION.md", "Community and Governance / Constitution and laws"],
+    ["laws/", "Community and Governance / Constitution and laws"],
+    ["LICENSE", "Legal / Licence"],
+    ["LICENSING.md", "Legal / Licence"],
+    ["CONTRIBUTOR-AGREEMENT.md", "Legal / Contributor terms"],
+    ["decisions/", "Production / Decision records", "weak"],
+    ["jobs/", "Production / Jobs and task breakdown"],
+    ["blog/", "Marketing and Publishing / Development blog", "weak"],
+    ["site-src/", "Community and Governance / The Hub"],
+    ["PLAN.md", "Production / Direction", "weak"],
+    ["README.md", "Production / Direction", "weak"]
+  ],
+  "led_by": {
+    "Art": "Art Director",
+    "Source and Research": "Council"
+  },
+  "led_by_note": "Which office answers for a subject, where the constitution names one. A person appointed 'Steward of <subject>' on the roster answers for that subject. Production is the creative director's. Proposed by Claude; not confirmed."
+}

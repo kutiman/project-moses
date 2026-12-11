@@ -32,6 +32,7 @@
     }
   ],
   "every_job_states": [
+    "Its subject, and the part of it",
     "Its goal",
     "The files it may touch",
     "What it depends on",

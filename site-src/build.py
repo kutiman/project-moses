@@ -14,11 +14,14 @@ Needs only Python 3. Everything in ../site is generated; edit the sources here:
     ../blog/*.md       the development blog.
     ../community/      the ranks and the roster.
     ../jobs/*.md       the job board.
+    content/subjects.json   the subjects that making the game is divided into.
+                            Everything else is filed under them.
 
 The Work room also asks GitHub for the repository's pull requests and commits.
 If GitHub cannot be reached, the room says so and the rest of the site still builds.
 """
 import datetime
+import fnmatch
 import html
 import json
 import os
@@ -26,6 +29,7 @@ import posixpath
 import re
 import shutil
 import subprocess
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -48,7 +52,7 @@ UPDATED = PROJECT["updated"]
 
 NAV = [
     ("game/", "The game"),
-    ("how-it-works/", "How it works"),
+    ("subjects/", "Subjects"),
     ("work/", "Work"),
     ("community/", "Community"),
     ("talk/", "Talk"),
@@ -72,6 +76,85 @@ def long_date(iso):
 
 def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+# ------------------------------------------------------------------ subjects: the backbone
+
+SUBJECTS = load("subjects")["subjects"]
+for _s in SUBJECTS:
+    _s["slug"] = slug(_s["title"])
+SUBJECT_RULES = load("subject_paths")
+FILING_ERRORS = []  # mistakes in the project's own files; the build fails on them
+
+
+def find_subject(name):
+    n = name.strip().lower()
+    return next((x for x in SUBJECTS if x["title"].lower() == n or (x.get("was") or "").lower() == n), None)
+
+
+def filed(text, where=None):
+    """Read 'Subject / Part; Subject / Part' into a list of where a thing is filed.
+
+    `where` names one of the project's own files: a subject or part that does not
+    exist is then an error. Without it (text that people typed on GitHub), an
+    unknown subject is passed over.
+    """
+    out = []
+    for piece in re.split(r"\s*;\s*", text or ""):
+        if not piece.strip():
+            continue
+        name, _, part = piece.partition("/")
+        subject = find_subject(name)
+        if subject is None:
+            if where:
+                FILING_ERRORS.append("%s: there is no subject '%s'" % (where, name.strip()))
+            continue
+        part_title = None
+        if part.strip():
+            part_title = next((x["title"] for x in subject["parts"] if x["title"].lower() == part.strip().lower()), None)
+            if part_title is None and where:
+                FILING_ERRORS.append("%s: the subject '%s' has no part '%s'" % (where, subject["title"], part.strip()))
+        entry = {"subject": subject["title"], "part": part_title, "slug": subject["slug"]}
+        if entry not in out:
+            out.append(entry)
+    return out
+
+
+def merge_filed(*lists):
+    out = []
+    for items in lists:
+        for entry in items or []:
+            if entry not in out:
+                out.append(entry)
+    return out
+
+
+def tags_from_paths(paths):
+    """File a change by the files it touches: the first rule that matches each file wins."""
+    counts, weak = {}, {}
+    for path in paths or []:
+        for rule in SUBJECT_RULES["rules"]:
+            pattern, target = rule[0], rule[1]
+            if fnmatch.fnmatch(path, pattern + "*") if "*" in pattern else path.startswith(pattern):
+                # A weak rule (the plan, the blog, a decision record) counts only when nothing else was touched:
+                # those files go along with the work, they are not the work.
+                bucket = weak if len(rule) > 2 and rule[2] == "weak" else counts
+                bucket[target] = bucket.get(target, 0) + 1
+                break
+    out = []
+    for target, _ in sorted((counts or weak).items(), key=lambda kv: -kv[1])[:4]:
+        out = merge_filed(out, filed(target, "subject_paths.json"))
+    return out
+
+
+def subject_chips(tags, root, none="Not filed"):
+    """Small links to the subjects a thing is filed under."""
+    seen, out = [], []
+    for t in tags or []:
+        if t["slug"] not in seen:
+            seen.append(t["slug"])
+            out.append('<a class="subj" href="%ssubjects/%s/">%s</a>' % (root, t["slug"], E(t["subject"])))
+    return " ".join(out) if out else (('<span class="subj none">%s</span>' % E(none)) if none else "")
 
 
 def mark(label, cls=None):
@@ -273,6 +356,7 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
     <div>
       <h4>More rooms</h4>
       <ul>
+        <li><a href="{root}how-it-works/">How it works</a></li>
         <li><a href="{root}chronicle/">The chronicle</a></li>
         <li><a href="{root}community/constitution/">The constitution</a></li>
         <li><a href="{root}community/laws/">The laws</a></li>
@@ -326,6 +410,8 @@ def read_records():
             "who_decides": fields.get("who decides", ""),
             "opened": fields.get("opened", ""),
             "decided": fields.get("decided", ""),
+            "subject": fields.get("subject", ""),
+            "filed": filed(fields.get("subject", ""), "decisions/" + f.name),
             "how_to_reopen": fields.get("how it can be reopened", ""),
             "text": text,
         })
@@ -347,7 +433,7 @@ def plain(md):
 
 # ------------------------------------------------------------------ the rooms
 
-def build_home(records, questions, posts, job_list, people, events):
+def build_home(records, questions, posts, job_list, people, events, items):
     game, jobs, builds, credits = load("game"), load("jobs"), load("builds"), load("credits")
     open_jobs = sum(1 for x in job_list if x["status"] == "Open")
     p = PROJECT
@@ -362,6 +448,7 @@ def build_home(records, questions, posts, job_list, people, events):
     ]
     rooms = [
         ("game/", "The game", "Ten chapters from the Nile to Sinai, and the rules of reverence.", "%d chapters, %s" % (len(game["chapters"]), ("%d in progress" % started) if started else "none started")),
+        ("subjects/", "Subjects", "How the making of the game is divided, and everything filed under each subject.", "%d subjects" % len(SUBJECTS)),
         ("how-it-works/", "How it works", "From an idea to a merged change: the gate, three reviewers, credit.", "The working design"),
         ("jobs/", "Jobs", "Work that is wanted, and what a job may never ask of an agent.", "%d open" % open_jobs),
         ("work/", "Work", "Every change sent to the project, with who sent it and their rank.", "Open: send a pull request"),
@@ -396,6 +483,12 @@ def build_home(records, questions, posts, job_list, people, events):
   <div class="stats">{stats}</div>
   <p class="dim" style="margin-top:12px">Phase {n} of {total}: <strong style="color:var(--sand)">{ptitle}</strong>. {ptext}</p>
 </section>
+<section id="map">
+  <h2>How the game is made</h2>
+  <p class="narrow">Making a game is many kinds of work. The project divides it into {nsub} subjects, and everything here, every job, decision, question and piece of work, is filed under one of them.</p>
+  <div class="subjects">{tiles}</div>
+  <p class="dim"><a href="subjects/">The whole map</a>, with the parts of each subject.</p>
+</section>
 <section id="latest">
   <h2>Latest</h2>
   <ul class="events">{latest}</ul>
@@ -426,6 +519,9 @@ def build_home(records, questions, posts, job_list, people, events):
         vision="".join("<p>%s</p>" % inline(v) for v in p["vision"]),
         state=inline(p["state"]),
         latest="".join(event_row(e, people, "") for e in events[:7]),
+        nsub=len(SUBJECTS),
+        tiles="".join('<a class="tile" href="subjects/%s/"><strong>%s</strong><span>%s</span></a>' % (
+            x["slug"], E(x["title"]), E(subject_counts(x, items, short=True))) for x in SUBJECTS),
         posts="".join(post_card(x, "") for x in list(reversed(posts))[:3]),
         stats="".join('<a class="stat" href="%s"><div class="n">%d</div><div class="l">%s</div></a>' % (h, n, E(l)) for n, l, h in stats),
         n=p["current_phase"], total=len(p["phases"]), ptitle=E(phase["title"]), ptext=inline(phase["text"]),
@@ -528,6 +624,9 @@ def read_jobs(work):
         job = {"id": f.stem, "number": n, "text": text}
         for k in ("title", "kind", "area", "size", "files", "depends", "posted", "posted_by"):
             job[k] = meta.get(k, "")
+        job["filed"] = filed(meta.get("subject", ""), "jobs/" + f.name)
+        if not job["filed"]:
+            FILING_ERRORS.append("jobs/%s: a job must be filed under a subject" % f.name)
         prs = [x for x in work["pulls"] if x.get("job") == n]
         fresh = [x for x in prs if x["state"] == "Waiting" and (today - datetime.date.fromisoformat(x["updated"])).days <= CLAIM_DAYS]
         done = [x for x in prs if x["state"] == "Accepted"]
@@ -556,10 +655,10 @@ def build_jobs(jobs, people):
     c = j["charter"]
     rows = "".join(
         '<tr><td>%d</td><td><a href="%s/">%s</a></td><td>%s</td><td>%s</td><td>%s</td><td>%s%s</td></tr>' % (
-            x["number"], x["id"], E(x["title"]), E(x["kind"]), E(x["area"]), E(x["size"]), mark(x["status"], JOB_CLS[x["status"]]),
+            x["number"], x["id"], E(x["title"]), subject_chips(x["filed"], "../"), E(x["kind"]), E(x["size"]), mark(x["status"], JOB_CLS[x["status"]]),
             (" " + ", ".join(person_tag(w, people, "../") for w in (x["claimed_by"] if x["status"] == "Claimed" else x["done_by"]))) if x["status"] in ("Claimed", "Done") else "")
         for x in jobs)
-    board = ('<div class="scroll"><table><thead><tr><th></th><th>Job</th><th>Kind</th><th>Area</th><th>Size</th><th>State</th></tr></thead><tbody>%s</tbody></table></div>' % rows) if rows else empty("None", "No jobs are posted", "The board is empty.")
+    board = ('<div class="scroll"><table><thead><tr><th></th><th>Job</th><th>Subject</th><th>Kind</th><th>Size</th><th>State</th></tr></thead><tbody>%s</tbody></table></div>' % rows) if rows else empty("None", "No jobs are posted", "The board is empty.")
     take = """
   <h3>How to take a job</h3>
   <ol class="steps narrow">
@@ -610,6 +709,7 @@ def build_jobs(jobs, people):
 <main class="wrap"><div class="prose">
 <div class="scroll"><table class="kv"><tbody>
   <tr><td>State</td><td>{state}{who}</td></tr>
+  <tr><td>Subject</td><td>{subject}</td></tr>
   <tr><td>Files it may touch</td><td>{files}</td></tr>
   <tr><td>Depends on</td><td>{depends}</td></tr>
   <tr><td>Posted</td><td>{posted}, by {by}</td></tr>
@@ -617,7 +717,8 @@ def build_jobs(jobs, people):
 </tbody></table></div>
 {text}
 </div></main>
-""".format(state=mark(x["status"], JOB_CLS[x["status"]]), who=(" " + ", ".join(person_tag(w, people, "../../") for w in who)) if who else "",
+""".format(subject=" · ".join('<a href="../../subjects/%s/">%s</a>%s' % (t["slug"], E(t["subject"]), (' <span class="dim">(%s)</span>' % E(t["part"])) if t["part"] else "") for t in x["filed"]),
+           state=mark(x["status"], JOB_CLS[x["status"]]), who=(" " + ", ".join(person_tag(w, people, "../../") for w in who)) if who else "",
            files=inline(", ".join("`%s`" % f.strip() for f in x["files"].split(","))), depends=E(x["depends"]),
            posted=long_date(x["posted"]), by=E(x["posted_by"]), num=x["number"], text=markdown(x["text"], "jobs", 2))
         page("jobs/%s/" % x["id"], x["title"], "Job %d of Project Moses: %s. %s." % (x["number"], x["title"], x["status"]), body,
@@ -672,12 +773,13 @@ def read_proposals(people):
         up, down = up - both, down - both
         count = lambda names, ranks: sum(1 for w in names if rank_of.get(w) in ranks)
         kind = re.search(r"(?m)^### Kind\s+(.+?)\s*$", x.get("body") or "")
+        subject = re.search(r"(?m)^### Subject\s+(.+?)\s*$", x.get("body") or "")
         labels = {l["name"] for l in x.get("labels", [])}
         out["proposals"].append({
             "number": x["number"], "title": re.sub(r"^\s*Proposal:\s*", "", x["title"]), "by": by,
             "kind": kind.group(1) if kind and kind.group(1) in PROPOSAL_KINDS else "",
             "state": "Accepted" if "accepted" in labels else ("Open" if x["state"] == "open" else "Declined"),
-            "opened": x["created_at"][:10], "link": x["html_url"],
+            "opened": x["created_at"][:10], "link": x["html_url"], "filed": filed(subject.group(1)) if subject else [],
             "votes": {"for": count(up, VOTER_RANKS), "against": count(down, VOTER_RANKS)},
             "citizens": {"for": count(up, ("Citizen",)), "against": count(down, ("Citizen",))}})
     return out
@@ -689,7 +791,7 @@ def build_proposals(props, people):
     cls = {"Open": "open", "Accepted": "done", "Declined": "closed"}
     rows = "".join(
         '<tr><td><a href="%s">#%d</a></td><td>%s%s</td><td>%s</td><td>%d for, %d against</td><td>%d for, %d against</td><td>%s</td></tr>' % (
-            E(x["link"]), x["number"], E(x["title"]), (' <span class="dim">%s</span>' % E(x["kind"])) if x["kind"] else "",
+            E(x["link"]), x["number"], E(x["title"]), ((' <span class="dim">%s</span>' % E(x["kind"])) if x["kind"] else "") + " " + subject_chips(x["filed"], "../"),
             person_tag(x["by"], people, "../"), x["votes"]["for"], x["votes"]["against"], x["citizens"]["for"], x["citizens"]["against"],
             mark(x["state"], cls[x["state"]])) for x in props["proposals"])
     listing = ('<div class="scroll"><table><thead><tr><th></th><th>Proposal</th><th>By</th><th>Votes</th><th>Citizens</th><th>State</th></tr></thead><tbody>%s</tbody></table></div>' % rows) if rows else empty(
@@ -802,7 +904,8 @@ def build_problems():
             rows += "<dt>Approach</dt><dd>%s%s</dd>" % (inline(x["approach"]), m)
         if x.get("open"):
             rows += "<dt>%s</dt><dd>%s</dd>" % (mark("Open"), inline(x["open"]))
-        items.append('<article class="problem" id="p%d"><h3><span class="n">%d</span>%s</h3><dl>%s</dl></article>' % (i, i, E(x["title"]), rows))
+        items.append('<article class="problem" id="p%d"><h3><span class="n">%d</span>%s</h3><p>%s</p><dl>%s</dl></article>' % (
+            i, i, E(x["title"]), subject_chips(filed(x.get("subject", ""), "problems.json"), "../"), rows))
     body = head_block("../", "The hard problems", "The hard problems", "What could make this project fail, the plan's answer to each, and what is still open.")
     body += '<main class="wrap"><section>%s</section></main>' % "".join(items)
     page("problems/", "The hard problems", "The hard problems Project Moses faces and how the plan approaches each.", body, pr, kind="more")
@@ -810,9 +913,9 @@ def build_problems():
 
 def build_decisions(records, questions):
     cards = "".join(
-        '<a class="record" href="%s/"><div class="n">%d</div><div><h3>%s</h3><p>%s %s</p></div></a>' % (
-            r["id"], r["number"], E(r["title"]), record_mark(r["status"]), inline(plain(r["status"]))) for r in records)
-    qs = "".join("<li>%s%s</li>" % (inline(q["q"]), (' <a href="../%s">More</a>' % q["see"]) if q.get("see") else "") for q in questions)
+        '<div class="record"><div class="n">%d</div><div><h3><a href="%s/">%s</a></h3><p>%s %s</p><p>%s</p></div></div>' % (
+            r["number"], r["id"], E(r["title"]), record_mark(r["status"]), inline(plain(r["status"])), subject_chips(r["filed"], "../")) for r in records)
+    qs = "".join("<li>%s%s %s</li>" % (inline(q["q"]), (' <a href="../%s">More</a>' % q["see"]) if q.get("see") else "", subject_chips(q["filed"], "../")) for q in questions)
     body = head_block("../", "Decisions", "Decisions", "Every significant choice is recorded in the open: the question, the options, what was tried, the evidence, the reasons, and how to reopen it.",
                       [("records", "Records"), ("questions", "Open questions"), ("rules", "How decisions work")])
     body += """
@@ -839,7 +942,8 @@ def build_decisions(records, questions):
 </main>
 """.format(d=mark("Decided"), p=mark("Proposed"), o=mark("Open"), cards=cards, qs=qs)
     data = {"records": [{k: (plain(v) if isinstance(v, str) else v) for k, v in r.items() if k != "text"} | {"path": "/decisions/%s/" % r["id"]} for r in records],
-            "open_questions": [q["q"] for q in questions]}
+            "open_questions": [q["q"] for q in questions],
+            "open_questions_filed": [{"question": q["q"], "filed": q["filed"], "see": q.get("see")} for q in questions]}
     page("decisions/", "Decisions", "The decision records and open questions of Project Moses.", body, data)
 
     for r in records:
@@ -865,7 +969,8 @@ def read_posts():
                 meta[k.strip()] = v.strip()
             text = m.group(2).strip() + "\n"
         posts.append({"id": f.stem, "number": int(f.stem[:4]), "title": meta["title"], "date": meta["date"],
-                      "summary": meta["summary"], "author": meta["author"], "image": meta.get("image"), "text": text})
+                      "summary": meta["summary"], "author": meta["author"], "image": meta.get("image"),
+                      "filed": filed(meta.get("subject", ""), "blog/" + f.name), "text": text})
     return posts
 
 
@@ -959,12 +1064,14 @@ def read_work():
     for x in pulls or []:
         state = "Accepted" if x.get("merged_at") else ("Waiting" if x["state"] == "open" else "Turned down")
         job = re.search(r"(?im)^\s*job:\s*#?0*(\d+)\s*$", x.get("body") or "")
+        named = re.search(r"(?im)^\s*subject:[ \t]*(\S.*)$", x.get("body") or "")
         work["pulls"].append({"number": x["number"], "title": x["title"], "by": (x.get("user") or {}).get("login"),
                               "state": state, "draft": bool(x.get("draft")), "opened": x["created_at"][:10],
                               "opened_at": x["created_at"], "closed_at": x.get("merged_at") or x.get("closed_at"),
                               "updated": x["updated_at"][:10], "job": int(job.group(1)) if job else None,
                               "closed": (x.get("merged_at") or x.get("closed_at") or "")[:10] or None, "link": x["html_url"],
-                              "gate": "Not run", "checks": [], "reviews": [], "sha": x["head"]["sha"]})
+                              "gate": "Not run", "checks": [], "reviews": [], "sha": x["head"]["sha"],
+                              "filed": filed(named.group(1)) if named else [], "paths": []})
     for pr in work["pulls"]:
         sha = pr.pop("sha")
         if work["pulls"].index(pr) >= 30:
@@ -981,6 +1088,7 @@ def read_work():
                 result = {"success": "Passed", "failure": "Failed", "cancelled": "Failed", "timed_out": "Failed",
                           "action_required": "Waiting for leave to run"}.get(c.get("conclusion"), "Running")
                 pr["checks"].append({"name": c["name"], "result": result})
+        pr["paths"] = [f["filename"] for f in github("/pulls/%d/files?per_page=100" % pr["number"]) or []]
         results = {c["result"] for c in pr["checks"]}
         pr["gate"] = ("Failed" if "Failed" in results else "Waiting for leave to run" if "Waiting for leave to run" in results
                       else "Running" if "Running" in results else "Passed" if results else "Not run")
@@ -1004,6 +1112,35 @@ def read_work():
             work["commits"].append({"id": f[0], "title": f[3], "by": m.group(1) if m else None, "date": f[2], "at": f[2] + "T12:00:00Z",
                                     "with": helpers_of(f[4]), "link": (REPO_URL + "/commit/" + f[0]) if REPO_URL else None})
     return work
+
+
+def commit_files():
+    """Which files each commit touched, from the local history. Empty if the history is not there."""
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "log", "-400", "--name-only", "--format=%x1e%H"],
+                             capture_output=True, text=True, check=True).stdout
+    except Exception:
+        return {}
+    files = {}
+    for entry in out.split("\x1e"):
+        lines = [l for l in entry.strip().split("\n") if l]
+        if lines:
+            files[lines[0][:7]] = lines[1:]
+    return files
+
+
+def file_work(work, jobs):
+    """File each pull request and commit under subjects.
+
+    A pull request: what its sender wrote on a 'Subject:' line, then the subjects of
+    the job it names, then the files it touches. A commit: the files it touches.
+    """
+    for x in work["pulls"]:
+        job = next((j for j in jobs if j["number"] == x["job"]), None)
+        x["filed"] = merge_filed(x["filed"], job["filed"] if job else [], tags_from_paths(x.pop("paths", [])))
+    touched = commit_files()
+    for c in work["commits"]:
+        c["filed"] = tags_from_paths(touched.get(c["id"][:7]))
 
 
 def agreement_version():
@@ -1066,14 +1203,14 @@ def work_rows(work, people, root, only=None):
     mine = lambda x: only is None or (x["by"] or "").lower() == only.lower()
     pulls = "".join(
         '<tr><td><a href="%swork/%d/">#%d</a></td><td>%s%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
-            root, x["number"], x["number"], E(x["title"]), ' <span class="dim">(draft)</span>' if x["draft"] else "",
+            root, x["number"], x["number"], E(x["title"]), (' <span class="dim">(draft)</span>' if x["draft"] else "") + " " + subject_chips(x.get("filed"), root, None),
             person_tag(x["by"], people, root), mark(x["gate"], GATE_CLS[x["gate"]]), review_summary(x, people),
             mark(x["state"], STATE_CLS[x["state"]]), long_date(x["opened"]))
         for x in work["pulls"] if mine(x))
     commits = "".join(
         '<tr><td>%s</td><td>%s</td><td>%s%s</td><td>%s</td></tr>' % (
             ('<a href="%s"><code>%s</code></a>' % (E(x["link"]), x["id"])) if x["link"] else "<code>%s</code>" % x["id"],
-            E(x["title"]), person_tag(x["by"], people, root),
+            E(x["title"]) + " " + subject_chips(x.get("filed"), root, None), person_tag(x["by"], people, root),
             (' <span class="dim">with %s</span>' % E(", ".join(x["with"]))) if x["with"] else "", long_date(x["date"]))
         for x in work["commits"] if mine(x))
     if pulls:
@@ -1136,6 +1273,7 @@ def build_work(work, people, jobs):
 <section>
   <div class="scroll"><table class="kv"><tbody>
     <tr><td>Sent by</td><td>{by}</td></tr>
+    <tr><td>Subject</td><td>{subject}</td></tr>
     <tr><td>Contributor agreement</td><td>{agreement}</td></tr>
     <tr><td>State</td><td>{state}{draft}</td></tr>
     <tr><td>Opened</td><td>{opened}</td></tr>
@@ -1157,6 +1295,7 @@ def build_work(work, people, jobs):
 </section>
 </main>
 """.format(by=person_tag(x["by"], people, "../../"), state=mark(x["state"], STATE_CLS[x["state"]]),
+           subject=subject_chips(x.get("filed"), "../../"),
            agreement=E(agreement_of(x["by"], people)) + ("" if not agreement_of(x["by"], people).startswith("Not") else
                       ' <span class="dim">This work should not be merged until they have.</span>'),
            draft=' <span class="dim">A draft: the work is not finished.</span>' if x["draft"] else "",
@@ -1269,12 +1408,20 @@ def build_community(ranks, people, work, laws):
         body = head_block("../../../", x["github"], x["github"], "%s%s. Joined %s." % (
             x["rank"], (", " + ", ".join(x["offices"])) if x.get("offices") else "", long_date(x["since"])))
         body = body.replace('<a href="../../../">Project Moses</a> · ', '<a href="../../../">Project Moses</a> · <a href="../../">Community</a> · ')
-        body += '<main class="wrap"><section><h2>Submitted work</h2>%s</section><section><h2>Accepted changes</h2>%s</section>%s</main>' % (
+        worked = {}
+        for item in [i for i in work["pulls"] + work["commits"] if (i["by"] or "").lower() == x["github"].lower()]:
+            for t in {t["slug"]: t for t in item.get("filed") or []}.values():
+                worked[t["slug"]] = (t["subject"], worked.get(t["slug"], ("", 0))[1] + 1)
+        subjects_line = " ".join('<a class="subj" href="../../../subjects/%s/">%s <span class="dim">%d</span></a>' % (k, E(v[0]), v[1])
+                                 for k, v in sorted(worked.items(), key=lambda kv: -kv[1][1]))
+        body += '<main class="wrap"><section><h2>Subjects worked in</h2><p>%s</p></section><section><h2>Submitted work</h2>%s</section><section><h2>Accepted changes</h2>%s</section>%s</main>' % (
+            subjects_line or '<span class="dim">None yet.</span>',
             pulls or '<p class="dim">No pull requests.</p>', commits or '<p class="dim">None yet.</p>',
             ('<p class="dim"><a href="https://github.com/%s">%s on GitHub</a></p>' % (E(x["github"]), E(x["github"]))))
         mine = lambda items: [i for i in items if (i["by"] or "").lower() == x["github"].lower()]
         page("community/people/%s/" % x["github"], x["github"], "%s of Project Moses: rank, offices and work." % x["github"], body,
-             dict(x) | {"pull_requests": mine(work["pulls"]), "commits": mine(work["commits"])}, active="community/", kind="person")
+             dict(x) | {"subjects_worked_in": [{"subject": v[0], "changes": v[1]} for v in worked.values()],
+                        "pull_requests": mine(work["pulls"]), "commits": mine(work["commits"])}, active="community/", kind="person")
 
 
 def build_engine_room():
@@ -1382,6 +1529,13 @@ def build_agents_txt(records, questions, job_list):
         "- The laws: %scommunity/laws/. Who has work in the project: %scredits/" % (SITE_URL, SITE_URL),
         "- Agents hold no rank and do not vote. A rank belongs to a person.",
         "",
+        "SUBJECTS: HOW EVERYTHING IS FILED",
+        "- Making the game is divided into %d subjects, each with parts: %ssubjects/ (data: %ssubjects/index.json)" % (len(SUBJECTS), SITE_URL, SITE_URL),
+        "- The subjects: %s." % ", ".join(x["title"] for x in SUBJECTS),
+        "- Every job, decision, open question, piece of work, proposal and thread is filed under a subject. Each subject has a page and a data twin listing all of it, for example %ssubjects/code/index.json" % SITE_URL,
+        "- To find work in a field, read that subject's data. To file work, write 'Subject / Part' with the titles exactly as listed.",
+        "- A pull request for a job takes the job's subject. Otherwise put a line 'Subject: <subject> / <part>' in its description.",
+        "",
         "LICENCE",
         "- Code: GPL 3.0. Everything else: CC BY-SA 4.0. %slicence/" % SITE_URL,
         "- A person accepts the contributor agreement when they join: %scommunity/agreement/. An agent cannot accept it for them." % SITE_URL,
@@ -1439,13 +1593,15 @@ def read_talk():
     if not m:
         return out
     data = github_graphql('query { repository(owner: "%s", name: "%s") { discussions(first: 50, orderBy: {field: UPDATED_AT, direction: DESC}) '
-                          '{ totalCount nodes { number title url createdAt updatedAt closed upvoteCount author { login } category { name } comments { totalCount } } } } }' % m.groups())
+                          '{ totalCount nodes { number title url body createdAt updatedAt closed upvoteCount author { login } category { name } comments { totalCount } } } } }' % m.groups())
     found = ((data or {}).get("repository") or {}).get("discussions")
     if found is None:
         return out
     out["from_github"], out["total"] = True, found["totalCount"]
     for x in found["nodes"]:
+        subject = re.search(r"(?m)^### Subject\s+(.+?)\s*$", x.get("body") or "")
         out["threads"].append({"number": x["number"], "title": x["title"], "by": (x.get("author") or {}).get("login"),
+                               "filed": filed(subject.group(1)) if subject else [],
                                "category": (x.get("category") or {}).get("name", ""), "replies": x["comments"]["totalCount"],
                                "upvotes": x["upvoteCount"], "closed": bool(x["closed"]), "opened": x["createdAt"][:10],
                                "opened_at": x["createdAt"], "last_activity": x["updatedAt"][:10], "link": x["url"]})
@@ -1464,7 +1620,7 @@ def build_talk(talk, people):
     rows = "".join(
         '<tr><td><a href="%s">%s</a>%s%s</td><td>%s</td><td>%d</td><td>%s</td></tr>' % (
             E(x["link"]), E(x["title"]), (' <span class="dim">%s</span>' % E(x["category"])) if x["category"] else "",
-            ' <span class="dim">(closed)</span>' if x["closed"] else "", person_tag(x["by"], people, "../"), x["replies"], long_date(x["last_activity"]))
+            (' <span class="dim">(closed)</span>' if x["closed"] else "") + " " + subject_chips(x["filed"], "../"), person_tag(x["by"], people, "../"), x["replies"], long_date(x["last_activity"]))
         for x in talk["threads"])
     if rows:
         listing = '<div class="scroll"><table><thead><tr><th>Thread</th><th>Started by</th><th>Replies</th><th>Last activity</th></tr></thead><tbody>%s</tbody></table></div>' % rows
@@ -1508,16 +1664,16 @@ def gather_events(work, people, jobs, props, talk, records, posts, laws):
     """What has happened, newest first, from what the other rooms already know."""
     events = []
 
-    def add(when, kind, text, who=None, link=None):
+    def add(when, kind, text, who=None, link=None, tags=None):
         if when and re.match(r"^\d{4}-\d\d-\d\d", when):
-            events.append({"when": when if "T" in when else when + "T00:00:00Z", "kind": kind, "text": text, "who": who, "link": link})
+            events.append({"when": when if "T" in when else when + "T00:00:00Z", "kind": kind, "text": text, "who": who, "link": link, "filed": tags or []})
 
     for x in people:
         add(x.get("since"), "Joined", "joined the roster", x["github"], "community/people/%s/" % x["github"])
     for x in work["pulls"]:
-        add(x.get("opened_at") or x["opened"], "Work sent", x["title"], x["by"], "work/%d/" % x["number"])
+        add(x.get("opened_at") or x["opened"], "Work sent", x["title"], x["by"], "work/%d/" % x["number"], x["filed"])
         if x["state"] != "Waiting":
-            add(x.get("closed_at") or x["closed"], "Work accepted" if x["state"] == "Accepted" else "Work turned down", x["title"], x["by"], "work/%d/" % x["number"])
+            add(x.get("closed_at") or x["closed"], "Work accepted" if x["state"] == "Accepted" else "Work turned down", x["title"], x["by"], "work/%d/" % x["number"], x["filed"])
     days = {}
     for c in work["commits"]:
         if c["by"] and not c["by"].endswith("[bot]") and not c["title"].startswith("Merge pull request"):
@@ -1527,17 +1683,17 @@ def gather_events(work, people, jobs, props, talk, records, posts, laws):
     for (day, who), d in days.items():
         add(d["at"], "Changes", "%d change%s landed in the project" % (d["n"], "" if d["n"] == 1 else "s"), who, "work/")
     for x in jobs:
-        add(x["posted"], "Job posted", x["title"], None, "jobs/%s/" % x["id"])
+        add(x["posted"], "Job posted", x["title"], None, "jobs/%s/" % x["id"], x["filed"])
     for x in props["proposals"]:
-        add(x["opened"], "Proposal", x["title"], x["by"], "proposals/")
+        add(x["opened"], "Proposal", x["title"], x["by"], "proposals/", x["filed"])
     for x in talk["threads"]:
-        add(x["opened_at"], "Thread", x["title"], x["by"], x["link"])
+        add(x["opened_at"], "Thread", x["title"], x["by"], x["link"], x["filed"])
     for x in records:
-        add(x["opened"], "Decision record", x["title"], None, "decisions/%s/" % x["id"])
+        add(x["opened"], "Decision record", x["title"], None, "decisions/%s/" % x["id"], x["filed"])
     for x in posts:
-        add(x["date"], "Blog post", x["title"], None, "blog/%s/" % x["id"])
+        add(x["date"], "Blog post", x["title"], None, "blog/%s/" % x["id"], x["filed"])
     for x in laws:
-        add(x["passed"], "Law", x["title"], None, "community/laws/%s/" % x["id"])
+        add(x["passed"], "Law", x["title"], None, "community/laws/%s/" % x["id"], x["filed"])
     events.sort(key=lambda e: e["when"], reverse=True)
     return events
 
@@ -1545,7 +1701,8 @@ def gather_events(work, people, jobs, props, talk, records, posts, laws):
 def event_row(e, people, root):
     link = e["link"] if (e["link"] or "").startswith("http") else root + (e["link"] or "")
     who = (person_tag(e["who"], people, root) + " ") if e["who"] else ""
-    return '<li><span class="k">%s</span><span>%s<a href="%s">%s</a></span></li>' % (E(e["kind"]), who, E(link), E(e["text"]))
+    return '<li><span class="k">%s</span><span>%s<a href="%s">%s</a> %s</span></li>' % (
+        E(e["kind"]), who, E(link), E(e["text"]), subject_chips(e.get("filed"), root, None))
 
 
 def build_chronicle(events, people):
@@ -1591,7 +1748,7 @@ def read_laws():
         heading = re.search(r"^# (.*)$", text, re.M)
         laws.append({"id": f.stem, "number": int(f.stem[:4]), "title": meta.get("title") or (heading.group(1) if heading else f.stem),
                      "passed": meta.get("passed", ""), "proposed_by": meta.get("proposed_by", ""), "made_by": meta.get("made_by", ""),
-                     "proposal": meta.get("proposal", ""), "text": text})
+                     "proposal": meta.get("proposal", ""), "filed": filed(meta.get("subject", ""), "laws/" + f.name), "text": text})
     return laws
 
 
@@ -1627,6 +1784,193 @@ def build_laws(laws, people):
              {k: v for k, v in x.items() if k != "text"} | {"markdown": x["text"]}, active="community/", kind="law")
 
 
+# ------------------------------------------------------------------ everything, filed under subjects
+
+def gather_filed(jobs, records, questions, problems, posts, work, props, talk, laws):
+    """One list of everything the Hub knows, each with the subjects it is filed under."""
+    items = []
+
+    def add(kind, title, link, tags, state="", when="", who=None, is_open=False):
+        items.append({"kind": kind, "title": title, "link": link, "filed": tags or [], "state": state, "when": (when or "")[:10], "who": who, "open": is_open})
+
+    for x in jobs:
+        add("Job", x["title"], "jobs/%s/" % x["id"], x["filed"], x["status"], x["posted"], is_open=x["status"] in ("Open", "Claimed"))
+    for x in work["pulls"]:
+        add("Work", x["title"], "work/%d/" % x["number"], x["filed"], x["state"], x["opened"], x["by"], x["state"] == "Waiting")
+    for x in questions:
+        add("Open question", plain(x["q"]), x.get("see") or "decisions/#questions", x["filed"], "Open", is_open=True)
+    for x in records:
+        st = x["status"].lower()
+        state = "Decided" if st.startswith("decided") else "Open" if st.startswith("open") else "Proposed"
+        add("Decision record", x["title"], "decisions/%s/" % x["id"], x["filed"], state, x["opened"], is_open=state != "Decided")
+    for x in props["proposals"]:
+        add("Proposal", x["title"], x["link"], x["filed"], x["state"], x["opened"], x["by"], x["state"] == "Open")
+    for x in talk["threads"]:
+        add("Thread", x["title"], x["link"], x["filed"], "", x["opened"], x["by"])
+    for x in laws:
+        add("Law", x["title"], "community/laws/%s/" % x["id"], x["filed"], "", x["passed"])
+    for i, x in enumerate(problems, 1):
+        add("Hard problem", x["title"], "problems/#p%d" % i, filed(x.get("subject", ""), "problems.json"))
+    for x in posts:
+        add("Blog post", x["title"], "blog/%s/" % x["id"], x["filed"], "", x["date"])
+    for x in work["commits"]:
+        if x["by"] and not x["by"].endswith("[bot]") and not x["title"].startswith("Merge pull request"):
+            add("Change", x["title"], x["link"], x.get("filed"), "", x["date"], x["by"])
+    return items
+
+
+KIND_ORDER = ["Job", "Work", "Open question", "Decision record", "Proposal", "Thread", "Law", "Hard problem", "Blog post", "Change"]
+KIND_HEADING = {"Job": "Jobs", "Work": "Submitted work", "Open question": "Open questions", "Decision record": "Decision records", "Proposal": "Proposals",
+                "Thread": "Threads", "Law": "Laws", "Hard problem": "Hard problems", "Blog post": "From the blog", "Change": "Changes in the history"}
+ITEM_CLS = {"Open": "open", "Claimed": "proposed", "Done": "done", "Withdrawn": "closed", "Waiting": "open", "Accepted": "done", "Turned down": "closed",
+            "Decided": "decided", "Proposed": "proposed", "Declined": "closed"}
+
+
+def under(subject, items):
+    return [i for i in items if any(t["slug"] == subject["slug"] for t in i["filed"])]
+
+
+def subject_counts(subject, items, short=False):
+    mine = under(subject, items)
+    n = lambda kind, only_open=False: sum(1 for i in mine if i["kind"] == kind and (i["open"] or not only_open))
+    parts = [(n("Job", True), "open job"), (n("Work", True), "piece of work waiting"), (n("Open question"), "open question"),
+             (n("Decision record"), "decision record"), (n("Proposal", True), "open proposal"), (n("Thread"), "thread")]
+    if short:
+        parts = parts[:1] + parts[2:3]
+    said = ["%d %s%s" % (c, w.replace("piece of work", "pieces of work") if c != 1 and "piece" in w else w, "" if c == 1 or "piece" in w else "s") for c, w in parts if c]
+    return " · ".join(said) if said else ("Nothing open" if short else "Nothing filed yet" if not mine else "Nothing open")
+
+
+def subject_leads(subject, people):
+    """Who answers for a subject today, from the roster's ranks and offices."""
+    office = SUBJECT_RULES.get("led_by", {}).get(subject["title"])
+    stewards = [x for x in people if any(o.lower() == ("steward of " + subject["title"]).lower() for o in x.get("offices") or [])]
+    holders = [x for x in people if office and office in (x.get("offices") or [])]
+    return office, holders, stewards
+
+
+def item_row(i, people, root, subject=None):
+    link = i["link"] if (i["link"] or "").startswith("http") else root + (i["link"] or "")
+    part = next((t["part"] for t in i["filed"] if subject and t["slug"] == subject["slug"] and t["part"]), None)
+    also = [t for t in i["filed"] if not subject or t["slug"] != subject["slug"]]
+    return "<tr><td><a href=\"%s\">%s</a>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+        E(link), E(i["title"]), (' <span class="dim">also in</span> ' + subject_chips(also, root)) if also and subject else "",
+        E(part) if part else '<span class="dim">The subject as a whole</span>' if subject else subject_chips(i["filed"], root),
+        mark(i["state"], ITEM_CLS.get(i["state"])) if i["state"] else "", person_tag(i["who"], people, root) if i["who"] else "")
+
+
+def build_subjects(items, people):
+    unfiled = [i for i in items if not i["filed"] and i["kind"] != "Change"]
+    cards = ""
+    for x in SUBJECTS:
+        mine = under(x, items)
+        last = max([i["when"] for i in mine if i["when"]] or [""])
+        cards += ('<div class="card subject"><span>%s</span><h3><a href="%s/">%s</a></h3><p class="parts">%s</p><div class="foot">%s%s</div></div>' % (
+            mark(x["mark"]), x["slug"], E(x["title"]), E(" · ".join(pt["title"] for pt in x["parts"])), E(subject_counts(x, items)),
+            (". Last activity %s" % long_date(last)) if last else ""))
+    body = head_block("../", "Subjects", "Subjects", "How the making of the game is divided. Everything on the Hub is filed under one of these subjects.",
+                      [("map", "The map"), ("filing", "How filing works"), ("unfiled", "Not yet filed")])
+    body += """
+<main class="wrap">
+<section id="map">
+  <h2>The map</h2>
+  <div class="legend"><span class="item">{d} named by the creative director</span><span class="item">{p} suggested by Claude, not yet confirmed</span></div>
+  <p class="narrow" style="margin-top:14px">{n} subjects, {np} parts. Each subject has its own page with every job, decision, open question, piece of work, proposal and thread that belongs to it.</p>
+  <div class="grid3" style="margin-top:22px">{cards}</div>
+</section>
+<section id="filing">
+  <h2>How filing works {pm}</h2>
+  <ul class="narrow">
+    <li><strong>Everything is filed under at least one subject,</strong> and where it helps, under one part of it, written as <code>Art / Concept art</code>. A thing that belongs to two subjects is filed under both.</li>
+    <li><strong>A job</strong> names its subject in its header. A job with no subject cannot be posted: the site does not build.</li>
+    <li><strong>A piece of work</strong> takes the subject of the job it is for. Its sender can add a line, <code>Subject: Sound / Music</code>. Failing both, it is filed by the files it touches.</li>
+    <li><strong>A decision record, an open question, a law and a blog post</strong> each name their subject where they are written.</li>
+    <li><strong>A proposal and a thread</strong> ask for the subject in their form.</li>
+    <li><strong>A subject or a part that is not on the map is an error.</strong> The map changes only by a change to <a href="{file}">the subjects file</a>, which the creative director decides.</li>
+  </ul>
+</section>
+<section id="unfiled">
+  <h2>Not yet filed</h2>
+  {unfiled}
+</section>
+</main>
+""".format(d=mark("Decided"), p=mark("Proposed"), pm=mark("Proposed"), n=len(SUBJECTS), np=sum(len(x["parts"]) for x in SUBJECTS), cards=cards,
+           file=E((REPO_URL or "") + "/blob/main/site-src/content/subjects.json"),
+           unfiled=('<div class="scroll"><table><thead><tr><th>What</th><th>Kind</th><th>State</th><th>By</th></tr></thead><tbody>%s</tbody></table></div>' % "".join(
+               "<tr><td><a href=\"%s\">%s</a></td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+                   E(i["link"] if i["link"].startswith("http") else "../" + i["link"]), E(i["title"]), E(i["kind"]),
+                   mark(i["state"], ITEM_CLS.get(i["state"])) if i["state"] else "", person_tag(i["who"], people, "../") if i["who"] else "") for i in unfiled))
+           if unfiled else '<p class="narrow dim">Everything is filed.</p>')
+    def public(i):
+        return {k: v for k, v in i.items() if k != "open"} | {"link": i["link"] if (i["link"] or "").startswith("http") else "/" + (i["link"] or "")}
+    page("subjects/", "Subjects", "The %d subjects that making the Moses game is divided into, with everything filed under each." % len(SUBJECTS), body,
+         {"note": load("subjects")["note"],
+          "how_to_file": "Write 'Subject / Part', for example 'Art / Concept art'. Several are separated by a semicolon. The part is optional. Use the titles exactly as they are listed here.",
+          "subjects": [{"title": x["title"], "mark": x["mark"], "was": x.get("was"), "path": "/subjects/%s/" % x["slug"], "parts": x["parts"],
+                        "filed_here": len(under(x, items)), "open_jobs": sum(1 for i in under(x, items) if i["kind"] == "Job" and i["open"]),
+                        "open_questions": sum(1 for i in under(x, items) if i["kind"] == "Open question")} for x in SUBJECTS],
+          "not_yet_filed": [public(i) for i in unfiled]})
+
+    for x in SUBJECTS:
+        mine = under(x, items)
+        office, holders, stewards = subject_leads(x, people)
+        pharaoh = [q for q in people if q["rank"] == "Pharaoh"]
+        if stewards:
+            leads = "Steward: " + ", ".join(person_tag(q["github"], people, "../../") for q in stewards) + "."
+        elif holders:
+            leads = "%s: %s." % (E(office), ", ".join(person_tag(q["github"], people, "../../") for q in holders))
+        elif x["title"] == "Production":
+            leads = "The creative director: " + ", ".join(person_tag(q["github"], people, "../../") for q in pharaoh) + "."
+        else:
+            leads = ("%s No steward has been appointed. Until one is, the creative director decides." % (
+                ("This subject belongs to the office of the %s, which nobody holds yet." % E(office)) if office else ""))
+        count_part = lambda title: sum(1 for i in mine if any(t["slug"] == x["slug"] and t["part"] == title for t in i["filed"]))
+        parts = "".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+            E(pt["title"]), E(pt.get("covers", "")), str(count_part(pt["title"])) if count_part(pt["title"]) else '<span class="dim">Nothing yet</span>') for pt in x["parts"])
+        sections = ""
+        for kind in KIND_ORDER:
+            rows = [i for i in mine if i["kind"] == kind]
+            if not rows:
+                continue
+            rows.sort(key=lambda i: (not i["open"], i["when"]), reverse=False)
+            if kind in ("Change", "Blog post"):
+                rows.sort(key=lambda i: i["when"], reverse=True)
+            shown = rows[:15] if kind == "Change" else rows
+            sections += ('<section><h2>%s</h2><div class="scroll"><table><thead><tr><th>What</th><th>Part</th><th>State</th><th>By</th></tr></thead><tbody>%s</tbody></table></div>%s</section>' % (
+                KIND_HEADING[kind], "".join(item_row(i, people, "../../", x) for i in shown),
+                ('<p class="dim">The newest %d of %d.</p>' % (len(shown), len(rows))) if len(shown) < len(rows) else ""))
+        workers = {}
+        for i in mine:
+            if i["who"] and i["kind"] in ("Work", "Change"):
+                workers[i["who"]] = workers.get(i["who"], 0) + 1
+        who = " ".join("%s <span class=\"dim\">%d</span>" % (person_tag(w, people, "../../"), c) for w, c in sorted(workers.items(), key=lambda kv: -kv[1]))
+        body = head_block("../../", x["title"], x["title"], "%d parts. %s." % (len(x["parts"]), subject_counts(x, items)))
+        body = body.replace('<a href="../../">Project Moses</a> · ', '<a href="../../">Project Moses</a> · <a href="../">Subjects</a> · ')
+        body += """
+<main class="wrap">
+<section>
+  <div class="scroll"><table class="kv"><tbody>
+    <tr><td>The subject</td><td>{m} {mtext}{was}</td></tr>
+    <tr><td>Who answers for it</td><td>{leads}</td></tr>
+    <tr><td>Who has worked in it</td><td>{who}</td></tr>
+  </tbody></table></div>
+</section>
+<section>
+  <h2>Parts</h2>
+  <div class="scroll"><table><thead><tr><th>Part</th><th>What it covers</th><th>Filed here</th></tr></thead><tbody>{parts}</tbody></table></div>
+</section>
+{sections}
+{nothing}
+<p class="dim" style="margin:26px 0"><a href="../">All subjects</a></p>
+</main>
+""".format(m=mark(x["mark"]), mtext="Named by the creative director." if x["mark"] == "Decided" else "Suggested by Claude, not yet confirmed.",
+           was=(" It began as: %s." % E(x["was"])) if x.get("was") else "", leads=leads, who=who or '<span class="dim">Nobody yet</span>',
+           parts=parts, sections=sections,
+           nothing="" if mine else '<section>%s</section>' % empty("None yet", "Nothing is filed here yet", "The first job, decision or piece of work in this subject will be listed here."))
+        page("subjects/%s/" % x["slug"], x["title"], "%s, one of the subjects of Project Moses: its parts and everything filed under it." % x["title"], body,
+             {"title": x["title"], "mark": x["mark"], "was": x.get("was"), "parts": x["parts"], "filed_here": [public(i) for i in mine]}, active="subjects/", kind="subject")
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -1645,12 +1989,17 @@ def main():
     ranks, people = read_roster()
     work = read_work()
     jobs = read_jobs(work)
+    file_work(work, jobs)
     props = read_proposals(people)
     talk = read_talk()
     laws = read_laws()
+    for q in questions:
+        q["filed"] = filed(q.get("subject", ""), "questions.json")
     events = gather_events(work, people, jobs, props, talk, records, posts, laws)
+    items = gather_filed(jobs, records, questions, load("problems")["problems"], posts, work, props, talk, laws)
 
-    build_home(records, questions, posts, jobs, people, events)
+    build_home(records, questions, posts, jobs, people, events, items)
+    build_subjects(items, people)
     build_game()
     build_how()
     build_jobs(jobs, people)
@@ -1669,6 +2018,20 @@ def main():
     build_problems()
     build_plan()
     build_agents_txt(records, questions, jobs)
+
+    # The forms people fill in on GitHub must offer exactly the subjects on the map.
+    titles = [x["title"] for x in SUBJECTS]
+    for form in [ROOT / ".github" / "ISSUE_TEMPLATE" / "proposal.yml"] + sorted((ROOT / ".github" / "DISCUSSION_TEMPLATE").glob("*.yml")):
+        block = re.search(r"id: subject\n(?:[^\n]*\n)*?[ ]+options:\n((?:[ ]+- [^\n]*\n)+)", form.read_text())
+        offered = re.findall(r"- ([^\n]+)", block.group(1)) if block else []
+        if offered != titles:
+            FILING_ERRORS.append("%s: the subjects it offers are not the subjects on the map" % form.relative_to(ROOT))
+
+    if FILING_ERRORS:
+        print("\nThe site was not built, because the subjects do not add up:")
+        for e in sorted(set(FILING_ERRORS)):
+            print("  " + e)
+        sys.exit(1)
 
     (OUT / "site.json").write_text(json.dumps({
         "site": PROJECT["name"], "about": PROJECT["tagline"], "updated": UPDATED,

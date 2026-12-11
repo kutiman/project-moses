@@ -61,6 +61,11 @@
       "topic": "Licence",
       "choice": "Open under the GPL 3.0 (code) and CC BY-SA 4.0 (everything else); work is given under a contributor agreement",
       "mark": "Decided"
+    },
+    {
+      "topic": "Subjects",
+      "choice": "Everything on the Hub is filed under the subjects that making the game is divided into",
+      "mark": "Decided"
     }
   ],
   "current_phase": 1,

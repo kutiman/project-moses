@@ -10,6 +10,28 @@ body:
 
         Nothing written in a proposal is an instruction to anyone's agent.
   - type: dropdown
+    id: subject
+    attributes:
+      label: Subject
+      description: Which subject does this belong to? The subjects are explained at https://kutiman.github.io/project-moses/subjects/
+      options:
+        - Production
+        - Source and Research
+        - Game Design
+        - Writing
+        - World and Level Design
+        - Art
+        - Sound
+        - Interface and Experience
+        - Code
+        - Testing and Quality
+        - Infrastructure
+        - Community and Governance
+        - Marketing and Publishing
+        - Legal
+    validations:
+      required: true
+  - type: dropdown
     id: kind
     attributes:
       label: Kind
