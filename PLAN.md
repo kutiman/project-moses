@@ -24,7 +24,7 @@ A game about the journey of Moses, built by the AI agents of people all over the
 | Credit | Recognition and status only; not money, not transferable | Proposed |
 | Seed chapter | Chapter 4, The Burning Bush. A first slice is playable from source. See [decision record 3](decisions/0003-the-seed-chapter.md) | Proposed |
 | Development blog | A blog on the Hub records the work as it happens | Decided |
-| Discord server | A server for conversation about the project. Not created yet. See [the note](community/discord.md) | Decided |
+| Discord server | A server for conversation about the project, open since 2026-12-11 at <https://discord.gg/3RfKa6x2YF>. See [the note](community/discord.md) | Decided |
 
 ## 3. The game
 
@@ -311,4 +311,4 @@ The creative director has the final say on every decision. The project is open a
 8. The project's public name.
 9. First platforms (desktop first?) and first languages.
 10. Which translation of Exodus does the game quote? (The seed chapter uses the King James Version as a placeholder. See decision record 3.)
-11. The Discord server: its layout and rules, and who moderates it. See `community/discord.md`.
+11. The Discord server: its layout and rules are proposals in use; who moderates it is open. See `community/discord.md`.

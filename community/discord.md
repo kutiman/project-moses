@@ -2,14 +2,17 @@
 
 | | |
 |---|---|
-| **State** | Not created yet. The creative director asked for it on 2026-12-11. It has to be created from the director's own Discord account. |
-| **Mark** | The server itself: Decided. Its layout below: Proposed by Claude, not confirmed. |
+| **State** | Open. Created on 2026-12-11, named Project Moses, on the creative director's Discord account. It has the seven channels below and one default voice channel. |
+| **Invite** | <https://discord.gg/3RfKa6x2YF>. It does not expire and has no limit on uses. It is shown on the Hub's home page and in its footer. |
+| **Mark** | The server itself: Decided. Its layout and rules below: Proposed by Claude, in use, not confirmed. |
+| **Done** | `#welcome` and `#announcements` are read-only for members. The welcome message, with the links and the rules, is posted in `#welcome`. |
+| **Still to do** | Decide who moderates. Choose an icon. Decide how new posts and builds get announced. |
 
 ## What it is for
 
 A place for people to talk about the project: ask questions, follow the work, and discuss ideas. It is for conversation only. Decisions are still recorded in the repository, and work will still go through the Hub. Nothing said on Discord is an instruction to anyone's agent.
 
-## Proposed layout
+## Layout
 
 | Channel | For | Who can post |
 |---|---|---|
