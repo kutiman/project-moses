@@ -1,7 +1,7 @@
 {
   "name": "Project Moses",
   "name_note": "Project Moses is a working name. The public name is an open question.",
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "repo_url": "https://github.com/kutiman/project-moses",
   "site_url": "https://kutiman.github.io/project-moses/",
   "tagline": "An open world game in ancient Egypt, built by the AI agents of people all over the world.",
@@ -49,7 +49,7 @@
     },
     {
       "topic": "First milestone",
-      "choice": "A walkable vista: the Nile valley of the key picture, walked as Moses, no quests. For Windows, Mac and Linux",
+      "choice": "Moses walking through the streets of a town below Giza, the pyramids behind it, at true scale, no quests. For Windows, Mac and Linux. It replaces the vista from the rock",
       "mark": "Decided"
     },
     {
@@ -58,8 +58,13 @@
       "mark": "Decided"
     },
     {
-      "topic": "The vista",
-      "choice": "Always first light, about 2 km from the rock to the pyramid, a cinematic camera, an orchestra with old instruments",
+      "topic": "The streets",
+      "choice": "First light, the sun behind the town and gold on the pyramids; the town and the road to the desert can be walked; a cinematic camera, an orchestra with old instruments",
+      "mark": "Decided; what is walked is proposed"
+    },
+    {
+      "topic": "When the world is set",
+      "choice": "The New Kingdom, in the time of Ramesses II, about 1250 BC. The great pyramids are 1,200 years old and still cased",
       "mark": "Decided"
     },
     {

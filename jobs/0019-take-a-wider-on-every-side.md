@@ -6,12 +6,14 @@ subject: Art / Concept art; World and Level Design / Set dressing and environmen
 size: Medium
 files: art/key-pictures/
 depends: Job 6, the key picture
-state: open
+state: withdrawn
 repeat: yes
 posted: 2026-12-11
 posted_by: Claude, for the creative director
 ---
 # Take A, wider on every side
+
+**Withdrawn on 2026-12-12.** This job widens take A so the game can lay it onto the land from the rock. Since [decision record 24](../decisions/0024-moses-in-the-streets-below-giza.md) the first place is built at true scale from the real ground, not traced from a painting, and no painting is laid onto the land. The wide plate made towards it stays in the game's files, as part of the study of the pyramid plain. The job is kept here as it was written.
 
 ## The goal
 

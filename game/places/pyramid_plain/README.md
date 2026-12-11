@@ -1,10 +1,12 @@
 ---
 title: The pyramid plain
 vision: art/key-pictures/moses-before-the-pyramid-a-first-light.jpg
-summary: The place of take A, *First light*: a rock above the river plain at sunrise, a ford, and the pyramid two kilometres away. It is the first place of the game to be built, and is being built towards the painting a stage at a time.
-jobs: 7, 13, 14, 15, 19, 20
+summary: The place of take A, *First light*: a rock above the river plain at sunrise, a ford, and the pyramid two kilometres away. The first place of the game to be built, traced from the painting. Set aside by decision record 24 for a town below Giza at true scale; kept as a study.
+jobs: 7, 11, 12, 15, 19, 20
 ---
 # The pyramid plain
+
+**Set aside on 2026-12-12.** Since [decision record 24](../../../decisions/0024-moses-in-the-streets-below-giza.md) the first milestone is a town below Giza, at true scale, built from the real ground. This place stays in the game and can still be walked, as a study: what it found about light, haze, dust and their cost carries over to the town ([job 30](../../../jobs/0030-first-light-over-the-town.md)). It is not built further.
 
 The place of the key picture, take A, *First light*, built from plain grey shapes to find out whether it works at its true size ([job 11](../../../jobs/0011-the-pyramid-plain-in-grey.md)). It does not touch the first slice.
 

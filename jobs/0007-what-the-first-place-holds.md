@@ -12,6 +12,8 @@ posted_by: Claude, for the creative director
 ---
 # List everything the first place holds
 
+**Set aside on 2026-12-12.** Since [decision record 24](../decisions/0024-moses-in-the-streets-below-giza.md) the first milestone is a town below Giza at true scale, not the pyramid plain. The list made for this job stands as a record of that place, and as the pattern for the town's list, [job 27](0027-the-towns-plan-and-everything-the-street-holds.md).
+
 ## The goal
 
 "Make the world" is not a job. This job turns one place into a list of things that can each be made by one person or agent in one sitting.
