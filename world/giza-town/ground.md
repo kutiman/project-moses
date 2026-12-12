@@ -189,7 +189,7 @@ Giza is at 29.98° N. In 1250 BC the earth's axis was tilted about 23.86° (23.4
 - The top of the Great Pyramid, 190 m above the fields, sees about 0.44° further over the curve of the earth. It catches the sun about 2 minutes before the fields do.
 - The hills across the river, on the eastern horizon at 12 to 16 km, hold the sun back from the valley floor by about another 0.6 to 0.8°, or 3 to 4 minutes. This is a guess from their height of 150 to 200 m. They do not block the pyramids' tops.
 - So for **five or six minutes** the tops of the pyramids, then their east faces from the top down, stand in gold over a town still in blue shadow.
-- After that the low sun rakes the roofs and the east walls. Streets that run east to west fill with light along their length. Streets that run north to south stay in shadow: with houses 6 m high either side of a 3 m street, the sun does not reach the ground there all morning in Peret.
+- After that the low sun rakes the roofs and the east walls. Streets that run east to west catch it on their south-facing fronts first, from the top down. Their floors stay in shade a while longer: with houses about 5 m high either side of a 6 m street, for the first hour or more in midwinter and about 40 minutes by March, because the sun rises well south of the street's line ([the-town.md](the-town.md), corrected 2026-12-12). Streets that run north to south stay in shadow: with houses 6 m high either side of a 3 m street, the sun does not reach the ground there all morning in Peret.
 
 This is what record 24 hoped for. On the real map, the real sun does it.
 
