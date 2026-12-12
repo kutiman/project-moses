@@ -188,7 +188,7 @@ def build_houses():
 
 def place_things(houses):
     thing("Moses starts", -172, 0, note="On the landing, facing west up the main street")
-    for i, b in enumerate((-24, -14, -4, 6, 16, 24)):
+    for i, b in enumerate((-24, -14, -11, 7, 16, 24)):     # the middle left clear: Moses lands there
         thing("Market stall under an awning", -172 + (i % 2) * 6, b + 4)
     thing("Boat at the quay", -192, -12); thing("Boat at the quay", -192, 14)
     thing("Steps down to the water", -183, 0)
