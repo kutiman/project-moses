@@ -60,6 +60,7 @@ The milestone is broken into thirteen new jobs and two rewritten ones. In order 
 | 12 | [33. The pyramids and the Sphinx in the time of Ramesses](../jobs/0033-the-pyramids-and-the-sphinx-in-the-time-of-ramesses.md) | Build | Job 25 |
 | 13 | [34. The people of the town](../jobs/0034-the-people-of-the-town.md) | Build | Job 26 |
 | 14 | [35. The animals of the street](../jobs/0035-the-animals-of-the-street.md) | Build | Job 9's pattern |
+| 14a | [38. The fields, the canal and the road to the Sphinx](../jobs/0038-the-fields-the-canal-and-the-road.md) (added by job 27) | Build | Job 27 |
 | 15 | [37. The streets below Giza, walkable](../jobs/0037-the-streets-below-giza-walkable.md): everything put together, and the first named release | Build | All of the above, and [job 18](../jobs/0018-a-build-for-every-merge.md) |
 
 Jobs 25, 26 and 28 can start today and run side by side. So can the figure (job 14), already under way.
@@ -91,3 +92,4 @@ Jobs 25, 26 and 28 can start today and run side by side. So can the figure (job 
 
 - 2026-12-12: opened and decided. The goal is the director's. Three questions put by Claude and answered by the director. The jobs and the points marked as Claude's are Claude's.
 - 2026-12-12: job 25 laid out three spots for the town. The director chose A, the Sphinx road.
+- 2026-12-12: job 27's plan put the town on a mound with water round it and a dyke road to the Sphinx, and added job 38 for the fields, the canal and the road.

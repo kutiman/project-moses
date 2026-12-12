@@ -5,7 +5,7 @@ area: The world
 subject: World and Level Design / Set dressing and environmental storytelling; Art / Art direction; Testing and Quality / Performance and compatibility
 size: Large
 files: game/places/giza_town/
-depends: Jobs 13, 14 and 29 to 36. Job 18 for the builds
+depends: Jobs 13, 14, 29 to 36 and 38. Job 18 for the builds
 state: open
 posted: 2026-12-12
 posted_by: Claude, for the creative director
@@ -22,7 +22,7 @@ This is where it arrives ([decision record 24](../decisions/0024-moses-in-the-st
 
 ## What to do
 
-- **Put the parts together** in the town of [job 29](0029-the-town-below-giza-in-grey.md): the surfaces ([13](0013-sand-rock-and-white-stone.md)), the light ([30](0030-first-light-over-the-town.md)), the houses ([31](0031-a-kit-of-mud-brick-houses.md)) and the things of the street ([32](0032-the-things-of-the-street.md)), the pyramids and the Sphinx ([33](0033-the-pyramids-and-the-sphinx-in-the-time-of-ramesses.md)), the people ([34](0034-the-people-of-the-town.md)) and the animals ([35](0035-the-animals-of-the-street.md)), Moses ([14](0014-a-figure-of-moses-seen-from-behind.md)), and the camera and the steps ([36](0036-walking-him-through-the-streets.md)).
+- **Put the parts together** in the town of [job 29](0029-the-town-below-giza-in-grey.md): the surfaces ([13](0013-sand-rock-and-white-stone.md)), the light ([30](0030-first-light-over-the-town.md)), the houses ([31](0031-a-kit-of-mud-brick-houses.md)) and the things of the street ([32](0032-the-things-of-the-street.md)), the pyramids and the Sphinx ([33](0033-the-pyramids-and-the-sphinx-in-the-time-of-ramesses.md)), the fields, the canal and the road ([38](0038-the-fields-the-canal-and-the-road.md)), the people ([34](0034-the-people-of-the-town.md)) and the animals ([35](0035-the-animals-of-the-street.md)), Moses ([14](0014-a-figure-of-moses-seen-from-behind.md)), and the camera and the steps ([36](0036-walking-him-through-the-streets.md)).
 - **Dress it** so that the eye travels to the pyramids: what hangs over a street, where a wall breaks, where the view opens. Use the kit list of [job 27](0027-the-towns-plan-and-everything-the-street-holds.md).
 - **Make it move:** wind in the cloak and in the awnings, smoke from the ovens, doves lifting from a roof, dust in the sun.
 - **Keep it true:** true sizes and true distances throughout. Nothing is scaled up for the picture.
