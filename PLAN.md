@@ -110,6 +110,7 @@ The order below and the jobs are proposed in decision record 24. The map comes f
 | 12 | The pyramids and the Sphinx, in the time of Ramesses | [33](jobs/0033-the-pyramids-and-the-sphinx-in-the-time-of-ramesses.md) | Step 1 |
 | 13 | The people of the town | [34](jobs/0034-the-people-of-the-town.md) | Step 2 |
 | 14 | The animals of the street | [35](jobs/0035-the-animals-of-the-street.md) | [Job 9](jobs/0009-the-goat-from-a-picture-to-the-game.md)'s pattern |
+| 14a | The fields, the canal and the road to the Sphinx | [38](jobs/0038-the-fields-the-canal-and-the-road.md) | Step 4 |
 | 15 | Everything put together, walkable, and the first named release | [37](jobs/0037-the-streets-below-giza-walkable.md) | All of the above, and [job 18](jobs/0018-a-build-for-every-merge.md) |
 
 Two trials from before still run beside these: the goat, one model brought into the game ([job 9](jobs/0009-the-goat-from-a-picture-to-the-game.md)), and the budget for a model, now answered ([job 10](jobs/0010-how-heavy-may-a-model-be.md)).

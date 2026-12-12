@@ -23,6 +23,7 @@ From the sizes, places and states in [job 25](0025-the-real-ground-below-giza.md
 - **The three great pyramids,** cased in white limestone, with the wear of twelve centuries: weathering, dark streaks where water ran, sand drifted against the bases, and whatever job 25 finds was missing or broken.
 - **Their tips as pieces of their own.** Take A paints a gilded tip. Whether the game's pyramids have one is a question of the look, open in record 24. Make the tip separate so both can be shown.
 - **The queens' pyramids, the causeways and the temples,** in simpler forms. From the town most of them are low shapes on the plateau's edge.
+- **The forecourt at the end of the walk,** seen close. [Job 27](0027-the-towns-plan-and-everything-the-street-holds.md)'s road ends between the Sphinx temple and the temple of Thutmose I, before the door of Amenhotep II's temple, 60 m from the Sphinx. Their fronts, their shut doors and the Sphinx's enclosure wall of mud brick need the detail of things seen close (lines 66 to 69 of [its list](../world/giza-town/kit-list.md)).
 - **The Sphinx,** in the state job 25 finds for the time: cleared of sand by Thutmose IV, with his stele between its paws and the mud-brick wall around its hollow. Traces of paint, if job 25 finds them.
 - **The surface of the plateau** around them, if [job 13](0013-sand-rock-and-white-stone.md) has not made it by then.
 

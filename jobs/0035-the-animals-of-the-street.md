@@ -22,6 +22,7 @@ The town below Giza ([decision record 24](../decisions/0024-moses-in-the-streets
 - **Donkeys:** standing, walking, with a load, and ridden. Donkeys were the animals of the road in this time, not camels ([the report for job 23](../reports/which-ancient-egypt.md)).
 - **Goats** in a pen or led through a street. [Job 9](0009-the-goat-from-a-picture-to-the-game.md)'s goat is the first; use it if it is done.
 - **Dogs,** lying in a doorway and trotting.
+- **Pigs,** in a pen and loose in a back street. Amarna's villagers kept them, fed on grain ([job 26](0026-a-new-kingdom-town-street-by-street.md)).
 - **A cat** on a wall.
 - **Birds:** doves on the roofs, a kite turning overhead, egrets by a canal.
 
