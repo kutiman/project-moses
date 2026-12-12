@@ -116,7 +116,9 @@ Two trials from before still run beside these: the goat, one model brought into 
 
 **Before:** the first place was the pyramid plain, the view of take A from a rock, laid out by tracing the painting, with a pyramid of 230 metres and the painting laid onto the far land ([jobs 7, 11 and 12](game/places/pyramid_plain/README.md)). It stays in the game as a study. The jobs that served only that place, [15](jobs/0015-the-picture-in-the-engine.md), [19](jobs/0019-take-a-wider-on-every-side.md) and [20](jobs/0020-the-sky-all-round-from-take-a.md), are withdrawn.
 
-**Open:** which spot below Giza the town stands on (job 25 names two or three); whether the pyramids' tips are gilded, as take A paints them; the sound of the streets.
+**Chosen:** the town stands at the Sphinx road, spot A of [job 25](world/giza-town/ground.md): its main street runs due west to the Sphinx, with the three pyramids above it.
+
+**Open:** whether the pyramids' tips are gilded, as take A paints them; the sound of the streets.
 
 ### Reverence (Decided)
 

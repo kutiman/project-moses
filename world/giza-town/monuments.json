@@ -1,0 +1,840 @@
+{
+  "about": "The monuments of Giza as they stood around 1250 BC, in the time of Ramesses II. Job 25. Prepared by Claude, an agent working with the creative director. Read ground.md for what each field means and where each number comes from.",
+  "frame": {
+    "origin": "The middle of the Great Pyramid's base",
+    "origin_lat_lon": [
+      29.979175,
+      31.134358
+    ],
+    "origin_source": "W-khufu",
+    "x": "metres east of the origin",
+    "y": "metres north of the origin",
+    "metres_per_degree": {
+      "lat": 110852,
+      "lon": 96486,
+      "note": "WGS84 at 30 degrees north; the error over 3 km is under a metre"
+    },
+    "heights": "metres above mean sea level (SRTM uses the EGM96 geoid)",
+    "turn": "degrees the base is turned from the true north-south line; negative is anticlockwise (west of north)",
+    "faces": "degrees clockwise from true north that the monument looks toward, for things that face one way"
+  },
+  "fields": {
+    "base": "side of the base in metres when whole, or [east-west, north-south]",
+    "height": "height in metres when whole; null when not known",
+    "ground": "height of the ground the monument stands on, metres above sea level",
+    "accuracy_m": "how far the position may be off, in metres",
+    "guess": "the fields that are guesses rather than measured or published figures",
+    "state_1250_bc": "what it was like in the time of Ramesses II, with what is known and what is guessed"
+  },
+  "sources": {
+    "W-khufu": "Wikipedia, Great Pyramid of Giza: https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza",
+    "W-khafre": "Wikipedia, Pyramid of Khafre: https://en.wikipedia.org/wiki/Pyramid_of_Khafre",
+    "W-menkaure": "Wikipedia, Pyramid of Menkaure: https://en.wikipedia.org/wiki/Pyramid_of_Menkaure",
+    "W-plateau": "Wikipedia, Giza Plateau: https://en.wikipedia.org/wiki/Giza_Plateau",
+    "W-G1a": "Wikipedia, Pyramid G1-a: https://en.wikipedia.org/wiki/Pyramid_G1-a",
+    "W-G1b": "Wikipedia, Pyramid G1-b: https://en.wikipedia.org/wiki/Pyramid_G1-b",
+    "W-G1c": "Wikipedia, Pyramid G1-c: https://en.wikipedia.org/wiki/Pyramid_G1-c",
+    "W-G2a": "Wikipedia, Pyramid G2-a: https://en.wikipedia.org/wiki/Pyramid_G2-a",
+    "W-G3a": "Wikipedia, Pyramid G3-a: https://en.wikipedia.org/wiki/Pyramid_G3-a",
+    "W-G3b": "Wikipedia, Pyramid G3-b: https://en.wikipedia.org/wiki/Pyramid_G3-b",
+    "W-G3c": "Wikipedia, Pyramid G3-c: https://en.wikipedia.org/wiki/Pyramid_G3-c",
+    "W-sphinx": "Wikipedia, Great Sphinx of Giza: https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza",
+    "W-stele": "Wikipedia, Dream Stele: https://en.wikipedia.org/wiki/Dream_Stele",
+    "W-ship": "Wikipedia, Khufu ship: https://en.wikipedia.org/wiki/Khufu_ship",
+    "W-eastfield": "Wikipedia, Giza East Field: https://en.wikipedia.org/wiki/Giza_East_Field",
+    "W-westfield": "Wikipedia, Giza West Field: https://en.wikipedia.org/wiki/Giza_West_Field",
+    "W-khentkaus": "Wikipedia, Pyramid of Khentkaus I: https://en.wikipedia.org/wiki/Pyramid_of_Khentkaus_I",
+    "petrie": "W. M. F. Petrie, The Pyramids and Temples of Gizeh (1883): centre-to-centre distances and orientations, as tabled at https://home.hiwaay.net/~jalison/gpsp.html and https://www.rombergintegrali.org/gizapiramitleri/Pyramids_and_Temples_of_Gizeh/c13.html",
+    "orient-2013": "The orientations of the Giza pyramids and associated structures (2013): https://arxiv.org/pdf/1302.5622",
+    "legon": "J. Legon, The plan of the Giza pyramids, Discussions in Egyptology 10 (1988): the three pyramids fit a rectangle of 1,417.5 by 1,732 royal cubits: https://gizamedia.rc.fas.harvard.edu/documents/legon_de_10_1988.pdf",
+    "harvard-a2": "Giza Project, Harvard, Temple of Amenhetep II: https://giza.fas.harvard.edu/sites/2082/full/",
+    "hassan": "Selim Hassan, The Great Sphinx and its Secrets (1953): https://gizapyramids.org/static/pdf%20library/hassan_sphinx.pdf",
+    "aera-crow": "AERA, The Wall of the Crow: https://aeraweb.org/wall-of-the-crow/",
+    "aera-city": "AERA, The Lost City of the Pyramids: https://aeraweb.org/projects/lost-city/",
+    "sheisha": "Sheisha et al. 2022, Nile waterscapes facilitated the construction of the Giza pyramids, PNAS (CC BY-NC-ND; read, not copied): https://pmc.ncbi.nlm.nih.gov/articles/PMC9477388",
+    "srtm": "SRTM 1 arc-second elevation, NASA/USGS, public domain, from the AWS Open Data terrain tiles: https://registry.opendata.aws/terrain-tiles/"
+  },
+  "town": {
+    "spot": "A",
+    "name": "The Sphinx road",
+    "x": 1100.0,
+    "y": -440.0,
+    "accuracy_m": "the middle of a spot a few hundred metres across",
+    "ground": 15.5,
+    "mound": 2.0,
+    "main_street_bearing": 273,
+    "note": "Chosen by the creative director on 2026-12-12 (decision record 24). The main street runs due west, bearing 273 degrees, to the Sphinx and Khafre's valley temple, 790 m off, with Khafre's pyramid above them. The ground is valley floor that flooded, so the town stands on a mound about 2 m high (a guess). See ground.md, spot A."
+  },
+  "monuments": [
+    {
+      "id": "khufu",
+      "name": "The Great Pyramid, of Khufu (G1)",
+      "kind": "pyramid",
+      "x": 0.0,
+      "y": 0.0,
+      "accuracy_m": 2,
+      "base": 230.33,
+      "height": 146.6,
+      "slope": "51°50′40″",
+      "turn": -0.062,
+      "ground": 60,
+      "guess": [
+        "ground"
+      ],
+      "sources": [
+        "W-khufu",
+        "petrie",
+        "orient-2013",
+        "W-plateau"
+      ],
+      "state_1250_bc": "About 1,300 years old, whole, and cased in smooth white Tura limestone: the casing was taken for Cairo's buildings after an earthquake loosened it in AD 1303, long after this time (W-khufu). Known. What crowned the top, and whether it was gilded, is not known: that is a question for the concept art (decision record 24). The turn is Petrie's figure for the casing, 3′43″ west of north."
+    },
+    {
+      "id": "khufu-temple",
+      "name": "Khufu's pyramid temple",
+      "kind": "temple",
+      "x": 141,
+      "y": 0,
+      "accuracy_m": 15,
+      "base": [
+        52,
+        40
+      ],
+      "height": null,
+      "ground": 60.1,
+      "guess": [
+        "x",
+        "y",
+        "base",
+        "ground"
+      ],
+      "sources": [
+        "W-khufu"
+      ],
+      "state_1250_bc": "Against the middle of the east face. Its basalt floor survives today. In 1250 BC it was 1,300 years old and its cult long ended; how much of its walls still stood is not known. A guess: roofless walls, the basalt court open."
+    },
+    {
+      "id": "khufu-causeway",
+      "name": "Khufu's causeway",
+      "kind": "causeway",
+      "from": [
+        167,
+        0
+      ],
+      "to": [
+        800,
+        250
+      ],
+      "accuracy_m": 150,
+      "width": 18,
+      "guess": [
+        "to",
+        "width"
+      ],
+      "sources": [
+        "W-khufu"
+      ],
+      "state_1250_bc": "Ran from the pyramid temple down the edge of the plateau to the valley temple near the water. Its line below the plateau and its length are not known (a figure of 692 m appears in some summaries, unchecked). Drawn as a guess."
+    },
+    {
+      "id": "khufu-valley-temple",
+      "name": "Khufu's valley temple",
+      "kind": "temple",
+      "x": 800,
+      "y": 250,
+      "accuracy_m": 150,
+      "base": [
+        50,
+        50
+      ],
+      "height": null,
+      "ground": 15.5,
+      "guess": [
+        "x",
+        "y",
+        "base",
+        "height",
+        "ground"
+      ],
+      "sources": [
+        "W-khufu"
+      ],
+      "state_1250_bc": "Lies today under the village of Nazlet el-Samman; its form and size are unknown (W-khufu). Drawn as a guess. By 1250 BC the harbour it served had gone low (sheisha), so it stood at the edge of fields, not water."
+    },
+    {
+      "id": "khufu-boat-pits",
+      "name": "Khufu's boat pits, south side",
+      "kind": "pit",
+      "x": 8,
+      "y": -124,
+      "accuracy_m": 15,
+      "base": [
+        43.4,
+        5.9
+      ],
+      "height": 0,
+      "ground": 60.0,
+      "guess": [
+        "ground"
+      ],
+      "sources": [
+        "W-ship"
+      ],
+      "state_1250_bc": "Sealed under limestone slabs, with the dismantled cedar boat inside (found in 1954). Nothing showed above ground but a row of slabs. The size is the boat's."
+    },
+    {
+      "id": "G1a",
+      "name": "Queen's pyramid G1-a",
+      "kind": "queen_pyramid",
+      "x": 183.6,
+      "y": -37.6,
+      "accuracy_m": 10,
+      "base": 49.5,
+      "height": 30.25,
+      "slope": "about 51°50′",
+      "turn": 0,
+      "ground": 60.0,
+      "guess": [
+        "ground",
+        "turn"
+      ],
+      "sources": [
+        "W-G1a",
+        "W-eastfield"
+      ],
+      "state_1250_bc": "Whole and cased: it has since lost two-thirds of its height (W-G1a). Cased is a guess from the main pyramid."
+    },
+    {
+      "id": "G1b",
+      "name": "Queen's pyramid G1-b",
+      "kind": "queen_pyramid",
+      "x": 183.4,
+      "y": -97.4,
+      "accuracy_m": 10,
+      "base": 50,
+      "height": 30,
+      "slope": "about 51°50′",
+      "turn": 0,
+      "ground": 60.4,
+      "guess": [
+        "y",
+        "ground",
+        "turn"
+      ],
+      "sources": [
+        "W-G1b",
+        "W-eastfield"
+      ],
+      "state_1250_bc": "Whole. Stands 10 m south of G1-a (W-G1b); its y is set from that, as its published coordinates are rounded to the second."
+    },
+    {
+      "id": "G1c",
+      "name": "Queen's pyramid G1-c, of Henutsen",
+      "kind": "queen_pyramid",
+      "x": 183.1,
+      "y": -146.9,
+      "accuracy_m": 10,
+      "base": 46.25,
+      "height": 29.6,
+      "slope": "about 51°50′",
+      "turn": 0,
+      "ground": 60.6,
+      "guess": [
+        "ground",
+        "turn"
+      ],
+      "sources": [
+        "W-G1c"
+      ],
+      "state_1250_bc": "Whole. Its chapel became the temple of Isis, Mistress of the Pyramids, but that temple is later than this time (Third Intermediate Period), so it is left out."
+    },
+    {
+      "id": "east-field",
+      "name": "The East Field: mastabas of Khufu's family (cemetery G 7000)",
+      "kind": "cemetery",
+      "x": 293,
+      "y": -108,
+      "accuracy_m": 40,
+      "area": [
+        [
+          220,
+          40
+        ],
+        [
+          400,
+          40
+        ],
+        [
+          400,
+          -230
+        ],
+        [
+          220,
+          -230
+        ]
+      ],
+      "height": 6,
+      "ground": 52.3,
+      "guess": [
+        "area",
+        "height",
+        "ground"
+      ],
+      "sources": [
+        "W-eastfield"
+      ],
+      "state_1250_bc": "Rows of flat-topped stone tombs (mastabas) east of the queens' pyramids. Their heights, 4 to 8 m, and the area are guesses. Old and robbed by this time, but standing."
+    },
+    {
+      "id": "west-field",
+      "name": "The West Field: mastabas of the court",
+      "kind": "cemetery",
+      "x": -280,
+      "y": 60,
+      "accuracy_m": 80,
+      "area": [
+        [
+          -430,
+          260
+        ],
+        [
+          -130,
+          260
+        ],
+        [
+          -130,
+          -120
+        ],
+        [
+          -430,
+          -120
+        ]
+      ],
+      "height": 6,
+      "ground": 63.0,
+      "guess": [
+        "x",
+        "y",
+        "area",
+        "height",
+        "ground"
+      ],
+      "sources": [
+        "W-westfield"
+      ],
+      "state_1250_bc": "Streets of mastabas west of the Great Pyramid. Seen from the town, they are hidden behind the pyramids. Area and heights are guesses."
+    },
+    {
+      "id": "khafre",
+      "name": "The pyramid of Khafre (G2)",
+      "kind": "pyramid",
+      "x": -333.3,
+      "y": -354.9,
+      "accuracy_m": 5,
+      "base": 215.25,
+      "height": 143.5,
+      "slope": "53°10′",
+      "turn": -0.091,
+      "ground": 70,
+      "guess": [],
+      "sources": [
+        "W-khafre",
+        "petrie",
+        "legon"
+      ],
+      "state_1250_bc": "Whole and cased; the top of its casing still stands today (W-khafre). The position comes from Petrie's distances between the centres (486.9 m to Khufu, 454.0 m to Menkaure) and Menkaure's position below; Wikipedia's rounded coordinates agree to within 20 m. It stands on rock 10 m higher than Khufu's (W-khafre), so from the town it can look the taller. The turn is Petrie's, 5′26″ west of north."
+    },
+    {
+      "id": "khafre-temple",
+      "name": "Khafre's pyramid temple",
+      "kind": "temple",
+      "x": -170,
+      "y": -355,
+      "accuracy_m": 20,
+      "base": [
+        110,
+        50
+      ],
+      "height": null,
+      "ground": 70.1,
+      "guess": [
+        "x",
+        "y",
+        "base",
+        "ground"
+      ],
+      "sources": [
+        "W-khafre"
+      ],
+      "state_1250_bc": "East of the pyramid, built of great limestone blocks. Its walls largely stood (much of the core masonry survives today); its cult had ended. A guess."
+    },
+    {
+      "id": "khafre-causeway",
+      "name": "Khafre's causeway",
+      "kind": "causeway",
+      "from": [
+        -115,
+        -360
+      ],
+      "to": [
+        350,
+        -470
+      ],
+      "accuracy_m": 20,
+      "length": 494.6,
+      "width": 5,
+      "guess": [
+        "from",
+        "to",
+        "width"
+      ],
+      "sources": [
+        "W-khafre"
+      ],
+      "state_1250_bc": "494.6 m long (W-khafre), from the pyramid temple down to the valley temple beside the Sphinx. The ditch of the Sphinx forms its north side. Whether its roof still stood is not known."
+    },
+    {
+      "id": "khafre-valley-temple",
+      "name": "Khafre's valley temple",
+      "kind": "temple",
+      "x": 372,
+      "y": -485,
+      "accuracy_m": 20,
+      "base": [
+        45,
+        45
+      ],
+      "height": 13,
+      "ground": 15.5,
+      "guess": [
+        "x",
+        "y",
+        "base",
+        "height",
+        "ground"
+      ],
+      "sources": [
+        "W-khafre"
+      ],
+      "state_1250_bc": "South of the Sphinx temple, at the foot of the plateau: limestone core cased in red granite, with a hall of granite pillars. Substantially preserved today (W-khafre), so standing in 1250 BC, probably with sand against its walls. Size and height are guesses."
+    },
+    {
+      "id": "khafre-satellite",
+      "name": "Khafre's satellite pyramid (G2-a)",
+      "kind": "queen_pyramid",
+      "x": -325.0,
+      "y": -491.6,
+      "accuracy_m": 15,
+      "base": 21,
+      "height": null,
+      "turn": 0,
+      "ground": 70.2,
+      "guess": [
+        "base",
+        "ground",
+        "turn"
+      ],
+      "sources": [
+        "W-G2a"
+      ],
+      "state_1250_bc": "A small pyramid on Khafre's centre line, south of it. It stood until it was taken down for stone around AD 1180 (W-G2a). Its size is not given there; 21 m is a guess."
+    },
+    {
+      "id": "sphinx",
+      "name": "The Great Sphinx",
+      "kind": "statue",
+      "x": 310.9,
+      "y": -434.0,
+      "accuracy_m": 15,
+      "base": [
+        73,
+        19
+      ],
+      "height": 20,
+      "faces": 90,
+      "ground": 15.6,
+      "guess": [
+        "ground"
+      ],
+      "sources": [
+        "W-sphinx",
+        "hassan"
+      ],
+      "state_1250_bc": "73 m long, 20 m high, 19 m wide, cut from the rock and facing due east (W-sphinx). Sand had buried it to the shoulders before Thutmose IV dug it out around 1400 BC (W-sphinx); he and his successors built mud-brick walls round its hollow to hold the sand back (hassan). In the New Kingdom it was worshipped as Horemakhet, Horus in the horizon (harvard-a2). In 1250 BC, about 150 years after the clearing, it was probably still mostly clear. Traces of red paint survive on its face; how it was painted then is a question for the look. Its nose was probably whole: its damage is recorded only from the 10th century AD (W-sphinx). The floor of its hollow is not known to us in metres; the height map puts it at the valley floor, about 15.5 m, and the hollow and the rock round it must be shaped by hand (see ground.md)."
+    },
+    {
+      "id": "dream-stele",
+      "name": "The Dream Stele of Thutmose IV",
+      "kind": "stele",
+      "x": 330.2,
+      "y": -431.8,
+      "accuracy_m": 15,
+      "base": [
+        2.2,
+        0.7
+      ],
+      "height": 3.6,
+      "faces": 90,
+      "ground": 15.5,
+      "guess": [
+        "base",
+        "ground"
+      ],
+      "sources": [
+        "W-stele"
+      ],
+      "state_1250_bc": "A granite slab about 3.6 m high (W-stele), set up between the Sphinx's paws in year 1 of Thutmose IV, about 1401 BC: about 150 years old and whole in this time. Its width and thickness are guesses."
+    },
+    {
+      "id": "sphinx-temple",
+      "name": "The Sphinx temple",
+      "kind": "temple",
+      "x": 372,
+      "y": -432,
+      "accuracy_m": 20,
+      "base": [
+        46,
+        52
+      ],
+      "height": null,
+      "ground": 15.5,
+      "guess": [
+        "x",
+        "y",
+        "base",
+        "ground"
+      ],
+      "sources": [
+        "W-sphinx",
+        "harvard-a2"
+      ],
+      "state_1250_bc": "Directly east of the Sphinx, built of blocks cut from around it, and never finished (W-sphinx). In 1250 BC it was probably buried in sand to some height: the New Kingdom built over its corner (see the temple of Amenhotep II). A guess."
+    },
+    {
+      "id": "amenhotep-ii-temple",
+      "name": "Temple of Amenhotep II to Horemakhet",
+      "kind": "temple",
+      "x": 345,
+      "y": -395,
+      "accuracy_m": 20,
+      "base": [
+        20,
+        15
+      ],
+      "height": 6,
+      "ground": 15.8,
+      "guess": [
+        "x",
+        "y",
+        "base",
+        "height",
+        "ground"
+      ],
+      "sources": [
+        "harvard-a2"
+      ],
+      "state_1250_bc": "A mud-brick temple north-east of the Sphinx, touching the north-west corner of the Sphinx temple (harvard-a2), built by Amenhotep II (about 1427 to 1401 BC) and dug out by Selim Hassan in 1936 and 1937. Kept up and visited in 1250 BC: New Kingdom stelae were set up in it. Size and height are guesses."
+    },
+    {
+      "id": "thutmose-i-temple",
+      "name": "Mud-brick temple of Thutmose I",
+      "kind": "temple",
+      "x": 372,
+      "y": -372,
+      "accuracy_m": 30,
+      "base": [
+        15,
+        12
+      ],
+      "height": 5,
+      "ground": 15.9,
+      "guess": [
+        "x",
+        "y",
+        "base",
+        "height",
+        "ground"
+      ],
+      "sources": [
+        "harvard-a2"
+      ],
+      "state_1250_bc": "Just north-east of the temple of Amenhotep II (harvard-a2). Small and of mud brick. Size and height are guesses."
+    },
+    {
+      "id": "menkaure",
+      "name": "The pyramid of Menkaure (G3)",
+      "kind": "pyramid",
+      "x": -574.7,
+      "y": -739.4,
+      "accuracy_m": 5,
+      "base": [
+        102.2,
+        104.6
+      ],
+      "height": 65.5,
+      "slope": "51°20′25″",
+      "turn": 0,
+      "ground": 66.0,
+      "guess": [
+        "ground",
+        "turn"
+      ],
+      "sources": [
+        "W-menkaure",
+        "legon",
+        "petrie"
+      ],
+      "state_1250_bc": "Whole. The lower courses were cased in red Aswan granite, partly left rough; above them white limestone (W-menkaure). The position: Legon's plan puts the three pyramids in a rectangle 1,417.5 cubits east-west by 1,732 north-south, which gives Menkaure 574.7 m west and 739.4 m south of Khufu; that is 936.5 m centre to centre, against Petrie's measured 936.2 m. Which side of the base is 102.2 m and which 104.6 m is not given; its turn was not found and is set to 0. Its ground is read from SRTM (see ground.md)."
+    },
+    {
+      "id": "menkaure-temple",
+      "name": "Menkaure's pyramid temple",
+      "kind": "temple",
+      "x": -490,
+      "y": -739,
+      "accuracy_m": 20,
+      "base": [
+        60,
+        45
+      ],
+      "height": null,
+      "ground": 66.3,
+      "guess": [
+        "x",
+        "y",
+        "base",
+        "ground"
+      ],
+      "sources": [
+        "W-menkaure"
+      ],
+      "state_1250_bc": "East of the pyramid; finished in mud brick after the king's death. Ruined by this time. A guess."
+    },
+    {
+      "id": "menkaure-causeway",
+      "name": "Menkaure's causeway",
+      "kind": "causeway",
+      "from": [
+        -460,
+        -739
+      ],
+      "to": [
+        60,
+        -715
+      ],
+      "accuracy_m": 40,
+      "width": 8,
+      "guess": [
+        "from",
+        "to",
+        "width"
+      ],
+      "sources": [
+        "W-menkaure"
+      ],
+      "state_1250_bc": "More than 600 m long by the published figure (W-menkaure), measured, it seems, from the pyramid. Ran straight east across the low ground of the Main Wadi to the valley temple. Partly built of mud brick: ruined in this time. A guess."
+    },
+    {
+      "id": "menkaure-valley-temple",
+      "name": "Menkaure's valley temple",
+      "kind": "temple",
+      "x": 85,
+      "y": -715,
+      "accuracy_m": 40,
+      "base": [
+        50,
+        45
+      ],
+      "height": null,
+      "ground": 18.1,
+      "guess": [
+        "x",
+        "y",
+        "base",
+        "ground"
+      ],
+      "sources": [
+        "W-menkaure",
+        "W-khentkaus"
+      ],
+      "state_1250_bc": "Mud brick, finished after Menkaure's death; houses grew up inside it late in the Old Kingdom. A low ruin in 1250 BC. A guess."
+    },
+    {
+      "id": "G3a",
+      "name": "Queen's pyramid G3-a",
+      "kind": "queen_pyramid",
+      "x": -581.3,
+      "y": -832.0,
+      "accuracy_m": 20,
+      "base": 44,
+      "height": 28.4,
+      "slope": "52°15′",
+      "turn": 0,
+      "ground": 66.0,
+      "guess": [
+        "ground",
+        "turn"
+      ],
+      "sources": [
+        "W-G3a"
+      ],
+      "state_1250_bc": "A true pyramid, the largest of Menkaure's three queens' pyramids. Whole. Coordinates are rounded to the second."
+    },
+    {
+      "id": "G3b",
+      "name": "Queen's pyramid G3-b",
+      "kind": "queen_pyramid",
+      "x": -634.4,
+      "y": -832.0,
+      "accuracy_m": 20,
+      "base": 31.24,
+      "height": null,
+      "slope": "stepped",
+      "turn": 0,
+      "ground": 66.2,
+      "guess": [
+        "ground",
+        "turn"
+      ],
+      "sources": [
+        "W-G3b"
+      ],
+      "state_1250_bc": "A stepped pyramid, never cased. Its height is not given; about 21 m, like G3-c, is a guess."
+    },
+    {
+      "id": "G3c",
+      "name": "Queen's pyramid G3-c",
+      "kind": "queen_pyramid",
+      "x": -681.0,
+      "y": -839.7,
+      "accuracy_m": 20,
+      "base": 31.24,
+      "height": 21.2,
+      "slope": "stepped",
+      "turn": 0,
+      "ground": 67.0,
+      "guess": [
+        "ground",
+        "turn"
+      ],
+      "sources": [
+        "W-G3c"
+      ],
+      "state_1250_bc": "A stepped pyramid, never cased. Whole."
+    },
+    {
+      "id": "khentkawes",
+      "name": "The tomb of Queen Khentkawes I",
+      "kind": "tomb",
+      "x": 96.8,
+      "y": -650.6,
+      "accuracy_m": 10,
+      "base": [
+        45.8,
+        45.5
+      ],
+      "height": 17.5,
+      "ground": 19.2,
+      "guess": [
+        "ground"
+      ],
+      "sources": [
+        "W-khentkaus"
+      ],
+      "state_1250_bc": "Two steps: a block of rock 10 m high, cased, and on it a second step 28.5 by 21 m and 7 m high, about 74° steep (W-khentkaus). It stands at the mouth of the Main Wadi, on the way from the valley up to the pyramids."
+    },
+    {
+      "id": "wall-of-the-crow",
+      "name": "The Wall of the Crow (Heit el-Ghurab)",
+      "kind": "wall",
+      "x": 260,
+      "y": -800,
+      "accuracy_m": 60,
+      "base": [
+        200,
+        10
+      ],
+      "height": 10,
+      "ground": 15.6,
+      "gate": {
+        "width": 2.5,
+        "height": 7
+      },
+      "guess": [
+        "x",
+        "y",
+        "ground"
+      ],
+      "sources": [
+        "aera-crow"
+      ],
+      "state_1250_bc": "A stone wall 200 m long, 10 m high and 10 m thick at the base, with a gate 2.5 m wide and about 7 m high, a few hundred metres south of the Sphinx (aera-crow). It runs east-west across the mouth of the Main Wadi. Built in the 4th Dynasty; in 1250 BC an old wall, sand banked against it. The position is a guess within the stated distance."
+    },
+    {
+      "id": "lost-city",
+      "name": "The pyramid builders' town (Heit el-Ghurab)",
+      "kind": "ruin",
+      "x": 620,
+      "y": -975,
+      "accuracy_m": 100,
+      "area": [
+        [
+          480,
+          -840
+        ],
+        [
+          760,
+          -840
+        ],
+        [
+          760,
+          -1110
+        ],
+        [
+          480,
+          -1110
+        ]
+      ],
+      "height": 0,
+      "ground": 15.6,
+      "guess": [
+        "x",
+        "y",
+        "area",
+        "ground"
+      ],
+      "sources": [
+        "aera-city"
+      ],
+      "state_1250_bc": "The town of the 4th Dynasty builders, more than 7 hectares, about 400 m south of the Sphinx and south of the Wall of the Crow. It was given up after Menkaure's pyramid was finished (aera-city), so by 1250 BC it was a low field of buried walls. Its outline here is a guess: on the low ground east of the Gebel el-Qibli, south of the wall's east end."
+    },
+    {
+      "id": "khufu-basin",
+      "name": "The Old Kingdom harbour basin and the Khufu branch",
+      "kind": "water",
+      "x": 2100,
+      "y": 200,
+      "accuracy_m": 500,
+      "points": [
+        [
+          1697,
+          584
+        ],
+        [
+          2554,
+          -155
+        ]
+      ],
+      "ground": 15.5,
+      "guess": [
+        "x",
+        "y",
+        "ground"
+      ],
+      "sources": [
+        "sheisha"
+      ],
+      "state_1250_bc": "Cores G1 (the first point) and G4 (the second) were drilled where the basin met the Nile (sheisha). Its outline is not known. The branch was high in Khufu's time, declined after about 1350 BC, and was very low through the New Kingdom (sheisha). In 1250 BC: a silted, marshy low with a channel in it, wet after the flood, perhaps fields. A guess."
+    }
+  ]
+}

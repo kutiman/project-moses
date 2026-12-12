@@ -18,7 +18,7 @@ Turn the research into a town that can be built: a plan of it to scale, and a li
 
 ## What there is to start from
 
-- [Job 25](0025-the-real-ground-below-giza.md): the ground, the monuments, and the spot the creative director chose for the town.
+- [Job 25](0025-the-real-ground-below-giza.md): the ground, the monuments, and the spot the creative director chose for the town: A, the Sphinx road, whose main street runs due west to the Sphinx ([decision record 24](../decisions/0024-moses-in-the-streets-below-giza.md)).
 - [Job 26](0026-a-new-kingdom-town-street-by-street.md): what a New Kingdom town looks like, and the sizes to build to.
 - [Decision record 24](../decisions/0024-moses-in-the-streets-below-giza.md): the milestone, and what can be walked. Claude's proposal there is the town, a few hundred metres across, and the road west out of it to the edge of the desert.
 - The concept art for the look ([the Concept art room](../site/concept-art/index.html), [job 28](0028-a-picture-of-the-street-below-giza.md)). It says how the street should feel, not where things stand.
