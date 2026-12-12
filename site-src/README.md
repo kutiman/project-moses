@@ -31,3 +31,11 @@ Everything is filed under the subjects in `content/subjects.json`. The Subjects 
 - Keep to the design. `DESIGN.md` says what the Hub looks like and how to add a part without breaking the look.
 
 How and why the site is built this way: `../decisions/0002-how-the-site-is-built.md`. How its look was chosen: `../decisions/0008-the-look-of-the-hub.md`.
+
+## First Light
+
+The front page uses a still from the playable Giza scene. The launch link works as a standalone URL at `first-light/`. The small `assets/showcase.js` script opens the same experience inside a dialog on the homepage and removes the frame on exit. Only the poster is needed before play. Keep the paths relative so GitHub Pages can serve the Hub below its project prefix.
+
+The self-contained WebGL 2 player lives at `static/first-light/`. Keep its packed meshes and light volume intact when publishing. Its runtime decompresses gzip data locally and also accepts bytes decompressed by the host. The Godot export in `play/game/` is independent. Test a fresh page load, launch, movement, Escape, relaunch, the close button, and standalone play after changing either path.
+
+Codex prepared the player, original procedural geometry, lighting and ornament for kutiman. The character uses an OpenAI-generated facial texture. The street is staged for the composition. The two cover images are captures from the running scene. Three.js 0.180.0 ships with its MIT license in `vendor/LICENSE`. The [Poly Haven](https://polyhaven.com/) CC0 scans are sandy_gravel_02, clay_plaster, sandstone_cracks, poly_wool_herringbone, palm_tree_bark, weathered_brown_planks, rough_plaster_brick_04, rough_linen, brown_leather, reed_roof_03, mud_cracked_dry_03, white_sandstone_blocks_02, sand_03 and kloppenheim_06_puresky.

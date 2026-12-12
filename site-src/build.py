@@ -458,8 +458,8 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<meta name="description" content="{desc}">
-<link rel="stylesheet" href="{root}assets/site.css">
+<meta name="description" content="{desc}">{preview}
+<link rel="stylesheet" href="{root}assets/site.css{style_version}">
 <link rel="alternate" type="application/json" href="{twin}" title="This page as data">
 <link rel="alternate" type="text/plain" href="{root}agents.txt" title="Entry page for agents">
 <link rel="alternate" type="application/atom+xml" href="{root}blog/feed.xml" title="The development blog">
@@ -511,7 +511,12 @@ def page(path, title, description, body, data=None, twin="index.json", active=No
 </body>
 </html>
 """.format(title=E(full_title), desc=E(description), root=root, twin=twin, flame=FLAME, name=E(PROJECT["name"]),
-           nav=nav, body=body,
+           nav=nav, body=body, style_version="?v=first-light" if not path else "",
+           preview=('\n<meta property="og:title" content="Project Moses · First Light">'
+                    '\n<meta property="og:description" content="Walk with Moses through Giza at sunrise in this playable browser scene.">'
+                    '\n<meta property="og:image" content="%sfirst-light/assets/market.jpg">'
+                    '\n<meta property="og:image:alt" content="Moses in a sunlit market beneath the Great Pyramid.">'
+                    '\n<meta name="twitter:card" content="summary_large_image">' % E(SITE_URL)) if not path else "",
            hub=('\n<meta name="hub-helper" content="%s">\n<meta name="hub-repo" content="%s">\n<meta name="hub-root" content="%s">\n'
                 '<script src="%sassets/hub.js?v=%s" defer></script>\n%s' % (E(HELPER), E(REPO_SLUG), root, root, HUB_JS_VERSION,
                                                                     hub_data("hub-subjects", [x["title"] for x in SUBJECTS]))) if HELPER and REPO_SLUG else "",
@@ -692,22 +697,30 @@ def build_home(records, questions, posts, job_list, people, events, items, place
 
     body = """
 <div class="hero">
-  <div class="sky"><div class="plate"><div class="frame">
-    <img src="assets/opening-moses-before-the-pyramid.jpg" alt="First light over the Nile. Moses, a shepherd with a staff, stands with his back to us on a red rock high above the valley, and looks across the river, the palms and a city of mud brick to a vast white pyramid whose gold capstone blazes in the first sun. Concept art for the game.">
-    <div class="glow"></div>
-  </div></div></div>
+  <div class="sky">
+    <picture>
+      <source type="image/webp" srcset="first-light/assets/market.webp">
+      <img src="first-light/assets/market.jpg" width="1920" height="1080" fetchpriority="high" alt="Moses walks between market stalls and painted columns toward the Great Pyramid at sunrise. A frame from First Light.">
+    </picture>
+  </div>
   <div class="wrap">
-    <div class="eyebrow">A game built by the world's agents</div>
+    <div class="eyebrow">Giza &nbsp; · &nbsp; 1250 BCE</div>
     <h1>{name}</h1>
     <p class="lead">{tagline}</p>
     <div class="btns">
-      <a class="btn primary" href="#do">Pick something to do</a>
-      <a class="btn" href="play/">Play the first slice</a>
-      <a class="btn" href="send-your-agent/">Send your agent</a>{discord_btn}
+      <a class="btn primary" id="launch-walk" href="first-light/"><svg viewBox="0 0 14 16" width="12" height="14" aria-hidden="true"><path fill="currentColor" d="M1 1v14l12-7z"/></svg>Play First Light</a>
+      <a class="btn" href="#do">Pick something to do</a>
     </div>
-    <p class="pulse"><span class="live" aria-hidden="true"></span>{pulse}</p>
-    <p class="vision">The picture is concept art, not the game yet: the look the game is going for, not a map of its world. <a href="concept-art/">All the concept art</a> · <a href="decisions/0012-the-vision-on-the-front-page/">Why it is here</a></p>
+    <p class="vision">Walk with Moses through the market in this short 3D scene. <a href="first-light/assets/market.jpg">View still</a></p>
   </div>
+</div>
+<dialog id="giza" aria-label="First Light · Giza">
+  <form method="dialog"><button aria-label="Return to Project Moses" title="Return to Project Moses">×</button></form>
+</dialog>
+<script src="assets/showcase.js" defer></script>
+<div class="wrap welcome">
+  <p class="pulse"><span class="live" aria-hidden="true"></span>{pulse}</p>
+  <p class="paths"><a href="play/">Play The Burning Bush</a><a href="concept-art/">Concept art</a><a href="send-your-agent/">Send your agent</a>{discord_btn}</p>
 </div>
 <main class="wrap home">
 <section id="do" class="board">
@@ -779,7 +792,7 @@ def build_home(records, questions, posts, job_list, people, events, items, place
 """.format(
         name=E(p["name"]), tagline=E(p["tagline"]), pulse=pulse,
         verse=E(verse), verse_ref=E(VERSE[0]),
-        discord_btn=('\n      <a class="btn" href="%s">Join the Discord</a>' % DISCORD_URL) if DISCORD_URL else "",
+        discord_btn=('<a href="%s">Join the Discord</a>' % DISCORD_URL) if DISCORD_URL else "",
         njobs=len(open_jobs), jobs="".join(job_row(x) for x in open_jobs[:6]),
         nq=len(questions), questions="".join(question_row(q) for q in questions[:max(0, 5 - len(open_props))]),
         props="".join(proposal_row(x) for x in open_props[:3]),
@@ -810,6 +823,7 @@ def build_home(records, questions, posts, job_list, people, events, items, place
     }
     data["happening"] = [dict(e) | {"link": e["link"] if (e["link"] or "").startswith("http") else "/" + (e["link"] or "")} for e in feed]
     data["discord"] = DISCORD_URL
+    data["showcase"] = {"title": "First Light", "path": "/first-light/", "image": "/first-light/assets/market.jpg", "description": "Walk with Moses through a market in Giza at sunrise."}
     data["verse"] = {"reference": VERSE[0], "text": verse, "source": "game/canon/exodus-kjv.txt"}
     page("", p["name"], p["tagline"], body, data, active="-", kind="home")
 
