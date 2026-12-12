@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="1024" viewBox="0 0 256 512">
+<defs>
+  <g id="lotus" stroke="#322920" stroke-width="2.6" stroke-linejoin="round">
+    <path fill="#236767" d="M0 0 Q-29-8-36-57 Q-9-51 0-19 Q9-51 36-57 Q29-8 0 0Z"/>
+    <path fill="#53918c" d="M0 0 Q-24-38 0-77 Q24-38 0 0Z"/>
+    <path fill="none" d="M0-61V0M-26-44L0 0 26-44"/>
+    <path fill="#cb8436" d="M-16-16H16L6 6H-6Z"/>
+  </g>
+  <g id="rings">
+    <path fill="#934329" d="M0 0H256V12H0Z"/>
+    <path fill="#225353" d="M0 14H256V27H0Z"/>
+    <path stroke="#352419" stroke-width="2" d="M0 30H256M0 9H256"/>
+  </g>
+  <g id="reed" stroke="#353326" stroke-width="3.5" stroke-linejoin="round" fill="#377873">
+    <path d="M0 0L-30-56 0-43 30-56Z"/><path d="M0-3V48M-21-52L0-6 19-52M0-44V-3" fill="none"/>
+  </g>
+</defs>
+<rect width="256" height="512" fill="white"/>
+<use href="#rings" y="35"/><use href="#rings" y="436"/>
+<g transform="translate(0,76)">
+<use href="#lotus" transform="translate(43 0) scale(1 -1)"/>
+<use href="#lotus" transform="translate(128 0) scale(1 -1)"/>
+<use href="#lotus" transform="translate(213 0) scale(1 -1)"/>
+</g>
+<path fill="none" stroke="#5a3929" stroke-width="4" d="M8 174H248V348H8Z M18 182H238V340H18Z"/>
+<g transform="translate(82 251) scale(1 -1)">
+  <use href="#reed"/><path stroke="#493222" stroke-width="6" d="M-35-66H35"/>
+</g>
+<g transform="translate(174 260) scale(1 -1)" fill="none" stroke="#1c4649" stroke-width="9">
+  <path d="M0-52V7C-56 69 56 69 0 7M-35 7H35"/>
+</g>
+<path d="M115 421H141V366H115Z" fill="#316b79"/>
+<circle cx="128" cy="394" r="31" fill="#ad4525" stroke="#312721" stroke-width="4"/>
+<g fill="none" stroke="#215d69" stroke-width="7">
+<path d="M-2 374Q40 353 92 389M-2 387Q40 368 93 397M12 396Q43 384 97 408M258 374Q216 353 164 389M258 387Q216 368 163 397M244 396Q213 384 159 408"/>
+</g>
+</svg>

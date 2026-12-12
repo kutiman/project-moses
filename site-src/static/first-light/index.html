@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161416">
+<title>First Light · Project Moses</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect fill=%27%23191514%27 width=%2732%27 height=%2732%27/%3E%3Ccircle cx=%2716%27 cy=%2714%27 r=%279%27 fill=%27%23efc78c%27/%3E%3Cpath d=%27M0 27L16 13 32 27%27 fill=%27%23783926%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript>This walk needs JavaScript. <a href="assets/market.jpg">View the scene</a></noscript>
+<canvas id="world" aria-label="Walk as Moses through a market at Giza"></canvas>
+<div class="shade"></div>
+<header>
+<a class="logo" href="../" aria-label="Project Moses home">
+<svg viewBox="0 0 84 42" width="64" height="36" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+<circle cx="42" cy="15" r="9" fill="currentColor"/><path d="M2 10q11-4 26 6l14 13 14-13Q71 6 82 10M5 14q12 0 25 9l12 10 12-10q13-9 25-9M11 19q13 2 21 10l10 8 10-8q8-8 21-10M21 26l10 6m32-6-10 6"/></svg>
+Project Moses</a>
+<div class="tools">
+<button class="circle" id="audio" title="Sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-8v6"/><path id="mute" d="M2 22 22 2"/></svg></button>
+<button class="circle" id="settings" title="Controls and lighting" aria-label="Controls and lighting"><svg viewBox="0 0 24 24"><path d="M2 7h4m4 0h12M2 17h12m4 0h4"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></button>
+<button class="circle" id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div>
+</header>
+<main>
+<div class="place"><span></span> Giza &nbsp; / &nbsp; 1250 BCE</div>
+<h1>First Light</h1>
+<button id="enter" disabled><span id="caption">Loading</span><svg viewBox="0 0 24 24"><path d="M1 12h21m-7-7 7 7-7 7"/></svg></button>
+</main>
+<a class="more" href="../game/">The world <span>↗</span></a>
+<button id="back" class="circle" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 4v16m6-16v16"/></svg></button>
+<div id="pad"><div></div></div>
+<div id="tip" role="status"></div>
+<dialog>
+<div class="row"><h2>Scene settings</h2><button id="close" aria-label="Close">×</button></div>
+<label>Reflected light <input id="gi" type="checkbox" checked></label>
+<label>Sun shafts <input id="fog" type="checkbox" checked></label>
+<label>Water reflections <input id="water" type="checkbox" checked></label>
+<label>Exposure <input id="ev" type="range" value="0" min="-1.5" max="1.5" step=".05"></label>
+<label>Resolution <select id="quality"><option value="915000">Performance</option><option value="2073600" selected>Balanced</option><option value="4000000">High</option></select></label>
+<label>Show frame rate <input id="stats" type="checkbox"></label>
+<p><b>WASD / arrows</b> Walk &nbsp; · &nbsp; <b>Shift</b> Run<br><b>Drag</b> Look around &nbsp; · &nbsp; <b>Scroll</b> Zoom<br><b>F</b> Portrait &nbsp; · &nbsp; <b>G</b> Reflected light<br><b>R</b> Restart &nbsp; · &nbsp; <b>Esc</b> <span id="escape-action">Pause or resume</span></p>
+<div class="row"><button id="reset">Restart</button><button id="portrait">Portrait</button></div>
+</dialog>
+<output id="fps" hidden></output>
+<div id="error" hidden></div>
+<script type="module" src="walk.js"></script>
+</body></html>

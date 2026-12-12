@@ -2,13 +2,13 @@
 
 **Status: decided.** The creative director chose this design on 2026-12-11. The choice, the other direction that was made, and what was and was not checked are in [decision record 8](../decisions/0008-the-look-of-the-hub.md). The rules below are Claude's wording of the design.
 
-All of it lives in one file, [`static/assets/site.css`](static/assets/site.css). Nothing is downloaded from other sites. Since [decision record 11](../decisions/0011-acting-on-the-hub.md) there is one script, [`static/assets/hub.js`](static/assets/hub.js), sent only when the sign-in helper is switched on. It lets a person sign in and act. It adds to a page and takes nothing away, as rule 7 asks.
+All of it lives in one file, [`static/assets/site.css`](static/assets/site.css). Nothing is downloaded from other sites. Since [decision record 11](../decisions/0011-acting-on-the-hub.md) the account script is [`static/assets/hub.js`](static/assets/hub.js), sent only when the sign-in helper is switched on. It lets a person sign in and act. It adds to a page and takes nothing away, as rule 7 asks.
 
 ## The idea
 
 Every page is the same night at Horeb.
 
-- **At the top, the sky.** The front page opens on the vision: Moses before the pyramid at first light, a picture of the world the game is being built to reach ([decision record 12](../decisions/0012-the-vision-on-the-front-page.md)). It fills the window. Every other page opens on a band of dusk, violet above and ember below, that ends in the ridge of the mountain.
+- **At the top, the sky.** The front page opens on a frame from First Light, our playable walk through Giza. The earlier [concept art](../decisions/0012-the-vision-on-the-front-page.md) remains in the gallery. Every other page opens on a band of dusk, violet above and ember below, that ends in the ridge of the mountain.
 - **Right under it, what can be done.** The front page leads with the work that is open now: jobs to take, questions to decide, work to vote on, and what is happening, in tight lanes with small headings ([decision record 19](../decisions/0019-what-you-can-do-today.md)). The long reading waits further down, kept short.
 - **Every piece of work says what it is.** Before its pictures, a box in plain words: a step in building the game or concept art, what it did, where it sits among the place's steps, and what a vote on it means. The goal and the game are side by side and labelled ([decision record 20](../decisions/0020-what-a-piece-of-work-is.md)). Write for someone who has never seen the project.
 - **In the middle, the night.** The rooms where work is read are near black, with a few fixed stars behind the text. Text is the colour of sand.
@@ -63,7 +63,7 @@ Nothing is downloaded, so the look differs a little between devices. A family of
 
 ## Motion
 
-- **The front page:** the picture settles, the light on the capstone breathes, and the title and buttons arrive in turn. A small light breathes beside the counts that change, and marks the newest event in "Happening now".
+- **The front page:** the picture settles and the title and buttons arrive in turn. The 3D walk loads only when someone presses Play First Light. A small light breathes beside the counts that change, and marks the newest event in "Happening now".
 - **Other pages:** the title arrives once.
 - **Scrolling:** sections rise into place, and a line of fire along the top bar grows with the distance read. This needs a browser feature that not all have. Without it the page stands still and loses nothing.
 - **On hover,** a part that can be entered lifts slightly and takes light along its top edge.
