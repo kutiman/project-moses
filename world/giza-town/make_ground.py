@@ -74,6 +74,8 @@ PYRAMIDS = {k: dict(x=BY_ID[k]["x"], y=BY_ID[k]["y"], side=side(BY_ID[k]),
             for k in ("khufu", "khafre", "menkaure")}
 
 # Where the town could stand: the middle of each spot. See ground.md.
+# The director chose A, the Sphinx road (decision record 24).
+CHOSEN = "A"
 SPOTS = {
     "A": dict(name="The Sphinx road", x=1100.0, y=-440.0),
     "B": dict(name="Under the Great Pyramid", x=1100.0, y=350.0),
@@ -391,7 +393,8 @@ def write_map(xs, ys, grid, h, view_rows):
             o('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#a0522d" stroke-width="0.7" stroke-dasharray="2 4"/>' % (px, py, qx, qy))
         o('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#a0522d" fill-opacity="0.18" stroke="#a0522d" stroke-width="1.4"/>' % (px, py, 175 * MAP_SCALE))
         o('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="15" font-weight="bold" fill="#7a3a1d">%s</text>' % (px, py + 5, sid))
-        o('<text x="%.1f" y="%.1f" text-anchor="middle" fill="#7a3a1d">%s</text>' % (px, py + 175 * MAP_SCALE + 14, sp["name"]))
+        label = sp["name"] + (" (chosen)" if sid == CHOSEN else "")
+        o('<text x="%.1f" y="%.1f" text-anchor="middle" fill="#7a3a1d"%s>%s</text>' % (px, py + 175 * MAP_SCALE + 14, ' font-weight="bold"' if sid == CHOSEN else "", label))
     # Labels.
     labels = [("khufu", "Khufu", 0, 4), ("khafre", "Khafre", 0, 4), ("menkaure", "Menkaure", 0, 4),
               ("sphinx", "Sphinx", -34, -2), ("khafre-valley-temple", "Khafre's valley temple", 30, 20),
@@ -430,7 +433,7 @@ def write_map(xs, ys, grid, h, view_rows):
     ky = y1 + 24
     key = ["Desert above 17.5 m, the line where the flood stopped (thick line); thin lines every 15 m from 30 m.",
            "Light green: the valley floor, set to about 15.5 m for 1250 BC (a guess from today's 18 to 19 m). Blue: water, a guess.",
-           "A, B, C: where the town could stand, a few hundred metres across; dotted lines are the lines of sight to the three pyramids.",
+           "A, B, C: where the town could stand, a few hundred metres across; A was chosen. Dotted lines are the lines of sight to the three pyramids.",
            "Dashed outlines and lines are guesses. Origin: the middle of the Great Pyramid's base. 1 px = 4 m. From height.png and monuments.json, by make_ground.py."]
     for i, t in enumerate(key):
         o('<text x="%.1f" y="%.1f" fill="#3b2f1e">%s</text>' % (x0, ky + i * 18, t))

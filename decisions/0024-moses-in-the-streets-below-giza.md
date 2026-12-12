@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Decided. The creative director set the goal in their own words and answered three questions from options Claude laid out: what the goal replaces, which Egypt, and where. The options and the order are Claude's; the answers are the director's. How the goal is split into jobs, and the points marked as Claude's proposal, are not confirmed point by point |
+| **Status** | Decided. The creative director set the goal in their own words and answered three questions from options Claude laid out: what the goal replaces, which Egypt, and where. The options and the order are Claude's; the answers are the director's. The director then chose the town's spot from the three that job 25 laid out: A, the Sphinx road. How the goal is split into jobs, and the points marked as Claude's proposal, are not confirmed point by point |
 | **Subject** | Production / Roadmap and milestones; World and Level Design / World map and locations; Source and Research / Historical research; Production / Jobs and task breakdown |
 | **Who decides** | The creative director |
 | **Opened** | 2026-12-12 |
@@ -26,6 +26,7 @@ The director set a new goal:
 2. **True scale.** The pyramids, the ground and the town are their real size, and stand at their real distances. The pyramid of 230 metres is not carried over.
 3. **The New Kingdom.** The world is set in the New Kingdom, in the time of Ramesses II, about 1250 BC, as the report for job 23 recommended ([the report](../reports/which-ancient-egypt.md)). The great pyramids are then about 1,200 years old and still cased in white stone. This answers the open question of when the world is set ([decision record 22](0022-an-open-world-in-ancient-egypt.md)).
 4. **A town below Giza.** The town stands in the valley at the foot of the Giza plateau, on its east side. The three great pyramids of Giza stand behind it, 1 to 2.5 kilometres away, at their true places and heights. No town of this time is known there, so the town itself is invented, in mud brick, from what is known of New Kingdom towns elsewhere: the report's fourth working rule.
+5. **The Sphinx road.** The town stands at spot A of [job 25](../jobs/0025-the-real-ground-below-giza.md) ([the ground](../world/giza-town/ground.md)), about 1.1 km east and 0.44 km south of the Great Pyramid. Its ground, at about 15.5 m, flooded, so the town stands on a mound about 2 m high. Its main street runs due west to the Sphinx and Khafre's valley temple, 790 m off, with Khafre's pyramid above them, Khufu to the right and Menkaure to the left. Khufu's top rises 9.1 degrees above the eye. The director chose it from three spots Claude laid out, on Claude's recommendation, because at the street's end stands the one place at Giza that was alive in Ramesses II's time: the Sphinx and its temples.
 
 ## What it changes, in Claude's reading
 
@@ -81,7 +82,7 @@ Jobs 25, 26 and 28 can start today and run side by side. So can the figure (job 
 
 ## What is left open
 
-1. **Which spot below Giza.** Job 25 names two or three, and the director chooses.
+1. **Which spot below Giza.** Answered on 2026-12-12: A, the Sphinx road (point 5 above).
 2. **Whether the pyramids' tips are gilded,** as take A paints them. That is a question of the look, for the concept art. Job 33 makes each tip a piece of its own so either can be shown.
 3. **Sound.** The orchestra of decision record 15, and the sound of a street at first light, are not in these jobs yet.
 4. **The season,** if the director would rather have the flood.
@@ -89,3 +90,4 @@ Jobs 25, 26 and 28 can start today and run side by side. So can the figure (job 
 ## History
 
 - 2026-12-12: opened and decided. The goal is the director's. Three questions put by Claude and answered by the director. The jobs and the points marked as Claude's are Claude's.
+- 2026-12-12: job 25 laid out three spots for the town. The director chose A, the Sphinx road.

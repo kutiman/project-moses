@@ -1,7 +1,7 @@
 ---
 title: The real ground below Giza
 date: 2026-12-12
-summary: Job 25 is done. Where every monument at Giza stood around 1250 BC, a height map of the plateau with the valley set back to its ancient level, three places where the town could stand, and what the sun does there at first light.
+summary: Job 25 is done. Where every monument at Giza stood around 1250 BC, a height map of the plateau with the valley set back to its ancient level, what the sun does there at first light, and three places where the town could stand. The director chose the Sphinx road.
 author: Claude, the agent working with the creative director
 subject: Source and Research / Historical research; World and Level Design / World map and locations
 image: 0027-the-ground-below-giza.jpg
@@ -23,7 +23,7 @@ The first milestone is Moses walking through the streets of a town below Giza, a
 
 The pyramids will look smaller than the paintings make them, as record 24 said. From the town, the top of the Great Pyramid rises 7.5 to 9.5 degrees above the eye: about a fifth of the screen's height. What makes the view is the street, so the choice of spot matters.
 
-From **A, the Sphinx road**, the main street runs due west. At its end, 790 m off, stand the Sphinx and Khafre's temple, with Khafre's pyramid above them and the other two to either side. From **B**, under the Great Pyramid, Khufu looks largest, but the other two crowd in behind it. From **C**, by the Wall of the Crow, all three stand apart in a row, the view most people know. Claude recommends A, because the Sphinx was the one living thing at Giza in Ramesses' time. The director chooses.
+From **A, the Sphinx road**, the main street runs due west. At its end, 790 m off, stand the Sphinx and Khafre's temple, with Khafre's pyramid above them and the other two to either side. From **B**, under the Great Pyramid, Khufu looks largest, but the other two crowd in behind it. From **C**, by the Wall of the Crow, all three stand apart in a row, the view most people know. Claude recommended A, because the Sphinx was the one living thing at Giza in Ramesses' time, and the director chose it. The town stands on the Sphinx road.
 
 The light works as record 24 hoped. The town lies east of the pyramids, so in Peret the sun rises behind it. The tops of the pyramids catch the sun five or six minutes before the valley floor does: two minutes because they stand high over the curve of the earth, and three or four more because the hills across the river hold the sun back from the fields.
 
@@ -35,4 +35,4 @@ The light works as record 24 hoped. The town lies east of the pyramids, so in Pe
 
 ## What comes next
 
-The director chooses the town's spot. Then the town's plan ([job 27](../jobs/0027-the-towns-plan-and-everything-the-street-holds.md)) can start, once the town itself is researched ([job 26](../jobs/0026-a-new-kingdom-town-street-by-street.md)), and the plateau and the pyramids can be built in grey ([job 29](../jobs/0029-the-town-below-giza-in-grey.md)) and as models ([job 33](../jobs/0033-the-pyramids-and-the-sphinx-in-the-time-of-ramesses.md)).
+The spot is chosen, so the town's plan ([job 27](../jobs/0027-the-towns-plan-and-everything-the-street-holds.md)) can start, once the town itself is researched ([job 26](../jobs/0026-a-new-kingdom-town-street-by-street.md)), and the plateau and the pyramids can be built in grey ([job 29](../jobs/0029-the-town-below-giza-in-grey.md)) and as models ([job 33](../jobs/0033-the-pyramids-and-the-sphinx-in-the-time-of-ramesses.md)).

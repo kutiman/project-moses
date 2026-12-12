@@ -62,7 +62,7 @@
 <line x1="640.0" y1="400.0" x2="221.3" y2="474.9" stroke="#a0522d" stroke-width="0.7" stroke-dasharray="2 4"/>
 <circle cx="640.0" cy="400.0" r="43.8" fill="#a0522d" fill-opacity="0.18" stroke="#a0522d" stroke-width="1.4"/>
 <text x="640.0" y="405.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#7a3a1d">A</text>
-<text x="640.0" y="457.8" text-anchor="middle" fill="#7a3a1d">The Sphinx road</text>
+<text x="640.0" y="457.8" text-anchor="middle" fill="#7a3a1d" font-weight="bold">The Sphinx road (chosen)</text>
 <line x1="640.0" y1="202.5" x2="365.0" y2="290.0" stroke="#a0522d" stroke-width="0.7" stroke-dasharray="2 4"/>
 <line x1="640.0" y1="202.5" x2="281.7" y2="378.7" stroke="#a0522d" stroke-width="0.7" stroke-dasharray="2 4"/>
 <line x1="640.0" y1="202.5" x2="221.3" y2="474.9" stroke="#a0522d" stroke-width="0.7" stroke-dasharray="2 4"/>
@@ -104,6 +104,6 @@
 <text x="57.0" y="641.0">0</text><text x="122.5" y="641.0" text-anchor="middle">250</text><text x="185.0" y="641.0" text-anchor="middle">500 m</text>
 <text x="40.0" y="689.0" fill="#3b2f1e">Desert above 17.5 m, the line where the flood stopped (thick line); thin lines every 15 m from 30 m.</text>
 <text x="40.0" y="707.0" fill="#3b2f1e">Light green: the valley floor, set to about 15.5 m for 1250 BC (a guess from today's 18 to 19 m). Blue: water, a guess.</text>
-<text x="40.0" y="725.0" fill="#3b2f1e">A, B, C: where the town could stand, a few hundred metres across; dotted lines are the lines of sight to the three pyramids.</text>
+<text x="40.0" y="725.0" fill="#3b2f1e">A, B, C: where the town could stand, a few hundred metres across; A was chosen. Dotted lines are the lines of sight to the three pyramids.</text>
 <text x="40.0" y="743.0" fill="#3b2f1e">Dashed outlines and lines are guesses. Origin: the middle of the Great Pyramid's base. 1 px = 4 m. From height.png and monuments.json, by make_ground.py.</text>
 </svg>

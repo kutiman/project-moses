@@ -54,6 +54,17 @@
     "sheisha": "Sheisha et al. 2022, Nile waterscapes facilitated the construction of the Giza pyramids, PNAS (CC BY-NC-ND; read, not copied): https://pmc.ncbi.nlm.nih.gov/articles/PMC9477388",
     "srtm": "SRTM 1 arc-second elevation, NASA/USGS, public domain, from the AWS Open Data terrain tiles: https://registry.opendata.aws/terrain-tiles/"
   },
+  "town": {
+    "spot": "A",
+    "name": "The Sphinx road",
+    "x": 1100.0,
+    "y": -440.0,
+    "accuracy_m": "the middle of a spot a few hundred metres across",
+    "ground": 15.5,
+    "mound": 2.0,
+    "main_street_bearing": 273,
+    "note": "Chosen by the creative director on 2026-12-12 (decision record 24). The main street runs due west, bearing 273 degrees, to the Sphinx and Khafre's valley temple, 790 m off, with Khafre's pyramid above them. The ground is valley floor that flooded, so the town stands on a mound about 2 m high (a guess). See ground.md, spot A."
+  },
   "monuments": [
     {
       "id": "khufu",

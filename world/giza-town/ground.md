@@ -25,7 +25,7 @@ There is no story here and no script ([decision record 9](../../decisions/0009-t
 - **The town** can stand in three places, A, B and C, each 1.2 to 2 km from the pyramids. From all three, the Great Pyramid's top rises 7.5 to 9.5 degrees above the eye. The plateau's edge hides only the lowest few metres of the pyramids, except from B.
 - **The valley floor flooded** in the season of the flood. A town on it needs a mound about 2 m high, as real towns in the valley had, or its west edge must reach the dry foot of the desert.
 - **At sunrise in Peret** the sun comes up behind the town, a little south of east, 92 to 117 degrees. It lights the east faces of the pyramids five or six minutes before it reaches the valley floor.
-- **The director chooses** the town's spot. Claude's recommendation is A, *the Sphinx road*, with C close behind.
+- **The director chose** the town's spot: A, *the Sphinx road* ([decision record 24](../../decisions/0024-moses-in-the-streets-below-giza.md)). B and C stay here as the record of what else was looked at.
 
 ## The frame
 
@@ -161,7 +161,9 @@ Three spots, each a few hundred metres across, all in the band east and south-ea
 | New Kingdom life nearby | The Sphinx and its temples | Little | Little |
 | Out of the flood | On a mound | On a mound | Partly on the desert edge |
 
-**Claude's recommendation: A, the Sphinx road.** It does what record 24 asks of the town: "the main street points at the pyramids, and the view opens where the street does". At the street's end is the one thing at Giza that was alive in Ramesses II's time, the Sphinx and its temples, with all three pyramids above them. C is close behind: it is the better picture of the three pyramids, but its street has nothing of the New Kingdom at its end. **The director chooses.**
+**Claude's recommendation: A, the Sphinx road.** It does what record 24 asks of the town: "the main street points at the pyramids, and the view opens where the street does". At the street's end is the one thing at Giza that was alive in Ramesses II's time, the Sphinx and its temples, with all three pyramids above them. C is close behind: it is the better picture of the three pyramids, but its street has nothing of the New Kingdom at its end.
+
+**The director chose A** on 2026-12-12 ([decision record 24](../../decisions/0024-moses-in-the-streets-below-giza.md)). Its middle, its main street's bearing and its mound are in the `town` entry of `monuments.json`.
 
 ## The sun
 
@@ -196,7 +198,7 @@ This is what record 24 hoped for. On the real map, the real sun does it.
 1. Load `height.png`: 1,025 pixels square, 8 m a pixel, metres = value ÷ 400, x from −2,500 to 5,692, y from −4,096 to 4,096, north up. Check that the 16 bits survive.
 2. Put the pyramids at the positions, sizes, heights and turns in `monuments.json`, on the ground heights it gives. The height map's footprints are already flat at those heights.
 3. Shape the Sphinx's hollow, the valley temples' terrace and the scarp's edge by hand where the town sees them.
-4. Raise the town's mound about 2 m above the 15.5 m fields, at the spot the director chooses.
+4. Raise the town's mound about 2 m above the 15.5 m fields, at the Sphinx road, spot A: the `town` entry in `monuments.json`.
 5. Light the scene with the sun at about 108° and 0 to 11° up, which is the middle of Peret, between sunrise and an hour later.
 
 ## What is a guess
