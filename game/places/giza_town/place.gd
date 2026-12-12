@@ -36,6 +36,8 @@ const DITCH := 14.5                    # their beds
 const CANAL_BED := 13.5
 const TEMPLE_H := 6.0                  # a guess, for temples whose height job 25 does not know
 const HALF_V := 0.3149                 # tan of half the height of a 60-degree view at 16:9 (17.5 degrees)
+const NORTH_STREET := {"a": -60.0, "b": 29.0}   # a side street, 4 m wide
+const LANE := {"a": -51.4, "b": 20.0}           # a lane 1.2 m wide, running north
 
 # Where the grey ground is fine (1 m) rather than job 25's 8 m: the town and the road.
 const FINE := Rect2(-215.0, -110.0, 375.0, 220.0)      # a, b, width, height
@@ -79,6 +81,8 @@ var env: Environment
 var sun: DirectionalLight3D
 var sun_dir := Vector3.ZERO
 var parts := {"shadows": true, "haze": true}
+var light: Node = null                  # the light, when it is a version of its own (light_NAME.gd)
+var light_name := "first"
 var start_at := Vector2.ZERO
 var built_ms := 0
 
@@ -749,6 +753,26 @@ func _build_things() -> void:
 
 
 func _build_environment() -> void:
+	## The light, chosen with --light=NAME: "first", job 30's first light
+	## (light_first.gd), or "plain", job 29's plain light below.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--light="):
+			light_name = arg.substr(8)
+	if light_name == "plain":
+		_build_plain_light()
+		return
+	var script: Script = load("res://places/giza_town/light_%s.gd" % light_name)
+	light = script.new()
+	light.name = "Light"
+	add_child(light)
+	light.build(self)
+	env = light.env
+	sun = light.sun
+	sun_dir = light.sun_dir
+	parts = light.parts
+
+
+func _build_plain_light() -> void:
 	## Plain light: the sun where job 25 puts it for the town, at 108 degrees
 	## (early February, the middle of Peret), 5 degrees up, about 25 minutes
 	## after sunrise. Job 30 makes the real light.
@@ -808,6 +832,10 @@ func _build_environment() -> void:
 
 
 func apply_parts() -> void:
+	if light:
+		light.parts = parts
+		light.apply_parts()
+		return
 	env.fog_enabled = parts.haze
 	sun.shadow_enabled = parts.shadows
 
@@ -919,7 +947,7 @@ func report() -> String:
 	var lines := [
 		"the town: %d houses (%d of one storey, %d of two, %d of three), on a mound at %.1f m above the sea; built in %d ms" % [plan.houses.size(), counts.get(1, 0), counts.get(2, 0), counts.get(3, 0), street, built_ms],
 		"the walk: %.0f m, %.1f minutes at %.1f m a second" % [plan.walk.length, float(plan.walk.length) / WALK / 60.0, WALK],
-		"the sun: at 108 degrees, 5 degrees up (job 25: early February, about 25 minutes after sunrise)",
+		light.describe() if light else "the light: plain (job 29), the sun at 108 degrees, 5 degrees up (job 25: early February, about 25 minutes after sunrise)",
 	]
 	return "\n".join(lines)
 
@@ -946,6 +974,8 @@ func take_pictures(dir: String) -> void:
 	for i in plan.views.size():
 		shots.append([names[i], view_camera(plan.views[i], bearings[i])])
 	shots.append(["09_the_sphinx_from_the_end_of_the_road", view_camera({"a": 690.0, "b": 0.0}, 253.0)])
+	shots.append(["12_the_north_street", view_camera(NORTH_STREET, 273.0)])
+	shots.append(["13_a_lane", view_camera(LANE, 3.0)])
 	var tc := to_world(0.0, 0.0)
 	shots.append(["10_the_town_from_above", _camera_above(tc, 360.0)])
 	var wc := to_world(300.0, -100.0)
@@ -955,45 +985,128 @@ func take_pictures(dir: String) -> void:
 		cam.make_current()
 		if String(shot[0]).ends_with("from_above"):
 			env.fog_enabled = false
-			sun.rotation = Vector3(-PI * 0.32, PI * 0.8, 0.0)
+			env.volumetric_fog_enabled = false      # the sunlit dust is a glare from above
+			if not light:
+				sun.rotation = Vector3(-PI * 0.32, PI * 0.8, 0.0)
 		for i in 30:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		var path := dir.path_join("%s.png" % shot[0])
 		get_viewport().get_texture().get_image().save_png(path)
 		print("saved ", path)
+	apply_parts()
+	if light:
+		await _bounce_pictures(dir)
+		_beside_take_a(dir)
 	var f := FileAccess.open(dir.path_join("numbers.txt"), FileAccess.WRITE)
 	f.store_string(report() + "\n\n" + views_report() + "\n")
 
 
+func _bounce_pictures(dir: String) -> void:
+	## The narrow streets lit each way the light offers (light.BOUNCES).
+	var keep: String = light.bounce
+	var spots := [["the_main_street", view_camera(plan.views[1])], ["the_north_street", view_camera(NORTH_STREET, 273.0)], ["a_lane", view_camera(LANE, 3.0)]]
+	for b: String in light.BOUNCES:
+		light.set_bounce(b)
+		for sp in spots:
+			(sp[1] as Camera3D).make_current()
+			for i in (90 if b == "sdfgi" else 30):
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var path := dir.path_join("bounce_%s_%s.png" % [b, sp[0]])
+			get_viewport().get_texture().get_image().save_png(path)
+			print("saved ", path)
+	light.set_bounce(keep)
+
+
+func _beside_take_a(dir: String) -> void:
+	## Take A beside the game's pictures, the same height, for judging the look.
+	var take_a := Image.load_from_file(_data_path("../../art/key-pictures/moses-before-the-pyramid-a-first-light.jpg"))
+	if take_a == null:
+		return
+	for n in ["05_from_the_roof", "03_the_main_street", "07_halfway_along_the_road", "02_the_landing"]:
+		var shot := Image.load_from_file(dir.path_join(n + ".png"))
+		if shot == null:
+			continue
+		var h := 720
+		var a := take_a.duplicate()
+		a.resize(int(a.get_width() * h / float(a.get_height())), h, Image.INTERPOLATE_LANCZOS)
+		shot.resize(int(shot.get_width() * h / float(shot.get_height())), h, Image.INTERPOLATE_LANCZOS)
+		var gap := 12
+		var out := Image.create(a.get_width() + gap + shot.get_width(), h, false, Image.FORMAT_RGB8)
+		out.fill(Color(0.1, 0.1, 0.12))
+		a.convert(Image.FORMAT_RGB8)
+		shot.convert(Image.FORMAT_RGB8)
+		out.blit_rect(a, Rect2i(Vector2i.ZERO, a.get_size()), Vector2i.ZERO)
+		out.blit_rect(shot, Rect2i(Vector2i.ZERO, shot.get_size()), Vector2i(a.get_width() + gap, 0))
+		var path := dir.path_join("beside_take_a_%s.png" % n.substr(3))
+		out.save_png(path)
+		print("saved ", path)
+
+
 func measure_cost() -> String:
-	## Frame time behind Moses at the start and in the main street, with the
-	## shadows on and off; and how much is drawn.
+	## The time a frame takes at five spots, with each part of the light on and
+	## off, and each way of lighting the streets, at 1920x1080 with vsync off.
+	## (Godot cannot time the graphics card alone on Metal.) Each is the
+	## average of 120 frames after 30 (or 90, for SDFGI) to settle.
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	DisplayServer.window_set_size(Vector2i(1920, 1080))
 	Engine.max_fps = 0
+	for i in 30:
+		await RenderingServer.frame_post_draw
 	var lines: Array[String] = []
-	var size := DisplayServer.window_get_size()
-	lines.append("Time per frame at %dx%d on %s:" % [size.x, size.y, RenderingServer.get_video_adapter_name()])
-	var places := [["behind Moses at the start", player.cam], ["the main street, level, 60 degrees", view_camera(plan.views[1])],
-		["the roof", view_camera(plan.views[3])], ["the west edge", view_camera(plan.views[4])]]
-	for pl in places:
-		(pl[1] as Camera3D).make_current()
-		for shadows in [true, false]:
-			parts.shadows = shadows
+	var size := get_viewport().get_visible_rect().size
+	lines.append("Time per frame at %dx%d on %s (%s):" % [size.x, size.y, RenderingServer.get_video_adapter_name(), light.describe() if light else "plain light"])
+	lines.append("  %-30s %-24s %8s %6s %8s %8s %6s" % ["where", "case", "frame", "fps", "objects", "tris", "calls"])
+	print("\n".join(lines))
+	var all: Dictionary = parts.duplicate()
+	var cases := [["everything", {}, ""]]
+	for k in all.keys():
+		cases.append(["without " + k, {k: false}, ""])
+	var none := {}
+	for k in all.keys():
+		none[k] = false
+	cases.append(["none of them", none, ""])
+	if light:
+		for bn: String in light.BOUNCES:
+			if bn != light.bounce:
+				cases.append(["streets lit by " + bn, {}, bn])
+	var spots := [["behind Moses at the start", player.cam], ["the main street", view_camera(plan.views[1])],
+		["the north street", view_camera(NORTH_STREET, 273.0)], ["the roof", view_camera(plan.views[3])],
+		["the west edge", view_camera(plan.views[4])]]
+	var keep: String = light.bounce if light else ""
+	# --cost-scale=2 draws the 3D view at twice the width and height, four times
+	# the pixels: a stand-in for a graphics card with a quarter of the power.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--cost-scale="):
+			get_viewport().scaling_3d_scale = float(arg.substr(13))
+			lines[0] += " drawn at %.1f times the width and height" % get_viewport().scaling_3d_scale
+			print(lines[0])
+			cases = [cases[0], cases[1], cases[3]]
+	for sp in spots:
+		(sp[1] as Camera3D).make_current()
+		for c in cases:
+			parts = all.duplicate()
+			for k in c[1]:
+				parts[k] = c[1][k]
 			apply_parts()
-			for i in 60:
+			if light:
+				light.set_bounce(c[2] if c[2] != "" else keep)
+			for i in (90 if c[2] == "sdfgi" else 30):
 				await RenderingServer.frame_post_draw
 			var t0 := Time.get_ticks_usec()
-			for i in 240:
+			for i in 120:
 				await RenderingServer.frame_post_draw
-			var ms := (Time.get_ticks_usec() - t0) / 240.0 / 1000.0
+			var ms := (Time.get_ticks_usec() - t0) / 120.0 / 1000.0
 			var objs := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
 			var prims := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 			var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
-			lines.append("  %-36s shadows %-3s %6.2f ms (%3.0f fps)  %4d objects, %5.0fk primitives, %4d draw calls" % [
-				pl[0], "on" if shadows else "off", ms, 1000.0 / ms, objs, prims / 1000.0, calls])
-	parts.shadows = true
+			lines.append("  %-30s %-24s %6.2f ms %6.0f %8d %7.2fM %6d" % [sp[0], c[0], ms, 1000.0 / ms, objs, prims / 1e6, calls])
+			print(lines[-1])
+	parts = all
 	apply_parts()
+	if light:
+		light.set_bounce(keep)
 	return "\n".join(lines)
 
 
